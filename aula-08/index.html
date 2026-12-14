@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 08 — Regras e lógica: o dispositivo que decide</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .ctl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ctl .btn { text-transform: none; letter-spacing: 0; font-size: 20px; white-space: nowrap; }
+  .sel { font: 700 22px var(--txt); padding: 10px 12px; border: 2px solid var(--tinta); background: #fff; }
+  .blkx { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 10px; color: #fff; font: 700 24px var(--txt); }
+  .blkx.se { background: #C26A00; } .blkx.entao { background: #0A8A94; } .blkx.e { background: #8E44AD; } .blkx.senao { background: #6B6F76; }
+  .blkx select { font: 700 20px var(--txt); padding: 6px 8px; border: 0; border-radius: 6px; }
+  .vf { display: inline-block; padding: 6px 14px; font: 700 22px var(--mono); color: #fff; border-radius: 6px; }
+  .vf.v { background: var(--ok); } .vf.f { background: var(--perigo); }
+
+  #capa .flu { position: absolute; z-index: 1; }
+
+  /* gancho */
+  #gancho .casa { left: 96px; top: 250px; width: 860px; height: 560px; }
+  #gancho .lado { left: 1000px; top: 260px; width: 504px; display: flex; flex-direction: column; gap: 14px; }
+  #gancho .placar2 { display: flex; gap: 16px; } #gancho .placar2 .card { flex: 1; padding: 16px; } #gancho .placar2 b { font: 400 56px var(--tit); display: block; }
+  #gancho .evt { font: 700 24px var(--txt); padding: 16px; min-height: 30px; }
+  #gancho .lamp { transition: fill .2s; } #gancho .lamp.on { fill: #FFD24A; }
+  #gancho .noite { transition: opacity .5s; }
+
+  /* anatomia */
+  #anatomia .frase { left: 96px; top: 270px; width: 1408px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  #anatomia .tri { left: 96px; top: 380px; width: 1408px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  #anatomia .tri .card { padding: 20px; } #anatomia .tri .card h3 { font-size: 30px; }
+  #anatomia .code { left: 96px; top: 580px; width: 700px; font-size: 22px; }
+  #anatomia .teste { left: 840px; top: 580px; width: 664px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  #anatomia .teste .res { font: 700 26px var(--txt); }
+
+  /* compara */
+  #compara .ops { left: 96px; top: 270px; display: flex; gap: 10px; }
+  #compara .ops .btn { font: 700 34px var(--mono); padding: 12px 22px; }
+  #compara .bal { left: 96px; top: 380px; width: 1408px; height: 260px; }
+  #compara .rgs { left: 96px; top: 660px; width: 900px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  #compara .out { left: 1040px; top: 650px; width: 464px; padding: 24px; text-align: center; }
+  #compara .out code { font: 700 34px var(--mono); display: block; margin-bottom: 10px; }
+  #compara .out .vf { font-size: 30px; }
+
+  /* porteiro */
+  #porteiro .ent { left: 96px; top: 270px; width: 560px; display: flex; flex-direction: column; gap: 16px; }
+  #porteiro .sw2 { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: #fff; border: 2px solid var(--tinta); font: 700 24px var(--txt); cursor: pointer; }
+  #porteiro .sw2 .tg { margin-left: auto; width: 80px; height: 42px; border-radius: 21px; background: #ccc; position: relative; transition: .3s; }
+  #porteiro .sw2 .tg::after { content: ""; position: absolute; left: 4px; top: 4px; width: 34px; height: 34px; border-radius: 50%; background: #fff; transition: .3s var(--mola); }
+  #porteiro .sw2.on .tg { background: var(--ok); } #porteiro .sw2.on .tg::after { left: 42px; }
+  #porteiro .opsl { display: flex; gap: 10px; } #porteiro .opsl .btn { font-size: 26px; flex: 1; }
+  #porteiro .meio { left: 700px; top: 270px; width: 300px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #porteiro .lmp { width: 180px; height: 180px; border-radius: 50%; background: #ddd; border: 5px solid var(--tinta); display: grid; place-items: center; font-size: 80px; transition: .3s; }
+  #porteiro .lmp.on { background: #FFD24A; box-shadow: 0 0 80px 20px rgba(255,210,74,.7); }
+  #porteiro .meio code { font: 700 22px var(--mono); text-align: center; }
+  #porteiro table { left: 1060px; top: 270px; width: 444px; border-collapse: collapse; background: #fff; font: 700 22px var(--mono); text-align: center; }
+  #porteiro th, #porteiro td { border: 2px solid var(--linha); padding: 12px; } #porteiro th { font-size: 15px; background: var(--papel2); }
+  #porteiro tr.at td { background: var(--acento2); border-color: var(--acento); }
+  #porteiro .anal { left: 96px; top: 700px; width: 1408px; font: 600 24px/1.4 var(--txt); }
+
+  /* horta */
+  #horta .cena { left: 96px; top: 250px; width: 760px; height: 560px; }
+  #horta .lado { left: 900px; top: 260px; width: 604px; display: flex; flex-direction: column; gap: 14px; }
+  #horta .lado label { display: grid; grid-template-columns: 220px 1fr 90px; align-items: center; gap: 10px; font: 700 19px var(--txt); }
+  #horta .lado label b { font: 700 20px var(--mono); text-align: right; }
+  #horta .regra { padding: 18px; font: 600 20px/1.7 var(--mono); }
+  #horta .regra span { padding: 2px 8px; border-radius: 4px; transition: .2s; } #horta .regra span.v { background: #D2F0DD; } #horta .regra span.f { background: #FBE4E5; }
+  #horta .gota { transition: opacity .3s; }
+
+  /* histerese */
+  #histerese canvas { left: 96px; top: 250px; width: 1000px; height: 440px; background: #fff; border: 2px solid var(--tinta); }
+  #histerese .lado { left: 1130px; top: 260px; width: 374px; display: flex; flex-direction: column; gap: 14px; }
+  #histerese .lado .card { padding: 16px; } #histerese .lado .card b { font: 400 58px var(--tit); display: block; }
+  #histerese .modo { left: 96px; top: 710px; width: 1000px; }
+
+  /* portao */
+  #portao svg { left: 96px; top: 250px; width: 860px; height: 560px; }
+  #portao .est rect { fill: #fff; stroke: var(--tinta); stroke-width: 3; transition: .3s; } #portao .est.on rect { fill: var(--acento); stroke: var(--acento); } #portao .est.on text { fill: #fff; }
+  #portao .lado { left: 1000px; top: 260px; width: 504px; display: flex; flex-direction: column; gap: 14px; }
+  #portao .gate { height: 190px; background: #fff; border: 3px solid var(--tinta); position: relative; overflow: hidden; }
+  #portao .gate .folha { position: absolute; left: 0; top: 20px; bottom: 0; width: 100%; background: repeating-linear-gradient(90deg, #6B6F76 0 14px, #B7BBC0 14px 40px); transition: width 2.5s linear; }
+  #portao .gate .carro { position: absolute; bottom: 4px; right: 20px; font-size: 60px; }
+
+  /* blocos */
+  #blocos .regra { left: 96px; top: 260px; width: 1408px; display: flex; flex-direction: column; gap: 10px; }
+  #blocos .linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #blocos .sims { left: 96px; top: 520px; width: 640px; display: flex; flex-direction: column; gap: 14px; }
+  #blocos .sims label { display: grid; grid-template-columns: 180px 1fr 80px; gap: 10px; align-items: center; font: 700 19px var(--txt); }
+  #blocos .sims label b { font: 700 20px var(--mono); text-align: right; }
+  #blocos .code { left: 780px; top: 520px; width: 420px; height: 270px; font-size: 18px; }
+  #blocos .saida { left: 1240px; top: 520px; width: 264px; height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #fff; border: 2px solid var(--tinta); text-align: center; font: 700 22px var(--txt); }
+  #blocos .saida .e { font-size: 90px; transition: .3s; } #blocos .saida .e.off { filter: grayscale(1); opacity: .3; }
+
+  /* bugs */
+  #bugs .code { left: 96px; top: 270px; width: 900px; font-size: 24px; min-height: 200px; }
+  #bugs .code .ln { display: block; padding: 2px 8px; cursor: pointer; border-left: 5px solid transparent; transition: .2s; }
+  #bugs .code .ln:hover { background: rgba(255,255,255,.08); } #bugs .code .ln.certo { background: rgba(124,240,192,.2); border-left-color: #7CF0C0; } #bugs .code .ln.errado { background: rgba(255,122,144,.2); border-left-color: #FF7A90; animation: treme .4s; }
+  #bugs .lado { left: 1040px; top: 270px; width: 464px; display: flex; flex-direction: column; gap: 14px; }
+  #bugs .lado .sint { padding: 22px; font: 600 23px/1.4 var(--txt); }
+  #bugs .lado .exp { font: 600 21px/1.4 var(--txt); min-height: 90px; }
+  #bugs .pt { right: 96px; top: 150px; font: 400 64px var(--tit); }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 08" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <span class="flu blkx se flutua" style="left:950px;top:190px">SE 🌡️ &gt; 30</span>
+    <span class="flu blkx e flutua" style="left:1180px;top:330px;animation-delay:-1s">E 🧍 em casa</span>
+    <span class="flu blkx entao flutua" style="left:1000px;top:470px;animation-delay:-2s">ENTÃO 🌀 liga</span>
+    <span class="flu blkx senao flutua" style="left:1220px;top:610px;animation-delay:-3s">SENÃO 🌀 desliga</span>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 08</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>O APARELHO</span><span class="en destaque" style="--d:350">QUE DECIDE</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> regras e lógica: SE, ENTÃO, E, OU, NÃO" data-atraso="900"></div>
+  </section>
+
+  <section class="slide" id="gancho" data-nome="Você é o robô">
+    <header class="cab"><span class="cod">// desafio · seja mais rápido que o robô</span><h2 class="tit enx">Você é o robô!</h2></header>
+    <svg class="casa en" viewBox="0 0 860 560">
+      <rect width="860" height="560" fill="#BFE3F0"/><rect class="noite" id="hNoite" width="860" height="560" fill="#1B2440" opacity="0"/>
+      <rect y="440" width="860" height="120" fill="#8DBF6A"/>
+      <path d="M200 440 V240 L400 110 L600 240 V440Z" fill="#fff" stroke="#111214" stroke-width="5"/><rect x="350" y="330" width="100" height="110" fill="#C26A00" stroke="#111214" stroke-width="4"/>
+      <circle class="lamp" id="hLamp" cx="400" cy="290" r="22" fill="#ddd" stroke="#111214" stroke-width="4"/>
+      <text id="hPes" x="-80" y="440" font-size="90">🚶</text>
+    </svg>
+    <div class="lado">
+      <p class="passos3">① Clique em <b>Começar</b>. ② Quando escurecer <b>e</b> alguém chegar, acenda a luz! Quando a pessoa sair, apague. ③ Depois ligue o <b>robô</b>.</p>
+      <div class="ctl"><button class="btn pri" id="hGo">▶ Começar</button><button class="btn" id="hLuz">💡 Luz</button><button class="btn" id="hRobo">🤖 Ligar o robô</button></div>
+      <div class="evt cx" id="hEvt">…</div>
+      <div class="placar2"><div class="card"><span class="rot">acertos</span><b id="hOk" style="color:var(--ok)">0</b></div><div class="card"><span class="rot">vacilos</span><b id="hEr" style="color:var(--perigo)">0</b></div></div>
+    </div>
+  </section>
+
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="caneta"></div><h3>01 A regra</h3><p>SE, ENTÃO e comparações.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="pessoas"></div><h3>02 E / OU / NÃO</h3><p>Juntar condições.</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="relogio"></div><h3>03 Ajustes</h3><p>Faixas, tempo e estados.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="codigo"></div><h3>04 Mãos à obra</h3><p>Blocos e caça aos bugs.</p></div>
+    </div>
+  </section>
+
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">A anatomia<br><span class="destaque">da regra</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g class="flutua"><rect x="120" y="190" width="380" height="80" rx="14" fill="#C26A00"/><rect x="160" y="290" width="340" height="80" rx="14" fill="#0A8A94"/><rect x="160" y="390" width="300" height="80" rx="14" fill="#6B6F76"/></g><g font-family="Anton" font-size="44" fill="#fff"><text x="150" y="246">SE</text><text x="190" y="346">ENTÃO</text><text x="190" y="446">SENÃO</text></g></svg>
+  </section>
+
+  <section class="slide" id="anatomia" data-nome="Monte sua regra">
+    <header class="cab"><span class="cod">// simulação · monte e teste</span><h2 class="tit enx">Monte a sua regra</h2></header>
+    <div class="frase">
+      <span class="blkx se">SE <select id="aS"><option value="temp">🌡️ temperatura</option><option value="luz">☀️ luz</option><option value="umid">💧 umidade do solo</option></select> <select id="aO"><option value=">">for maior que</option><option value="<">for menor que</option></select> <select id="aV"><option>20</option><option selected>30</option><option>40</option><option>50</option></select></span>
+      <span class="blkx entao">ENTÃO <select id="aA"><option value="ven">🌀 liga o ventilador</option><option value="lamp">💡 acende a luz</option><option value="rega">🚿 liga a rega</option><option value="avisa">📱 manda aviso</option></select></span>
+    </div>
+    <div class="tri">
+      <div class="card canto"><span class="rot" style="color:var(--quente)">① gatilho (o que medir)</span><h3 id="aT1">🌡️ temperatura</h3></div>
+      <div class="card canto"><span class="rot" style="color:var(--quente)">② condição (a pergunta)</span><h3 id="aT2">for maior que 30?</h3></div>
+      <div class="card canto"><span class="rot" style="color:var(--acento)">③ ação (o que fazer)</span><h3 id="aT3">🌀 liga o ventilador</h3></div>
+    </div>
+    <pre class="code" id="aCod"></pre>
+    <div class="teste cx"><span class="rot">teste: arraste o valor medido</span><input type="range" id="aR" min="0" max="60" value="25"><div class="res" id="aRes"></div></div>
+  </section>
+
+  <section class="slide" id="compara" data-nome="Os comparadores">
+    <header class="cab"><span class="cod">// simulação · escolha o comparador</span><h2 class="tit enx">A balança dos comparadores</h2></header>
+    <div class="ops" id="cOps"><button class="btn on" data-o=">">&gt;</button><button class="btn" data-o="<">&lt;</button><button class="btn" data-o=">=">&gt;=</button><button class="btn" data-o="<=">&lt;=</button><button class="btn" data-o="==">==</button><button class="btn" data-o="!=">!=</button></div>
+    <svg class="bal" viewBox="0 0 1408 260"><path d="M704 250 V90" stroke="#111214" stroke-width="10"/><path d="M640 250 h128" stroke="#111214" stroke-width="10"/><g id="cBr"><path d="M404 90 H1004" stroke="#111214" stroke-width="10"/><g id="cPA"><path d="M404 90 l-60 80 h120z" fill="#C26A00"/><text id="cTA" x="404" y="160" text-anchor="middle" font-family="Anton" font-size="44" fill="#fff">25</text></g><g id="cPB"><path d="M1004 90 l-60 80 h120z" fill="#0A8A94"/><text id="cTB" x="1004" y="160" text-anchor="middle" font-family="Anton" font-size="44" fill="#fff">30</text></g></g><circle cx="704" cy="90" r="16" fill="#111214"/></svg>
+    <div class="rgs"><div><span class="rot" style="color:var(--quente)">valor medido</span><input type="range" id="cA" min="0" max="50" value="25"></div><div><span class="rot" style="color:var(--acento)">valor da regra</span><input type="range" id="cB" min="0" max="50" value="30"></div></div>
+    <div class="out cx canto"><code id="cExp"></code><span class="vf" id="cVF"></span><p id="cTxt" style="margin:10px 0 0;font:600 20px var(--txt)"></p></div>
+  </section>
+
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Na regra \"SE escurecer ENTÃO acende a luz\", qual é a AÇÃO?","o":["Acender a luz","Escurecer","O sensor","A lâmpada queimar"],"c":0,"e":"Ação é o que o aparelho FAZ quando a condição é verdadeira."},
+      {"p":"temperatura >= 30 é verdadeiro quando a temperatura é…","o":["30 ou mais","Só acima de 30","Menos de 30","Exatamente 0"],"c":0,"e":">= quer dizer \"maior OU igual\"."},
+      {"p":"Para perguntar \"é igual?\" no código usamos…","o":["==","=","=>","!="],"c":0,"e":"Um = só GUARDA valor. Dois == COMPARAM."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">E, OU<br><span class="destaque">e NÃO</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#EFE3F5"/><circle class="flutua" cx="250" cy="310" r="130" fill="rgba(194,106,0,.5)" stroke="#111214" stroke-width="6"/><circle class="flutua" style="animation-delay:-1.5s" cx="370" cy="310" r="130" fill="rgba(10,138,148,.5)" stroke="#111214" stroke-width="6"/></svg>
+  </section>
+
+  <section class="slide" id="porteiro" data-nome="Simulação: E, OU, NÃO">
+    <header class="cab"><span class="cod">// simulação · ligue as chaves</span><h2 class="tit enx">O porteiro lógico</h2></header>
+    <div class="ent">
+      <p class="passos3">① Escolha <b>E</b>, <b>OU</b> ou <b>NÃO</b>. ② Clique nas chaves. ③ Veja a luz e a linha da tabela acenderem.</p>
+      <div class="opsl" id="pOps"><button class="btn on" data-o="E">E</button><button class="btn" data-o="OU">OU</button><button class="btn" data-o="NAO">NÃO</button></div>
+      <div class="sw2" id="pA">🌙 Está escuro <span class="tg"></span></div>
+      <div class="sw2" id="pB">🧍 Tem gente <span class="tg"></span></div>
+    </div>
+    <div class="meio"><div class="lmp" id="pL">💡</div><code id="pCod"></code></div>
+    <table id="pTab"></table>
+    <div class="anal cx" id="pAn"></div>
+  </section>
+
+  <section class="slide" id="horta" data-nome="Simulação: a horta inteligente">
+    <header class="cab"><span class="cod">// simulação · a rega decide sozinha</span><h2 class="tit enx">A horta inteligente</h2></header>
+    <svg class="cena en" viewBox="0 0 760 560">
+      <rect width="760" height="560" fill="#BFE3F0" id="hCeu"/><g id="hChuva" opacity="0" stroke="#2D6CDF" stroke-width="4"><path d="M100 40 l-20 60 M220 60 l-20 60 M340 30 l-20 60 M460 60 l-20 60 M580 40 l-20 60 M700 70 l-20 60"/></g>
+      <rect y="380" width="760" height="180" id="hSolo" fill="#8B5E34"/>
+      <g font-size="70"><text x="120" y="390">🥬</text><text x="300" y="390">🍅</text><text x="480" y="390">🥕</text></g>
+      <g class="gota" id="hGotas" opacity="0" fill="#2D6CDF"><circle cx="160" cy="250" r="10"/><circle cx="340" cy="230" r="10"/><circle cx="520" cy="250" r="10"/><circle cx="250" cy="200" r="8"/><circle cx="430" cy="210" r="8"/></g>
+      <path d="M620 380 V200 h-560" fill="none" stroke="#6B6F76" stroke-width="12"/>
+      <text x="380" y="530" text-anchor="middle" font-family="Anton" font-size="40" fill="#fff" id="hEst">REGA DESLIGADA</text>
+    </svg>
+    <div class="lado">
+      <p class="passos3">A rega só liga se <b>todas</b> as condições forem verdadeiras. Mexa e descubra qual está impedindo!</p>
+      <label>💧 umidade do solo <input type="range" id="hU" min="0" max="100" value="60"><b id="hUv">60%</b></label>
+      <label>🌧️ está chovendo? <input type="range" id="hC" min="0" max="1" value="0"><b id="hCv">não</b></label>
+      <label>🕖 hora do dia <input type="range" id="hH" min="0" max="23" value="12"><b id="hHv">12h</b></label>
+      <div class="regra cx" id="hRg"></div>
+    </div>
+  </section>
+
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"\"escuro E tem gente\": está escuro, mas não tem ninguém. A luz…","o":["Fica apagada","Acende","Pisca","Queima"],"c":0,"e":"No E, as DUAS precisam ser verdadeiras."},
+      {"p":"\"porta aberta OU janela aberta\" dispara o alarme. Só a janela abriu. Dispara?","o":["Sim","Não","Só de noite","Só se a porta abrir também"],"c":0,"e":"No OU, basta UMA ser verdadeira."},
+      {"p":"NÃO chovendo, quando está chovendo, é…","o":["Falso","Verdadeiro","Talvez","Erro"],"c":0,"e":"O NÃO inverte: verdadeiro vira falso."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">Ajustes<br><span class="destaque">finos</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><path class="desenha" d="M80 380 C150 200 220 200 290 330 S430 460 540 240" fill="none" stroke="#C26A00" stroke-width="12" stroke-linecap="round"/><g stroke="#0A8A94" stroke-width="6" stroke-dasharray="16 12"><path d="M60 270 H560"/><path d="M60 350 H560"/></g></svg>
+  </section>
+
+  <section class="slide" id="histerese" data-nome="Simulação: o ar que não para quieto">
+    <header class="cab"><span class="cod">// simulação · conte os cliques do motor</span><h2 class="tit enx">O ar que liga e desliga</h2></header>
+    <canvas id="hsG" width="1000" height="440"></canvas>
+    <div class="lado">
+      <div class="card"><span class="rot">ar‑condicionado</span><b id="hsE">–</b></div>
+      <div class="card"><span class="rot">vezes que o motor ligou</span><b id="hsN" style="color:var(--perigo)">0</b></div>
+      <p class="texto" style="font-size:19px" id="hsTx"></p>
+    </div>
+    <div class="modo"><p class="passos3" style="margin:0 0 10px">① Veja com <b>uma linha só</b>: o motor liga‑desliga sem parar (estraga!). ② Troque para <b>faixa</b>: liga em 26 °C e só desliga em 24 °C.</p><div class="ctl" id="hsM"><button class="btn on" data-m="1">➖ Uma linha (25 °C)</button><button class="btn" data-m="2">↕️ Faixa (24–26 °C)</button><button class="btn" id="hsR">↺ Zerar</button></div></div>
+  </section>
+
+  <section class="slide" id="portao" data-nome="Simulação: o portão e seus estados">
+    <header class="cab"><span class="cod">// simulação · aperte o controle</span><h2 class="tit enx">O portão tem "humor"</h2></header>
+    <svg viewBox="0 0 860 560" id="gSv">
+      <defs><marker id="sx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#111214"/></marker></defs>
+      <g fill="none" stroke="#111214" stroke-width="3" marker-end="url(#sx)"><path d="M300 110 H560"/><path d="M680 160 V390"/><path d="M560 450 H300"/><path d="M180 390 V160"/><path d="M640 400 C560 330 300 330 220 400" stroke-dasharray="8 6"/></g>
+      <g font-family="Inter" font-weight="700" font-size="17" fill="#3A3F45" text-anchor="middle"><text x="430" y="95">apertou ▶</text><text x="745" y="280">terminou</text><text x="430" y="485">terminou</text><text x="110" y="280">apertou ▶</text><text x="430" y="340">carro na frente! ↩</text></g>
+      <g class="est" data-e="fechado"><rect x="60" y="70" width="240" height="90" rx="45"/><text x="180" y="124" text-anchor="middle" font-family="Anton" font-size="32">🔒 FECHADO</text></g>
+      <g class="est" data-e="abrindo"><rect x="560" y="70" width="240" height="90" rx="45"/><text x="680" y="124" text-anchor="middle" font-family="Anton" font-size="32">⏩ ABRINDO</text></g>
+      <g class="est" data-e="aberto"><rect x="560" y="400" width="240" height="90" rx="45"/><text x="680" y="454" text-anchor="middle" font-family="Anton" font-size="32">🔓 ABERTO</text></g>
+      <g class="est" data-e="fechando"><rect x="60" y="400" width="240" height="90" rx="45"/><text x="180" y="454" text-anchor="middle" font-family="Anton" font-size="32">⏪ FECHANDO</text></g>
+    </svg>
+    <div class="lado">
+      <p class="passos3">O portão sempre está em <b>um estado</b>. O mesmo botão faz coisas diferentes dependendo do estado! ① Aperte o controle. ② Durante o fechamento, coloque o carro na frente.</p>
+      <div class="gate"><div class="folha" id="gF"></div><div class="carro" id="gC" style="opacity:0">🚗</div></div>
+      <div class="ctl"><button class="btn pri" id="gBt">🎮 Apertar controle</button><button class="btn" id="gCar">🚗 Carro na frente</button></div>
+    </div>
+  </section>
+
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Por que usar uma FAIXA (liga em 26, desliga em 24) no ar‑condicionado?","o":["Para o motor não ficar ligando e desligando sem parar","Para gastar mais energia","Porque é bonito","Não faz diferença"],"c":0,"e":"Essa folga se chama histerese. Protege o motor."},
+      {"p":"O portão está FECHANDO e um carro aparece. O que a regra manda?","o":["Voltar a abrir","Continuar fechando","Desligar a casa","Nada"],"c":0,"e":"Cada estado tem suas regras. Segurança primeiro!"},
+      {"p":"\"Só dispara o alarme se a porta ficar aberta mais de 5 segundos\" usa…","o":["Um temporizador","Um comparador de cor","Bluetooth","Uma faixa de umidade"],"c":0,"e":"Tempo também pode ser condição."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Mãos<br><span class="destaque">à obra</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g class="flutua"><rect x="140" y="180" width="200" height="70" rx="10" fill="#C26A00"/><rect x="180" y="260" width="240" height="70" rx="10" fill="#8E44AD"/><rect x="180" y="340" width="260" height="70" rx="10" fill="#0A8A94"/></g><text x="450" y="230" font-size="90">🐞</text></svg>
+  </section>
+
+  <section class="slide" id="blocos" data-nome="Simulação: regras em blocos">
+    <header class="cab"><span class="cod">// simulação · monte e teste</span><h2 class="tit enx">Regras em blocos</h2></header>
+    <div class="regra">
+      <div class="linha"><span class="blkx se">SE <select id="bS1"><option value="t">🌡️ temperatura</option><option value="l">☀️ luz</option><option value="p">🧍 pessoas</option></select><select id="bO1"><option>&gt;</option><option>&lt;</option></select><select id="bV1"><option>0</option><option>30</option><option selected>28</option><option>50</option></select></span>
+        <span class="blkx e"><select id="bJ"><option value="&&">E</option><option value="||">OU</option><option value="">(só uma condição)</option></select></span>
+        <span class="blkx se" id="bC2"><select id="bS2"><option value="p">🧍 pessoas</option><option value="t">🌡️ temperatura</option><option value="l">☀️ luz</option></select><select id="bO2"><option>&gt;</option><option>&lt;</option></select><select id="bV2"><option selected>0</option><option>28</option><option>30</option><option>50</option></select></span></div>
+      <div class="linha"><span class="blkx entao">ENTÃO <select id="bA"><option value="🌀">🌀 liga o ventilador</option><option value="💡">💡 acende a luz</option><option value="🔔">🔔 toca alarme</option></select></span><span class="blkx senao">SENÃO desliga</span></div>
+    </div>
+    <div class="sims">
+      <p class="passos3" style="margin:0">① Monte a regra acima. ② Mexa no ambiente. ③ Veja o código e o aparelho reagirem.</p>
+      <label>🌡️ temperatura <input type="range" id="bT" min="10" max="40" value="25"><b id="bTv">25</b></label>
+      <label>☀️ luz <input type="range" id="bL" min="0" max="100" value="70"><b id="bLv">70</b></label>
+      <label>🧍 pessoas <input type="range" id="bP" min="0" max="5" value="1"><b id="bPv">1</b></label>
+    </div>
+    <pre class="code" id="bCod"></pre>
+    <div class="saida"><span class="e off" id="bE">🌀</span><span id="bEt">desligado</span></div>
+  </section>
+
+  <section class="slide" id="bugs" data-nome="Jogo: caçador de bugs">
+    <header class="cab"><span class="cod">// jogo · clique na linha com problema</span><h2 class="tit enx">Caçador de bugs 🐞</h2></header>
+    <div class="pt" id="gPt">0/4</div>
+    <pre class="code" id="gCod"></pre>
+    <div class="lado"><div class="sint cx" id="gSint"></div><div class="exp" id="gExp"></div><button class="btn pri" id="gNx" style="visibility:hidden">Próximo bug →</button></div>
+  </section>
+
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Em JavaScript, \"E\" se escreve…","o":["&&","||","!","=="],"c":0,"e":"&& = E · || = OU · ! = NÃO."},
+      {"p":"Duas regras: \"tem gente → liga a luz\" e \"22h → desliga a luz\". Às 22h com gente, o que acontece?","o":["As regras brigam: liga e desliga","Nada","A casa explode","Sempre fica ligada"],"c":0,"e":"Regras que brigam precisam de prioridade ou condições mais claras."},
+      {"p":"if (temp = 30) tem um erro. Qual?","o":["Usou = (guardar) em vez de == (comparar)","Faltou cor","temp não existe","Nenhum"],"c":0,"e":"Um dos bugs mais famosos do mundo da programação!"}]'></div>
+  </section>
+
+  <section class="slide liso" id="desafio" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Desafio:</span><span class="en destaque" style="--d:250;display:block">o quarto esperto</span></h1>
+    <p class="texto en" style="left:96px;top:560px;width:1400px;--d:600">No <b>DevCode</b>: crie dois controles (range) de <b>temperatura</b> e <b>pessoas</b>. Escreva no JavaScript: <code>if (temp &gt; 28 &amp;&amp; pessoas &gt; 0)</code> mostra "🌀 ventilador ligado", senão "desligado". Extra: use a <b>faixa</b> (liga em 28, desliga em 26). ⏱️ 25 min</p>
+  </section>
+
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">Gatilho · condição · ação</li>
+      <li class="enr" style="--d:420">E (as duas) · OU (uma basta) · NÃO (inverte)</li>
+      <li class="enr" style="--d:540">Faixa, tempo e estados evitam bagunça</li>
+      <li class="enr" style="--d:660">Próxima aula: <b>painéis em HTML, CSS e JS</b> 🖥️</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="comum.js"></script>
+<script>
+/* GANCHO */
+(() => { let tm = [], rodando = false, robo = false, escuro = false, gente = false, luz = false, ok = 0, er = 0, chk;
+  const setLuz = v => { luz = v; $("#hLamp").classList.toggle("on", v); };
+  const deve = () => escuro && gente;
+  function cena(txt) { $("#hEvt").textContent = txt; $("#hEvt").classList.remove("pop"); void $("#hEvt").offsetWidth; $("#hEvt").classList.add("pop"); }
+  function verifica() { if (robo) setLuz(deve()); setTimeout(() => { if (!rodando) return; if (luz === deve()) { ok++; bip(1300, .05); } else { er++; bip(200, .15, "square", .1); } $("#hOk").textContent = ok; $("#hEr").textContent = er; }, 1300); }
+  function para() { tm.forEach(clearTimeout); tm = []; rodando = false; }
+  function inicia() { para(); rodando = true; ok = er = 0; $("#hOk").textContent = 0; $("#hEr").textContent = 0; escuro = gente = false; setLuz(false); $("#hNoite").setAttribute("opacity", 0); $("#hPes").setAttribute("x", -80);
+    const ev = [[500, () => { escuro = true; $("#hNoite").setAttribute("opacity", .6); cena("🌙 Escureceu…"); }], [2200, () => { gente = true; $("#hPes").setAttribute("x", 280); cena("🚶 Alguém chegou!"); }], [4200, () => { gente = false; $("#hPes").setAttribute("x", 900); cena("👋 A pessoa saiu."); }], [6000, () => { gente = true; $("#hPes").setAttribute("x", 280); cena("🚶 Chegou de novo!"); }], [7600, () => { escuro = false; $("#hNoite").setAttribute("opacity", 0); cena("☀️ Amanheceu!"); }], [9200, () => { gente = false; $("#hPes").setAttribute("x", 900); cena("👋 Saiu."); }], [10800, () => { rodando = false; cena(robo ? "🤖 O robô não erra e não cansa!" : "😅 Cansativo, né? Agora ligue o robô."); }]];
+    ev.forEach(([t, f]) => tm.push(setTimeout(() => { f(); verifica(); }, t))); }
+  clique($("#hGo"), inicia); clique($("#hLuz"), () => setLuz(!luz));
+  clique($("#hRobo"), () => { robo = !robo; $("#hRobo").classList.toggle("on", robo); $("#hRobo").textContent = robo ? "🤖 Robô ligado" : "🤖 Ligar o robô"; $("#hLuz").disabled = robo; if (robo) setLuz(deve()); });
+  $("#hPes").style.transition = "x 1s"; on("gancho", { sai: para }); })();
+
+/* ANATOMIA */
+(() => { const nomes = { temp: "temperatura", luz: "luz", umid: "umidade" }, un = { temp: " °C", luz: "%", umid: "%" }, acao = { ven: "ligaVentilador()", lamp: "acendeLuz()", rega: "ligaRega()", avisa: "mandaAviso()" };
+  function upd() { const s = $("#aS").value, o = $("#aO").value, v = +$("#aV").value, a = $("#aA"); const med = +$("#aR").value;
+    $("#aT1").textContent = $("#aS").selectedOptions[0].text; $("#aT2").textContent = (o === ">" ? "for maior que " : "for menor que ") + v + "?"; $("#aT3").textContent = a.selectedOptions[0].text;
+    $("#aCod").innerHTML = `<span class="k">if</span> (${nomes[s]} <span class="n">${o.replace(">", "&gt;").replace("<", "&lt;")}</span> <span class="n">${v}</span>) {\n  <span class="f">${acao[a.value]}</span>;\n}`;
+    const vf = o === ">" ? med > v : med < v; $("#aRes").innerHTML = `Medido: <b>${med}${un[s]}</b> → <span class="vf ${vf ? "v" : "f"}">${vf ? "VERDADEIRO" : "FALSO"}</span> ${vf ? a.selectedOptions[0].text.split(" ")[0] + " Executa!" : "😴 Não faz nada."}`; }
+  ["#aS", "#aO", "#aV", "#aA"].forEach(s => $(s).addEventListener("change", upd)); $("#aR").addEventListener("input", upd); upd(); })();
+
+/* COMPARA */
+(() => { let op = ">"; const f = { ">": (a, b) => a > b, "<": (a, b) => a < b, ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, "==": (a, b) => a === b, "!=": (a, b) => a !== b }, nome = { ">": "maior que", "<": "menor que", ">=": "maior ou igual a", "<=": "menor ou igual a", "==": "igual a", "!=": "diferente de" };
+  function upd() { const a = +$("#cA").value, b = +$("#cB").value, r = f[op](a, b); $("#cTA").textContent = a; $("#cTB").textContent = b; const ang = Math.max(-12, Math.min(12, (b - a) * .8)); $("#cBr").setAttribute("transform", `rotate(${ang} 704 90)`);
+    $("#cExp").textContent = `${a} ${op} ${b}`; $("#cVF").className = "vf " + (r ? "v" : "f"); $("#cVF").textContent = r ? "VERDADEIRO" : "FALSO"; $("#cTxt").textContent = `${a} é ${nome[op]} ${b}? ${r ? "Sim!" : "Não."}`; }
+  $$("#cOps .btn").forEach(b => clique(b, () => { op = b.dataset.o; $$("#cOps .btn").forEach(x => x.classList.toggle("on", x === b)); upd(); bip(900, .04); }));
+  $("#cA").addEventListener("input", upd); $("#cB").addEventListener("input", upd); $("#cBr").style.transition = "transform .3s"; upd(); })();
+
+/* PORTEIRO */
+(() => { let op = "E", A = false, B = false; const an = { E: "🤝 <b>E</b>: as duas coisas precisam ser verdade. Como \"só entra quem tem ingresso <b>E</b> documento\".", OU: "👍 <b>OU</b>: basta uma ser verdade. Como \"pode pagar no dinheiro <b>OU</b> no cartão\".", NAO: "🔄 <b>NÃO</b>: inverte. \"Acende se <b>NÃO</b> estiver claro\". Aqui só a chave \"escuro\" importa: a luz liga quando ela está desligada." };
+  function upd() { const r = op === "E" ? A && B : op === "OU" ? A || B : !A; $("#pL").classList.toggle("on", r); $("#pA").classList.toggle("on", A); $("#pB").classList.toggle("on", B); $("#pB").style.opacity = op === "NAO" ? .35 : 1;
+    $("#pCod").textContent = op === "E" ? "escuro && gente" : op === "OU" ? "escuro || gente" : "!escuro";
+    const linhas = op === "NAO" ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+    $("#pTab").innerHTML = (op === "NAO" ? "<tr><th>escuro</th><th>NÃO escuro</th></tr>" : `<tr><th>escuro</th><th>gente</th><th>${op}</th></tr>`) + linhas.map(l => { const res = op === "E" ? l[0] && l[1] : op === "OU" ? l[0] || l[1] : !l[0]; const at = op === "NAO" ? l[0] === +A : l[0] === +A && l[1] === +B; return `<tr class="${at ? "at" : ""}">${l.map(x => `<td>${x ? "✅" : "❌"}</td>`).join("")}<td>${res ? "💡" : "⚫"}</td></tr>`; }).join("");
+    $("#pAn").innerHTML = an[op]; }
+  clique($("#pA"), () => { A = !A; bip(800, .04); upd(); }); clique($("#pB"), () => { if (op === "NAO") return; B = !B; bip(800, .04); upd(); });
+  $$("#pOps .btn").forEach(b => clique(b, () => { op = b.dataset.o; $$("#pOps .btn").forEach(x => x.classList.toggle("on", x === b)); upd(); })); upd(); })();
+
+/* HORTA */
+(() => { function upd() { const u = +$("#hU").value, c = +$("#hC").value, h = +$("#hH").value; $("#hUv").textContent = u + "%"; $("#hCv").textContent = c ? "sim" : "não"; $("#hHv").textContent = h + "h";
+  const c1 = u < 30, c2 = !c, c3 = h >= 6 && h <= 8, liga = c1 && c2 && c3;
+  $("#hRg").innerHTML = `SE <span class="${c1 ? "v" : "f"}">umidade &lt; 30%</span><br>E <span class="${c2 ? "v" : "f"}">NÃO chovendo</span><br>E <span class="${c3 ? "v" : "f"}">hora entre 6h e 8h</span><br>ENTÃO ${liga ? "<b style='color:var(--ok)'>🚿 LIGA A REGA</b>" : "<b style='color:var(--cinza)'>rega desligada</b>"}`;
+  $("#hGotas").setAttribute("opacity", liga ? 1 : 0); $("#hEst").textContent = liga ? "🚿 REGANDO!" : "REGA DESLIGADA"; $("#hChuva").setAttribute("opacity", c ? 1 : 0); $("#hSolo").setAttribute("fill", u < 30 ? "#C9A27A" : "#6B4423"); $("#hCeu").setAttribute("fill", h < 6 || h > 18 ? "#2A3558" : c ? "#9AA6B2" : "#BFE3F0"); }
+  ["#hU", "#hC", "#hH"].forEach(s => $(s).addEventListener("input", upd)); upd(); })();
+
+/* HISTERESE */
+(() => { const cv = $("#hsG"), g = cv.getContext("2d"); let modo = 1, T = 25.5, ligado = false, n = 0, hist = [], t = 0;
+  function passo() { t++; const ruido = (Math.random() - .5) * .35; T += (ligado ? -.09 : .07) + ruido; const ant = ligado;
+    if (modo === 1) ligado = T > 25; else { if (T >= 26) ligado = true; if (T <= 24) ligado = false; }
+    if (ligado && !ant) { n++; bip(300, .05, "square", .06); } hist.push({ T, l: ligado }); if (hist.length > 200) hist.shift(); }
+  function draw() { g.clearRect(0, 0, 1000, 440); const y = v => 400 - (v - 22.5) / 5 * 360; g.font = "600 15px JetBrains Mono"; g.fillStyle = "#6B6F76"; for (let v = 23; v <= 27; v++) { g.strokeStyle = "#EEE"; g.beginPath(); g.moveTo(50, y(v)); g.lineTo(1000, y(v)); g.stroke(); g.fillText(v + "°", 8, y(v) + 5); }
+    g.setLineDash([12, 8]); g.lineWidth = 3; g.strokeStyle = "#0A8A94"; (modo === 1 ? [25] : [24, 26]).forEach(v => { g.beginPath(); g.moveTo(50, y(v)); g.lineTo(1000, y(v)); g.stroke(); }); g.setLineDash([]);
+    if (modo === 2) { g.fillStyle = "rgba(10,138,148,.08)"; g.fillRect(50, y(26), 950, y(24) - y(26)); }
+    const dx = 950 / 200; hist.forEach((h, k) => { if (h.l) { g.fillStyle = "rgba(45,108,223,.12)"; g.fillRect(50 + k * dx, 20, dx + 1, 400); } });
+    g.strokeStyle = "#C26A00"; g.lineWidth = 4; g.beginPath(); hist.forEach((h, k) => { k ? g.lineTo(50 + k * dx, y(h.T)) : g.moveTo(50, y(h.T)); }); g.stroke();
+    $("#hsE").textContent = ligado ? "❄️ LIGADO" : "⚫ desligado"; $("#hsE").style.color = ligado ? "#2D6CDF" : "var(--cinza)"; $("#hsN").textContent = n;
+    $("#hsTx").innerHTML = modo === 1 ? "Uma linha só: qualquer tremidinha passa de 25 °C e o motor <b>liga de novo</b>." : "Com a <b>faixa</b> (histerese) o motor trabalha em ciclos longos e calmos. 😌"; }
+  let acc = 0; loop("histerese", ts => { acc++; if (acc % 3 === 0) passo(); draw(); });
+  $$("#hsM [data-m]").forEach(b => clique(b, () => { modo = +b.dataset.m; $$("#hsM [data-m]").forEach(x => x.classList.toggle("on", x === b)); n = 0; hist = []; }));
+  clique($("#hsR"), () => { n = 0; hist = []; }); })();
+
+/* PORTÃO */
+(() => { let st = "fechado", tm, carro = false; const F = $("#gF");
+  function set(s) { st = s; $$("#gSv .est").forEach(g => g.classList.toggle("on", g.dataset.e === s)); }
+  function mover(alvo, prox) { clearTimeout(tm); F.style.transition = "width 2.5s linear"; F.style.width = alvo; tm = setTimeout(() => set(prox), 2500); }
+  clique($("#gBt"), () => { bip(1000, .05); if (st === "fechado") { set("abrindo"); mover("0%", "aberto"); } else if (st === "aberto") { set("fechando"); mover("100%", "fechado"); } else if (st === "abrindo") { clearTimeout(tm); const w = getComputedStyle(F).width; F.style.transition = "none"; F.style.width = w; set("fechando"); requestAnimationFrame(() => mover("100%", "fechado")); } else { clearTimeout(tm); const w = getComputedStyle(F).width; F.style.transition = "none"; F.style.width = w; set("abrindo"); requestAnimationFrame(() => mover("0%", "aberto")); } });
+  clique($("#gCar"), () => { carro = !carro; $("#gC").style.opacity = carro ? 1 : 0; $("#gCar").classList.toggle("on", carro); if (carro && st === "fechando") { clearTimeout(tm); const w = getComputedStyle(F).width; F.style.transition = "none"; F.style.width = w; bip(400, .2, "square", .1); set("abrindo"); requestAnimationFrame(() => mover("0%", "aberto")); } });
+  on("portao", { entra() { clearTimeout(tm); F.style.transition = "none"; F.style.width = "100%"; carro = false; $("#gC").style.opacity = 0; $("#gCar").classList.remove("on"); set("fechado"); } }); set("fechado"); })();
+
+/* BLOCOS */
+(() => { const nome = { t: "temperatura", l: "luz", p: "pessoas" };
+  function upd() { const v = { t: +$("#bT").value, l: +$("#bL").value, p: +$("#bP").value }; $("#bTv").textContent = v.t; $("#bLv").textContent = v.l; $("#bPv").textContent = v.p;
+    const J = $("#bJ").value; $("#bC2").style.opacity = J ? 1 : .3;
+    const c = (s, o, x) => o === ">" ? v[s] > x : v[s] < x; const r1 = c($("#bS1").value, $("#bO1").value, +$("#bV1").value), r2 = c($("#bS2").value, $("#bO2").value, +$("#bV2").value);
+    const r = !J ? r1 : J === "&&" ? r1 && r2 : r1 || r2; const esc = s => s.replace(">", "&gt;").replace("<", "&lt;");
+    const cond = `${nome[$("#bS1").value]} ${esc($("#bO1").value)} ${$("#bV1").value}` + (J ? ` ${J.replace(/&/g, "&amp;")}\n    ${nome[$("#bS2").value]} ${esc($("#bO2").value)} ${$("#bV2").value}` : "");
+    $("#bCod").innerHTML = `<span class="k">if</span> (${cond}) {\n  <span class="f">liga</span>(<span class="s">"${$("#bA").value}"</span>);  <span class="c">// ${r1 ? "✔" : "✘"}${J ? (r2 ? " ✔" : " ✘") : ""}</span>\n} <span class="k">else</span> {\n  <span class="f">desliga</span>();\n}`;
+    const e = $("#bE"); if (e.textContent !== $("#bA").value) e.textContent = $("#bA").value; const era = !e.classList.contains("off"); e.classList.toggle("off", !r); $("#bEt").textContent = r ? "LIGADO ✅" : "desligado"; if (r !== era) bip(r ? 1200 : 500, .06); }
+  $$("#blocos select").forEach(s => s.addEventListener("change", upd)); ["#bT", "#bL", "#bP"].forEach(s => $(s).addEventListener("input", upd)); upd(); })();
+
+/* BUGS */
+(() => { const casos = [
+    ["Mesmo frio, o ventilador vive LIGADO. 🥶", ["<span class='k'>let</span> temp = lerSensor();", "<span class='k'>if</span> (temp = <span class='n'>30</span>) {", "  ligaVentilador();", "}"], 1, "Usou <b>=</b> (guarda 30 em temp!) em vez de <b>==</b> ou <b>&gt;</b>. A condição vira sempre verdadeira."],
+    ["A luz acende de dia quando passa gente. ☀️", ["<span class='k'>if</span> (escuro || gente) {", "  acendeLuz();", "}", "<span class='c'>// era para ser só de noite</span>"], 0, "Usou <b>OU</b> (||). O certo é <b>E</b> (&amp;&amp;): escuro <b>e</b> com gente."],
+    ["A rega liga e NUNCA mais desliga. 🌊", ["<span class='k'>if</span> (umidade &lt; <span class='n'>30</span>) {", "  ligaRega();", "}", "<span class='c'>// e o senão?</span>"], 3, "Faltou o <b>SENÃO</b> (else) para desligar quando a terra molhar."],
+    ["O alarme nunca dispara, nem com 50 °C. 🔥", ["<span class='k'>if</span> (temp &gt; <span class='n'>60</span> &amp;&amp; temp &lt; <span class='n'>40</span>) {", "  tocaAlarme();", "}", ""], 0, "Faixa impossível: nenhum número é maior que 60 <b>e</b> menor que 40 ao mesmo tempo!"]]; let i = 0, pts = 0, trav = false;
+  function mostra() { trav = false; $("#gNx").style.visibility = "hidden"; $("#gExp").innerHTML = "";
+    if (i >= casos.length) { $("#gCod").innerHTML = `<span class="ln">// fim da caçada: ${pts}/4 bugs ${pts === 4 ? "🏆" : "🐞"}</span>`; $("#gSint").innerHTML = "Clique em Próximo para caçar de novo."; $("#gNx").style.visibility = "visible"; if (pts === 4) confete($("#bugs")); return; }
+    const c = casos[i]; $("#gSint").innerHTML = `<span class="rot">bug ${i + 1}/4 · o que acontece</span><br>${c[0]}`; $("#gCod").innerHTML = c[1].map((l, k) => `<span class="ln" data-k="${k}">${l || " "}</span>`).join("");
+    $$("#gCod .ln").forEach(l => clique(l, () => { if (trav) return; trav = true; const ok = +l.dataset.k === c[2]; l.classList.add(ok ? "certo" : "errado"); $(`#gCod .ln[data-k="${c[2]}"]`).classList.add("certo"); if (ok) { pts++; bip(1300, .1); } else bip(200, .2, "square", .12); $("#gPt").textContent = `${pts}/4`; $("#gExp").innerHTML = (ok ? "✅ " : "❌ ") + c[3]; $("#gNx").style.visibility = "visible"; })); }
+  clique($("#gNx"), () => { if (i >= casos.length) { i = 0; pts = 0; $("#gPt").textContent = "0/4"; } else i++; mostra(); });
+  on("bugs", { entra() { i = 0; pts = 0; $("#gPt").textContent = "0/4"; mostra(); } }); mostra(); })();
+</script>
+</body>
+</html>
