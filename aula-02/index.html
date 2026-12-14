@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 02 — O corpo do dispositivo (Hardware IoT)</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<style>
+  body { --acento: #0A8A94; --acento2: #DDF2F3; --quente: #C26A00; --perigo: #D7141D; --pcb: #16323A; }
+  /* ---- comum ---- */
+  .btn { border: 2px solid var(--tinta); background: var(--branco); font: 700 20px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 16px 22px; cursor: pointer; transition: .25s var(--ease); }
+  .btn:hover { background: var(--tinta); color: var(--papel); translate: 0 -3px; }
+  .btn.pri { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .btn.on { background: var(--tinta); color: var(--papel); }
+  .rot { font: 700 15px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--cinza); }
+  .grande { font: 400 64px/1 var(--tit); text-transform: uppercase; }
+  .bloco .num2 { left: 96px; top: 200px; font: 400 360px/.8 var(--tit); color: transparent; -webkit-text-stroke: 3px var(--acento); }
+  .bloco h2 { left: 96px; top: 540px; margin: 0; font: 400 120px/.95 var(--tit); text-transform: uppercase; }
+  .bloco .arte { left: 900px; top: 160px; width: 620px; height: 620px; }
+  @keyframes treme { 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+  .confete { position: absolute; width: 14px; height: 20px; z-index: 30; pointer-events: none; animation: cai 1.6s cubic-bezier(.2,.6,.4,1) forwards; }
+  @keyframes cai { to { translate: var(--x) 900px; rotate: var(--r); opacity: 0; } }
+  /* quiz */
+  .quiz { left: 96px; right: 96px; top: 280px; }
+  .quiz .placar { position: absolute; right: 0; top: -150px; font: 400 64px/1 var(--tit); } .quiz .placar small { font-size: 32px; color: var(--cinza); }
+  .q { display: none; } .q.at { display: block; animation: en .6s var(--ease) both; }
+  .q h3 { margin: 0 0 26px; font: 700 40px/1.2 var(--txt); }
+  .q .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .q .op { text-align: left; padding: 24px 28px; border: 2px solid var(--linha); background: var(--branco); font: 600 26px/1.3 var(--txt); cursor: pointer; transition: .25s var(--ease); display: flex; gap: 18px; align-items: center; }
+  .q .op i { font: 700 22px/1 var(--mono); font-style: normal; width: 44px; height: 44px; display: grid; place-items: center; background: var(--papel2); flex: none; }
+  .q .op:hover { border-color: var(--tinta); translate: 0 -3px; }
+  .q .op.certo { background: #E2F4EA; border-color: var(--ok); } .q .op.certo i { background: var(--ok); color: #fff; }
+  .q .op.errado { background: #FBE4E5; border-color: var(--perigo); animation: treme .4s; } .q .op.errado i { background: var(--perigo); color: #fff; }
+  .q.resp .op { pointer-events: none; }
+  .q .exp { margin-top: 24px; font: 500 24px/1.4 var(--txt); padding: 18px 24px; background: var(--acento2); border-left: 6px solid var(--acento); visibility: hidden; }
+  .q.resp .exp { visibility: visible; animation: en .5s var(--ease) both; }
+  .q .prox { margin-top: 20px; visibility: hidden; } .q.resp .prox { visibility: visible; }
+  .quiz .fim { display: none; text-align: center; padding-top: 60px; } .quiz .fim.at { display: block; animation: zoom .8s var(--ease) both; }
+  .quiz .fim > b { font: 400 200px/1 var(--tit); color: var(--acento); display: block; }
+  .quiz .fim p { font: 600 34px/1.3 var(--txt); }
+
+  /* capa */
+  #capa svg.circ { left: 700px; top: 0; width: 900px; height: 900px; color: var(--acento); }
+  #capa .olho { left: 96px; top: 250px; font: 700 20px/1 var(--mono); letter-spacing: .3em; color: var(--acento); }
+  #capa h1 { left: 88px; top: 300px; font-size: 150px; } #capa h1 span { display: block; }
+  #capa .term { left: 96px; top: 760px; font: 500 22px/1 var(--mono); color: var(--tinta2); }
+
+  /* gancho: vista explodida */
+  #gancho svg.expl { left: 96px; top: 250px; width: 760px; height: 620px; overflow: visible; }
+  #gancho .camada { transition: transform 1s var(--mola); }
+  #gancho .leg { opacity: 0; transition: opacity .5s .5s; font: 700 22px var(--txt); fill: var(--tinta); }
+  #gancho .leg tspan.s { font: 500 17px var(--mono); fill: var(--cinza); }
+  #gancho.aberto .leg { opacity: 1; }
+  #gancho .lado { left: 920px; top: 300px; width: 584px; }
+  #gancho .lado .texto { margin-top: 24px; }
+
+  /* micro x computador */
+  #micro .col { top: 290px; width: 680px; padding: 36px; }
+  #micro .col h3 { margin: 10px 0 14px; font: 400 56px/1 var(--tit); text-transform: uppercase; }
+  #micro .col .icw { width: 80px; height: 80px; color: var(--acento); }
+  #micro .col p { font: 500 24px/1.45 var(--txt); color: var(--tinta2); margin: 0; }
+  #micro .frase { left: 96px; right: 96px; top: 760px; font: 600 30px/1.3 var(--txt); text-align: center; }
+
+  /* placas: cartas que viram */
+  #placas .cartas { left: 96px; right: 96px; top: 280px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; height: 520px; perspective: 1600px; }
+  .carta { position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform .8s var(--mola); }
+  .carta.virada { transform: rotateY(180deg); }
+  .carta .f, .carta .v { position: absolute; inset: 0; backface-visibility: hidden; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .carta .v { transform: rotateY(180deg); background: var(--tinta); color: var(--papel); }
+  .carta .f svg { width: 100%; height: 250px; }
+  .carta h3 { margin: 0; font: 400 52px/1 var(--tit); text-transform: uppercase; }
+  .carta .f p { margin: 0; font: 500 21px/1.4 var(--txt); color: var(--tinta2); }
+  .carta .dica { position: absolute; right: 20px; top: 20px; font: 700 14px var(--mono); color: var(--acento); letter-spacing: .15em; }
+  .carta .v ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .carta .v li { font: 500 21px/1.35 var(--txt); padding-bottom: 10px; border-bottom: 1px solid #333; }
+  .carta .v li b { color: #7CF0C0; display: block; font: 700 14px/1.6 var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+
+  /* anatomia */
+  #anatomia svg.placa { left: 96px; top: 270px; width: 900px; height: 560px; }
+  #anatomia .ponto { cursor: pointer; }
+  #anatomia .ponto circle.p { fill: var(--quente); stroke: #fff; stroke-width: 4; }
+  #anatomia .ponto circle.onda { fill: none; stroke: var(--quente); stroke-width: 3; animation: onda 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  #anatomia .ponto.visto circle.p { fill: var(--acento); } #anatomia .ponto.visto circle.onda { stroke: var(--acento); }
+  @keyframes onda { from { scale: .6; opacity: 1; } to { scale: 2.2; opacity: 0; } }
+  #anatomia .info { left: 1050px; top: 290px; width: 454px; min-height: 300px; padding: 34px; }
+  #anatomia .info .icw { width: 64px; height: 64px; color: var(--acento); }
+  #anatomia .info h3 { margin: 14px 0 10px; font: 400 48px/1 var(--tit); text-transform: uppercase; }
+  #anatomia .info p { margin: 0; font: 500 23px/1.45 var(--txt); color: var(--tinta2); }
+  #anatomia .cont { left: 1050px; top: 660px; font: 700 18px var(--mono); letter-spacing: .15em; color: var(--cinza); }
+
+  /* pinos */
+  #pinos svg.pn { left: 96px; top: 260px; width: 1000px; height: 560px; overflow: visible; }
+  #pinos .pino { cursor: pointer; }
+  #pinos .pino rect { fill: #C9A227; stroke: #6b5510; stroke-width: 3; transition: .3s; }
+  #pinos .pino.on rect { fill: #FFD24A; }
+  #pinos .fio { stroke: #666; stroke-width: 6; fill: none; transition: stroke .3s; }
+  #pinos .fio.on { stroke: #D7141D; stroke-dasharray: 14 10; animation: corre .5s linear infinite; }
+  @keyframes corre { to { stroke-dashoffset: -24; } }
+  #pinos .led { fill: #ddd; stroke: var(--tinta); stroke-width: 3; transition: .3s; }
+  #pinos .led.on { fill: #FF3B3B; filter: drop-shadow(0 0 18px #FF3B3B); }
+  #pinos .bit { font: 400 54px var(--tit); text-anchor: middle; fill: var(--tinta); }
+  #pinos .lado { left: 1150px; top: 290px; width: 354px; }
+  #pinos .lado .grande { font-size: 120px; color: var(--acento); }
+  #pinos .lado p { font: 500 22px/1.4 var(--txt); color: var(--tinta2); }
+
+  /* alcance */
+  #alcance .bts { left: 96px; top: 280px; width: 360px; display: flex; flex-direction: column; gap: 12px; }
+  #alcance .bts .btn { text-align: left; font-size: 22px; }
+  #alcance svg.mapa { left: 490px; top: 250px; width: 600px; height: 600px; }
+  #alcance .anel { fill: rgba(10,138,148,.10); stroke: var(--acento); stroke-width: 3; transition: r 1s var(--mola); }
+  #alcance .anel.b { fill: none; stroke-dasharray: 8 10; animation: gira 20s linear infinite; transform-origin: 300px 300px; }
+  #alcance .onda2 { fill: none; stroke: var(--acento); stroke-width: 3; animation: pulsa 2s ease-out infinite; transform-origin: 300px 300px; }
+  @keyframes pulsa { from { scale: .1; opacity: 1; } to { scale: 1; opacity: 0; } }
+  #alcance .dados { left: 1130px; top: 280px; width: 374px; display: flex; flex-direction: column; gap: 22px; }
+  #alcance .met .barra { height: 22px; background: var(--papel2); margin-top: 8px; overflow: hidden; }
+  #alcance .met .barra span { display: block; height: 100%; background: var(--acento); transition: width .8s var(--ease); }
+  #alcance .met b { font: 700 24px var(--txt); }
+  #alcance .ex { font: 500 21px/1.4 var(--txt); color: var(--tinta2); padding: 18px; }
+
+  /* missão conexão */
+  #missao .sit { left: 96px; right: 96px; top: 280px; padding: 34px 40px; display: flex; align-items: center; gap: 30px; }
+  #missao .sit .emo { font-size: 90px; }
+  #missao .sit h3 { margin: 0; font: 700 40px/1.2 var(--txt); }
+  #missao .tempo { left: 96px; right: 96px; top: 470px; height: 10px; background: var(--papel2); }
+  #missao .tempo span { display: block; height: 100%; background: var(--quente); width: 100%; }
+  #missao .ops { left: 96px; right: 96px; top: 510px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  #missao .ops .btn { padding: 26px 10px; font-size: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #missao .ops .btn span { font-size: 46px; }
+  #missao .ops .btn.certo { background: #E2F4EA; border-color: var(--ok); color: var(--ok); }
+  #missao .ops .btn.errado { background: #FBE4E5; border-color: var(--perigo); color: var(--perigo); animation: treme .4s; }
+  #missao .res { left: 96px; right: 96px; top: 690px; font: 600 28px/1.3 var(--txt); text-align: center; }
+  #missao .pt { right: 96px; top: 150px; font: 400 64px var(--tit); }
+
+  /* entrada x saída */
+  #es .col { top: 290px; width: 440px; height: 500px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+  #es .col h3 { margin: 0 0 6px; font: 400 52px/1 var(--tit); }
+  #es .col p { margin: 0 0 8px; font: 500 19px/1.3 var(--txt); color: var(--cinza); }
+  #es .item { padding: 10px 16px; background: var(--branco); border: 2px solid var(--linha); font: 600 21px/1.2 var(--txt); animation: pop .5s var(--mola) both; }
+  #es .item.ok { border-color: var(--ok); } #es .item.no { border-color: var(--perigo); text-decoration: line-through; }
+  #es .centro { left: 600px; top: 290px; width: 400px; text-align: center; }
+  #es .peca { height: 220px; display: grid; place-items: center; padding: 20px; font: 700 34px/1.2 var(--txt); transition: .4s var(--ease); }
+  #es .peca .emo { display: block; font-size: 80px; }
+  #es .peca.vai-e { translate: -460px 120px; scale: .4; opacity: 0; } #es .peca.vai-s { translate: 460px 120px; scale: .4; opacity: 0; }
+  #es .centro .bts { display: flex; gap: 14px; margin-top: 24px; } #es .centro .btn { flex: 1; font-size: 22px; padding: 20px 8px; }
+  #es .centro .msg { margin-top: 20px; font: 600 22px/1.3 var(--txt); min-height: 60px; }
+
+  /* bateria */
+  #bateria .ctl { left: 96px; top: 280px; width: 620px; padding: 34px; }
+  #bateria .ctl label { display: block; font: 600 24px/1.3 var(--txt); margin: 20px 0 8px; }
+  #bateria input[type=range] { width: 100%; accent-color: var(--acento); }
+  #bateria .modos { display: flex; gap: 12px; }
+  #bateria .pilha { left: 800px; top: 290px; width: 260px; height: 480px; border: 8px solid var(--tinta); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; }
+  #bateria .pilha::before { content: ""; position: absolute; left: 80px; top: -30px; width: 84px; height: 22px; background: var(--tinta); border-radius: 6px 6px 0 0; }
+  #bateria .carga { background: var(--ok); border-radius: 10px; transition: height 1s var(--ease), background .5s; height: 100%; }
+  #bateria .res { left: 1120px; top: 290px; width: 384px; }
+  #bateria .res .grande { font-size: 130px; color: var(--acento); }
+  #bateria .res p { font: 500 23px/1.4 var(--txt); color: var(--tinta2); }
+
+  /* kit */
+  #kit .miss { left: 96px; top: 270px; width: 1408px; display: flex; gap: 14px; }
+  #kit .miss .btn { flex: 1; font-size: 19px; }
+  #kit .grp { top: 400px; width: 440px; padding: 22px 24px; }
+  #kit .grp h4 { margin: 0 0 12px; font: 700 16px var(--mono); letter-spacing: .2em; color: var(--acento); text-transform: uppercase; }
+  #kit .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  #kit .opts .btn { font-size: 16px; padding: 12px 14px; }
+  #kit .avaliar { left: 96px; top: 760px; }
+  #kit .nota { left: 420px; top: 740px; width: 1084px; font: 600 22px/1.4 var(--txt); }
+  #kit .desc { left: 96px; top: 345px; width: 1408px; font: 500 22px/1.3 var(--txt); color: var(--tinta2); }
+
+  /* devcode */
+  #devcode .code { left: 96px; top: 280px; width: 900px; font-size: 18px; }
+  #devcode .prev { left: 1040px; top: 280px; width: 464px; height: 450px; padding: 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  #devcode .led2 { width: 130px; height: 130px; border-radius: 50%; background: #ccc; transition: .3s; }
+  #devcode .led2.on { background: #FF3B3B; box-shadow: 0 0 70px 20px rgba(255,59,59,.6); }
+  #devcode .prev p { font: 700 26px var(--mono); margin: 0; }
+  #devcode .passos { left: 96px; top: 770px; right: 96px; font: 600 24px/1.3 var(--txt); }
+
+  #desafio h1 { left: 96px; top: 240px; width: 1400px; font-size: 130px; }
+  #fim h1 { left: 96px; top: 280px; }
+  #fim .lista { left: 900px; top: 300px; width: 604px; }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 02" data-tema="papel">
+<div id="stage">
+
+  <!-- CAPA -->
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <svg class="circ" viewBox="0 0 900 900" fill="none" stroke="currentColor" stroke-width="4">
+      <g class="desenha">
+        <rect x="330" y="330" width="240" height="240" rx="16" stroke="#111214" stroke-width="6"/>
+        <rect x="380" y="380" width="140" height="140" fill="#16323A" stroke="none"/>
+        <path id="t1" d="M330 380 H200 V150 H80"/><path id="t2" d="M330 450 H120"/><path id="t3" d="M330 520 H220 V760 H60"/>
+        <path id="t4" d="M570 380 H700 V120 H860"/><path id="t5" d="M570 450 H860"/><path id="t6" d="M570 520 H680 V800 H880"/>
+        <path id="t7" d="M400 330 V180 H520 V40"/><path id="t8" d="M500 570 V700 H380 V880"/>
+      </g>
+      <g fill="#C26A00" stroke="none">
+        <circle r="9"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#t1"/></animateMotion></circle>
+        <circle r="9"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#t2"/></animateMotion></circle>
+        <circle r="9"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#t3"/></animateMotion></circle>
+        <circle r="9" fill="#0A8A94"><animateMotion dur="2.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#t4"/></animateMotion></circle>
+        <circle r="9" fill="#0A8A94"><animateMotion dur="2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#t5"/></animateMotion></circle>
+        <circle r="9" fill="#0A8A94"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#t6"/></animateMotion></circle>
+        <circle r="9"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#t7"/></animateMotion></circle>
+        <circle r="9" fill="#0A8A94"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#t8"/></animateMotion></circle>
+      </g>
+      <text x="450" y="462" fill="#7CF0C0" stroke="none" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="28">IoT</text>
+    </svg>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 02</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>O CORPO DO</span><span class="en destaque" style="--d:350">DISPOSITIVO</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> hardware: placas, conexões e periféricos" data-atraso="900"></div>
+  </section>
+
+  <!-- GANCHO: VISTA EXPLODIDA -->
+  <section class="slide" id="gancho" data-nome="Abra a caixa">
+    <header class="cab"><span class="cod">// simulação · raio-x</span><h2 class="tit enx">O que tem dentro?</h2></header>
+    <svg class="expl" viewBox="0 0 760 620">
+      <g class="camada" data-y="200"><ellipse cx="300" cy="520" rx="200" ry="60" fill="#E4E4DE" stroke="#111214" stroke-width="4"/><text class="leg" x="530" y="520">Base e pinos<tspan class="s" x="530" dy="26">ligam na tomada</tspan></text></g>
+      <g class="camada" data-y="100"><rect x="160" y="400" width="280" height="80" rx="10" fill="#333" stroke="#111214" stroke-width="4"/><rect x="190" y="420" width="70" height="40" fill="#C26A00"/><rect x="290" y="420" width="120" height="40" fill="#555"/><text class="leg" x="530" y="440">Fonte de energia<tspan class="s" x="530" dy="26">220V → 3,3V</tspan></text></g>
+      <g class="camada" data-y="0"><rect x="150" y="290" width="300" height="90" rx="8" fill="#16323A" stroke="#111214" stroke-width="4"/><rect x="250" y="305" width="100" height="60" fill="#888"/><rect x="370" y="305" width="60" height="60" fill="#1E88E5"/><path d="M170 310 h50 m-50 15 h50 m-50 15 h50" stroke="#C9A227" stroke-width="5"/><text class="leg" x="530" y="330">Cérebro (ESP32)<tspan class="s" x="530" dy="26">+ antena Wi‑Fi</tspan></text><text class="leg" x="530" y="390" style="font-size:18px">+ Relé (azul)<tspan class="s" x="530" dy="24">o "interruptor" que liga</tspan></text></g>
+      <g class="camada" data-y="-100"><path d="M120 280 Q300 120 480 280 Z" fill="#fff" stroke="#111214" stroke-width="4"/><circle cx="300" cy="235" r="18" fill="#0A8A94"/><text class="leg" x="530" y="230">Capa + LED<tspan class="s" x="530" dy="26">mostra se está ligada</tspan></text></g>
+    </svg>
+    <div class="lado">
+      <span class="rot">tomada inteligente · R$ 60</span>
+      <p class="grande" style="margin:16px 0 0">Parece simples…</p>
+      <p class="texto">Mas por dentro tem um <b>computador minúsculo</b>, uma <b>antena</b> e um <b>interruptor elétrico</b>.</p>
+      <button class="btn pri" id="abrir" style="margin-top:30px">🔍 Abrir a caixa</button>
+    </div>
+  </section>
+
+  <!-- ROTEIRO -->
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="ia"></div><h3>01 O cérebro</h3><p>As placas: Arduino, ESP32, Raspberry.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="conversa"></div><h3>02 A voz</h3><p>Como a placa se conecta.</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="olho"></div><h3>03 Sentidos e músculos</h3><p>Periféricos e energia.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="alvo"></div><h3>04 Escolher</h3><p>Monte o kit certo.</p></div>
+    </div>
+  </section>
+
+  <!-- BLOCO 01 -->
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">O <span class="destaque">cérebro</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><rect x="160" y="160" width="300" height="300" rx="20" fill="#16323A" stroke="#111214" stroke-width="6"/><rect x="230" y="230" width="160" height="160" fill="#2C2C2C"/><text x="310" y="322" fill="#7CF0C0" text-anchor="middle" font-family="JetBrains Mono" font-size="30" font-weight="700">CPU</text>
+      <g stroke="#C9A227" stroke-width="10"><path d="M200 160v-50M260 160v-50M320 160v-50M380 160v-50M420 160v-50M200 460v50M260 460v50M320 460v50M380 460v50M420 460v50M160 200h-50M160 260h-50M160 320h-50M160 380h-50M460 200h50M460 260h50M460 320h50M460 380h50"/></g></g></svg>
+  </section>
+
+  <!-- MICRO X COMPUTADOR -->
+  <section class="slide" id="micro" data-nome="Microcontrolador">
+    <header class="cab"><span class="cod">// 01 · analogia</span><h2 class="tit enx">Funcionário x escritório</h2></header>
+    <div class="col cx" style="left:96px" data-s="1"><div class="icw" data-ic="relogio"></div><h3>Microcontrolador</h3><p>Um <b>funcionário</b> que faz <b>uma tarefa</b> o dia todo, sem descanso: lê o sensor, decide, liga o relé. Barato, pequeno e gasta pouquíssima energia.</p><p style="margin-top:14px"><b class="destaque">Ex.: Arduino, ESP32</b></p></div>
+    <div class="col cx" style="left:824px;border-color:var(--quente)" data-s="2"><div class="icw" data-ic="quadro" style="color:var(--quente)"></div><h3 style="color:var(--quente)">Computador</h3><p>Um <b>escritório inteiro</b>: sistema operacional, tela, vídeo, várias tarefas ao mesmo tempo. Mais poderoso, mais caro e gasta mais energia.</p><p style="margin-top:14px"><b style="color:var(--quente)">Ex.: Raspberry Pi</b></p></div>
+    <p class="frase" data-s="3">A grande maioria dos dispositivos IoT usa um <b class="destaque">microcontrolador</b>: é só o que a tarefa precisa.</p>
+  </section>
+
+  <!-- PLACAS -->
+  <section class="slide" id="placas" data-nome="As três famosas">
+    <header class="cab"><span class="cod">// 01 · clique nas cartas ↻</span><h2 class="tit enx">As três famosas</h2></header>
+    <div class="cartas">
+      <div class="carta en" style="--d:150"><div class="f canto"><span class="dica">↻ VIRAR</span><svg viewBox="0 0 300 220" id="svgUno"></svg><h3>Arduino Uno</h3><p>O "primeiro carro" de quem aprende. Simples e resistente.</p></div>
+        <div class="v"><h3 style="color:#7CF0C0">Arduino Uno</h3><ul><li><b>Cérebro</b>Microcontrolador simples</li><li><b>Internet</b>Não tem (versão básica)</li><li><b>Ponto forte</b>Fácil, robusto, ótimo p/ aprender</li><li><b>Preço</b>$$</li></ul></div></div>
+      <div class="carta en" style="--d:300"><div class="f canto"><span class="dica">↻ VIRAR</span><svg viewBox="0 0 300 220" id="svgEsp"></svg><h3>ESP32</h3><p>A queridinha da IoT: pequena, barata e já conectada.</p></div>
+        <div class="v"><h3 style="color:#7CF0C0">ESP32</h3><ul><li><b>Cérebro</b>Microcontrolador de 2 núcleos</li><li><b>Internet</b>Wi‑Fi + Bluetooth embutidos</li><li><b>Ponto forte</b>Conecta tudo gastando pouco</li><li><b>Preço</b>$ (a mais barata!)</li></ul></div></div>
+      <div class="carta en" style="--d:450"><div class="f canto"><span class="dica">↻ VIRAR</span><svg viewBox="0 0 300 220" id="svgRpi"></svg><h3>Raspberry Pi</h3><p>Um computador inteiro do tamanho de um cartão.</p></div>
+        <div class="v"><h3 style="color:#7CF0C0">Raspberry Pi</h3><ul><li><b>Cérebro</b>Computador com Linux</li><li><b>Internet</b>Wi‑Fi, Bluetooth, cabo de rede</li><li><b>Ponto forte</b>Vídeo, câmera, IA, telas</li><li><b>Preço</b>$$$$</li></ul></div></div>
+    </div>
+  </section>
+
+  <!-- ANATOMIA -->
+  <section class="slide" id="anatomia" data-nome="Anatomia da placa">
+    <header class="cab"><span class="cod">// 01 · explore · clique nos pontos</span><h2 class="tit enx">Raio‑X do ESP32</h2></header>
+    <svg class="placa en" style="--d:200" viewBox="0 0 900 560">
+      <rect x="140" y="80" width="620" height="400" rx="22" fill="#16323A" stroke="#111214" stroke-width="6"/>
+      <g fill="#C9A227">
+        <g id="pinsTop"></g><g id="pinsBot"></g>
+      </g>
+      <rect x="470" y="150" width="230" height="200" rx="8" fill="#B9BDC1" stroke="#555" stroke-width="4"/>
+      <rect x="490" y="170" width="190" height="160" rx="4" fill="#D5D8DB"/>
+      <path d="M540 150 V110 h20 v30 h20 v-30 h20 v30 h20 v-30 h20 v40" fill="none" stroke="#C9A227" stroke-width="7"/>
+      <rect x="90" y="230" width="90" height="100" rx="8" fill="#9EA3A8" stroke="#555" stroke-width="4"/>
+      <rect x="250" y="380" width="44" height="34" rx="4" fill="#333"/><circle cx="272" cy="397" r="10" fill="#666"/>
+      <rect x="330" y="380" width="44" height="34" rx="4" fill="#333"/><circle cx="352" cy="397" r="10" fill="#666"/>
+      <circle cx="270" cy="200" r="10" fill="#FF3B3B"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></circle>
+      <rect x="230" y="240" width="140" height="90" rx="6" fill="#222"/>
+      <g class="ponto" data-p="0" transform="translate(585,250)"><circle class="onda" r="26"/><circle class="p" r="20"/></g>
+      <g class="ponto" data-p="1" transform="translate(600,115)"><circle class="onda" r="26"/><circle class="p" r="20"/></g>
+      <g class="ponto" data-p="2" transform="translate(135,280)"><circle class="onda" r="26"/><circle class="p" r="20"/></g>
+      <g class="ponto" data-p="3" transform="translate(450,50)"><circle class="onda" r="26"/><circle class="p" r="20"/></g>
+      <g class="ponto" data-p="4" transform="translate(312,397)"><circle class="onda" r="26"/><circle class="p" r="20"/></g>
+      <g class="ponto" data-p="5" transform="translate(270,200)"><circle class="onda" r="26"/><circle class="p" r="20"/></g>
+    </svg>
+    <div class="info cx" id="anInfo"><div class="icw" data-ic="olho"></div><h3>Clique num ponto</h3><p>Cada ponto laranja esconde uma parte importante da placa.</p></div>
+    <div class="cont" id="anCont">0 / 6 descobertos</div>
+    <div hidden id="anIc"><span data-ic="ia"></span><span data-ic="nuvem"></span><span data-ic="raio"></span><span data-ic="pasta"></span><span data-ic="repete"></span><span data-ic="lampada"></span></div>
+  </section>
+
+  <!-- PINOS -->
+  <section class="slide" id="pinos" data-nome="Simulação: pinos">
+    <header class="cab"><span class="cod">// simulação · clique nos pinos dourados</span><h2 class="tit enx">Pinos: as tomadas da placa</h2></header>
+    <svg class="pn en" style="--d:200" viewBox="0 0 1000 560" id="pnSvg"></svg>
+    <div class="lado en" style="--d:400"><span class="rot">o que a placa "vê"</span><div class="grande" id="pnBin">000000</div><p>Cada pino só tem <b>2 estados</b>: <b class="destaque">1 (HIGH)</b> = tem energia, <b>0 (LOW)</b> = sem energia.</p><p>É assim que o computador "pensa": <b>só em 0 e 1</b>. 🤯</p><button class="btn" id="pnOnda">✨ Fazer uma onda</button></div>
+  </section>
+
+  <!-- QUIZ 1 -->
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Um microcontrolador é como…","o":["Um escritório inteiro","Um funcionário que faz uma tarefa","Um monitor","Um cabo"],"c":1,"e":"Faz uma tarefa só, o dia todo, gastando pouca energia."},
+      {"p":"Qual placa já vem com Wi‑Fi e Bluetooth e é a mais barata?","o":["Arduino Uno","ESP32","Raspberry Pi","Nenhuma"],"c":1,"e":"ESP32: a queridinha da IoT."},
+      {"p":"Para usar câmera com reconhecimento de rosto, a melhor é…","o":["Arduino Uno","Raspberry Pi","Pilha AA","Relé"],"c":1,"e":"Vídeo e IA pedem um computador de verdade: Raspberry Pi."},
+      {"p":"Quantos estados tem um pino digital?","o":["1","2","10","Infinitos"],"c":1,"e":"Só 2: ligado (1/HIGH) ou desligado (0/LOW)."}]'></div>
+  </section>
+
+  <!-- BLOCO 02 -->
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">A <span class="destaque">voz</span><br>da placa</h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g fill="none" stroke="#0A8A94" stroke-width="16" stroke-linecap="round"><path d="M230 260a110 110 0 0 1 160 0"><animate attributeName="opacity" values="0;1;1;0" dur="2s" begin="0s" repeatCount="indefinite"/></path><path d="M180 210a180 180 0 0 1 260 0"><animate attributeName="opacity" values="0;1;1;0" dur="2s" begin=".3s" repeatCount="indefinite"/></path><path d="M130 160a250 250 0 0 1 360 0"><animate attributeName="opacity" values="0;1;1;0" dur="2s" begin=".6s" repeatCount="indefinite"/></path></g><circle cx="310" cy="320" r="30" fill="#C26A00"/><rect x="250" y="370" width="120" height="120" rx="14" fill="#16323A"/></svg>
+  </section>
+
+  <!-- ALCANCE -->
+  <section class="slide" id="alcance" data-nome="Simulação: alcance">
+    <header class="cab"><span class="cod">// simulação · escolha a conexão</span><h2 class="tit enx">Até onde a voz chega?</h2></header>
+    <div class="bts en" style="--d:200">
+      <button class="btn" data-con="0">🔌 Cabo / USB</button><button class="btn" data-con="1">🎧 Bluetooth</button><button class="btn on" data-con="2">📶 Wi‑Fi</button><button class="btn" data-con="3">📡 4G / LTE</button><button class="btn" data-con="4">🛰️ LoRa</button>
+    </div>
+    <svg class="mapa en" style="--d:300" viewBox="0 0 600 600">
+      <circle cx="300" cy="300" r="290" fill="#fff" stroke="#D6D6D0" stroke-width="2"/>
+      <circle cx="300" cy="300" r="75" fill="none" stroke="#E6E6E1" stroke-width="2"/><circle cx="300" cy="300" r="150" fill="none" stroke="#E6E6E1" stroke-width="2"/><circle cx="300" cy="300" r="225" fill="none" stroke="#E6E6E1" stroke-width="2"/>
+      <text x="300" y="215" font-family="JetBrains Mono" font-size="14" fill="#6B6F76" text-anchor="middle">10 m</text><text x="300" y="140" font-family="JetBrains Mono" font-size="14" fill="#6B6F76" text-anchor="middle">100 m</text><text x="300" y="66" font-family="JetBrains Mono" font-size="14" fill="#6B6F76" text-anchor="middle">1 km</text><text x="300" y="22" font-family="JetBrains Mono" font-size="14" fill="#6B6F76" text-anchor="middle">10 km+</text>
+      <circle class="anel" id="anel" cx="300" cy="300" r="150"/><circle class="anel b" id="anelB" cx="300" cy="300" r="150"/>
+      <circle class="onda2" cx="300" cy="300" r="150" id="onda2"/>
+      <rect x="280" y="280" width="40" height="40" rx="6" fill="#16323A"/><circle cx="300" cy="300" r="6" fill="#C26A00"/>
+    </svg>
+    <div class="dados en" style="--d:450">
+      <div class="met"><span class="rot">alcance</span> <b id="mA"></b><div class="barra"><span id="bA"></span></div></div>
+      <div class="met"><span class="rot">economia de bateria</span> <b id="mB"></b><div class="barra"><span id="bB" style="background:var(--ok)"></span></div></div>
+      <div class="met"><span class="rot">velocidade</span> <b id="mV"></b><div class="barra"><span id="bV" style="background:var(--quente)"></span></div></div>
+      <div class="ex cx" id="mEx"></div>
+    </div>
+  </section>
+
+  <!-- MISSÃO CONEXÃO -->
+  <section class="slide" id="missao" data-nome="Jogo: qual conexão?">
+    <header class="cab"><span class="cod">// jogo · contra o relógio ⏱️</span><h2 class="tit enx">Qual conexão usar?</h2></header>
+    <div class="pt" id="msPt">0/5</div>
+    <div class="sit canto"><span class="emo" id="msEmo">🎧</span><div><span class="rot" id="msN">missão 1/5</span><h3 id="msTxt"></h3></div></div>
+    <div class="tempo"><span id="msT"></span></div>
+    <div class="ops">
+      <button class="btn" data-m="0"><span>🔌</span>Cabo</button><button class="btn" data-m="1"><span>🎧</span>Bluetooth</button><button class="btn" data-m="2"><span>📶</span>Wi‑Fi</button><button class="btn" data-m="3"><span>📡</span>4G</button><button class="btn" data-m="4"><span>🛰️</span>LoRa</button>
+    </div>
+    <div class="res" id="msRes"><button class="btn pri" id="msIni">▶ Começar o jogo</button></div>
+  </section>
+
+  <!-- QUIZ 2 -->
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Qual conexão chega mais longe gastando pouquíssima bateria?","o":["Wi‑Fi","Bluetooth","LoRa","Cabo USB"],"c":2,"e":"LoRa: quilômetros de alcance, bateria que dura anos (mas manda pouca informação)."},
+      {"p":"Qual o ponto fraco do Wi‑Fi em aparelhos a bateria?","o":["É lento","Gasta muita energia","Não existe no Brasil","Só funciona com cabo"],"c":1,"e":"Wi‑Fi é rápido, mas \"come\" bateria."},
+      {"p":"Um rastreador de caminhão na estrada deve usar…","o":["Bluetooth","Wi‑Fi de casa","4G / LTE","Cabo"],"c":2,"e":"Na estrada não tem Wi‑Fi: a rede do celular (4G) vai junto."}]'></div>
+  </section>
+
+  <!-- BLOCO 03 -->
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">Sentidos<br><span class="destaque">e músculos</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><circle cx="210" cy="250" r="60" fill="#fff" stroke="#111214" stroke-width="6"/><circle cx="210" cy="250" r="26" fill="#111214"/><circle cx="410" cy="250" r="60" fill="#fff" stroke="#111214" stroke-width="6"/><circle cx="410" cy="250" r="26" fill="#111214"/></g><path d="M160 420 q150 100 300 0" fill="none" stroke="#C26A00" stroke-width="30" stroke-linecap="round"><animate attributeName="d" values="M160 420 q150 100 300 0;M160 430 q150 40 300 0;M160 420 q150 100 300 0" dur="2s" repeatCount="indefinite"/></path></svg>
+  </section>
+
+  <!-- ENTRADA X SAÍDA -->
+  <section class="slide" id="es" data-nome="Jogo: entrada ou saída?">
+    <header class="cab"><span class="cod">// jogo · classifique a peça</span><h2 class="tit enx">Entrada ou saída?</h2></header>
+    <div class="col cx" style="left:96px"><h3 class="destaque">⬅ Entrada</h3><p>sente o mundo e manda para a placa</p><div id="esE"></div></div>
+    <div class="centro"><div class="peca cx" id="esPeca"><span><span class="emo">🌡️</span>Sensor</span></div><div class="bts"><button class="btn" id="esBE">⬅ Entrada</button><button class="btn" id="esBS">Saída ➡</button></div><div class="msg" id="esMsg"></div></div>
+    <div class="col cx" style="left:1064px"><h3 style="color:var(--quente)">Saída ➡</h3><p>recebe ordem da placa e age</p><div id="esS"></div></div>
+  </section>
+
+  <!-- BATERIA -->
+  <section class="slide" id="bateria" data-nome="Simulação: bateria">
+    <header class="cab"><span class="cod">// simulação · a comida do dispositivo</span><h2 class="tit enx">Quanto dura a bateria?</h2></header>
+    <div class="ctl cx en" style="--d:200">
+      <span class="rot">modo de funcionamento</span>
+      <div class="modos" style="margin-top:14px"><button class="btn on" data-modo="sempre">☕ Sempre acordado</button><button class="btn" data-modo="sono">😴 Deep sleep</button></div>
+      <label>Envia dados <b id="bFreq">4</b>x por hora</label>
+      <input type="range" id="bRange" min="1" max="60" value="4">
+      <p class="texto" style="font-size:21px;margin-top:16px"><b>Deep sleep</b> = a placa dorme profundo e só acorda para trabalhar. Como um gato. 🐈</p>
+    </div>
+    <div class="pilha"><div class="carga" id="bCarga"></div></div>
+    <div class="res"><span class="rot">bateria de 2.000 mAh dura</span><div class="grande" id="bDias">1</div><p id="bTxt">dia</p></div>
+  </section>
+
+  <!-- QUIZ 3 -->
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Um sensor de temperatura é um periférico de…","o":["Entrada","Saída"],"c":0,"e":"Ele SENTE o mundo e manda a informação para a placa."},
+      {"p":"Qual destes é um periférico de SAÍDA?","o":["Botão","Microfone","Motor","Sensor de luz"],"c":2,"e":"O motor recebe a ordem e AGE."},
+      {"p":"Para a bateria durar meses, a placa deve…","o":["Ficar sempre acordada","Usar deep sleep","Usar mais Wi‑Fi","Piscar LEDs"],"c":1,"e":"Dormir profundo e acordar só para trabalhar."}]'></div>
+  </section>
+
+  <!-- BLOCO 04 -->
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Monte o <span class="destaque">kit</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><rect x="130" y="200" width="360" height="260" rx="20" fill="#fff" stroke="#111214" stroke-width="6"/><path d="M230 200v-50h160v50" fill="none" stroke="#111214" stroke-width="6"/><rect x="170" y="250" width="120" height="80" fill="#16323A"/><circle cx="380" cy="290" r="40" fill="#C26A00"/><rect x="170" y="360" width="280" height="50" fill="#0A8A94"/></g></svg>
+  </section>
+
+  <!-- KIT -->
+  <section class="slide" id="kit" data-nome="Simulação: monte o kit">
+    <header class="cab"><span class="cod">// desafio · você é o engenheiro</span><h2 class="tit enx">Monte o kit da missão</h2></header>
+    <div class="miss en" style="--d:150"><button class="btn on" data-mi="0">🌦️ Estação do tempo da escola</button><button class="btn" data-mi="1">🐶 Coleira que acha o cachorro</button><button class="btn" data-mi="2">🚪 Câmera que reconhece rostos</button></div>
+    <div class="desc" id="kDesc"></div>
+    <div class="grp cx en" style="left:96px;--d:250"><h4>1. Cérebro</h4><div class="opts" data-g="placa"><button class="btn">Arduino Uno</button><button class="btn">ESP32</button><button class="btn">Raspberry Pi</button></div></div>
+    <div class="grp cx en" style="left:580px;--d:350"><h4>2. Conexão</h4><div class="opts" data-g="con"><button class="btn">Nenhuma</button><button class="btn">Wi‑Fi</button><button class="btn">Bluetooth</button><button class="btn">4G</button><button class="btn">LoRa</button></div></div>
+    <div class="grp cx en" style="left:1064px;--d:450"><h4>3. Periféricos (vários)</h4><div class="opts" data-g="per" data-multi><button class="btn">🌡️ Temp.</button><button class="btn">📷 Câmera</button><button class="btn">📍 GPS</button><button class="btn">🖥️ Display</button><button class="btn">🔊 Buzzer</button><button class="btn">🔋 Bateria</button></div></div>
+    <button class="btn pri avaliar" id="kAval">✔ Testar kit</button>
+    <div class="nota" id="kNota"></div>
+  </section>
+
+  <!-- QUIZ 4 -->
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Um contador de pessoas na porta, com botão e display, SEM internet. Qual placa basta?","o":["Arduino Uno","Raspberry Pi","Servidor","Notebook"],"c":0,"e":"Sem internet e tarefa simples: o Arduino resolve e é robusto."},
+      {"p":"Um sensor no meio da fazenda, longe de tudo, com bateria. Qual conexão?","o":["Wi‑Fi","LoRa","Cabo","Bluetooth"],"c":1,"e":"Longe e com pouca energia: LoRa."},
+      {"p":"Por que a ESP32 é tão usada em IoT?","o":["Tem tela","É cara","Barata e já tem Wi‑Fi/Bluetooth","Roda Windows"],"c":2,"e":"Pequena, barata e conectada: o pacote completo."}]'></div>
+  </section>
+
+  <!-- DEVCODE -->
+  <section class="slide" id="devcode" data-nome="Mão na massa no DevCode">
+    <header class="cab"><span class="cod">// mão na massa · devcode</span><h2 class="tit enx">Simule um pino no navegador</h2></header>
+<pre class="code en" style="--d:200"><span class="c">&lt;!-- index.html — DIGITE no DevCode --&gt;</span>
+&lt;<span class="k">button</span> onclick=<span class="s">"mudar()"</span>&gt;Pino D2&lt;/<span class="k">button</span>&gt;
+&lt;<span class="k">p</span> id=<span class="s">"estado"</span>&gt;LOW (0)&lt;/<span class="k">p</span>&gt;
+
+&lt;<span class="k">script</span>&gt;
+  <span class="k">let</span> pino = <span class="n">0</span>                 <span class="c">// começa desligado</span>
+  <span class="k">function</span> <span class="f">mudar</span>() {
+    pino = pino === <span class="n">0</span> ? <span class="n">1</span> : <span class="n">0</span>     <span class="c">// 0 vira 1, 1 vira 0</span>
+    <span class="k">const</span> t = document.<span class="f">getElementById</span>(<span class="s">"estado"</span>)
+    t.textContent = pino === <span class="n">1</span>
+      ? <span class="s">"HIGH (1) - LED aceso"</span>
+      : <span class="s">"LOW (0) - LED apagado"</span>
+  }
+&lt;/<span class="k">script</span>&gt;</pre>
+    <div class="prev cx en" style="--d:400"><span class="rot">resultado ao vivo</span><div class="led2" id="dLed"></div><p id="dTxt">LOW (0) - LED apagado</p><button class="btn pri" id="dBt">Pino D2</button></div>
+    <p class="passos en" style="--d:600">Desafio extra: mude o texto para <b>"Ventilador ligado"</b> e <b>"Ventilador desligado"</b>. 🌀</p>
+  </section>
+
+  <!-- DESAFIO -->
+  <section class="slide liso" id="desafio" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Ficha técnica</span><span class="en destaque" style="--d:250;display:block">do seu invento</span></h1>
+    <p class="texto en" style="left:96px;top:660px;width:1400px;--d:600">Pegue o objeto que você escolheu na Aula 1 e escreva: <b>1.</b> qual placa · <b>2.</b> qual conexão · <b>3.</b> quais entradas e saídas · <b>4.</b> tomada ou bateria? ⏱️ 15 min — depois apresente em 1 minuto!</p>
+  </section>
+
+  <!-- FIM -->
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">Microcontrolador = funcionário de 1 tarefa</li>
+      <li class="enr" style="--d:420">Arduino · ESP32 · Raspberry Pi</li>
+      <li class="enr" style="--d:540">Conexão: alcance x bateria x velocidade</li>
+      <li class="enr" style="--d:660">Próxima aula: <b>sensores e atuadores</b> 🌡️💡</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+function confete(slide) { const c = ["#0A8A94", "#C26A00", "#D7141D", "#111214", "#FFD24A"]; for (let i = 0; i < 60; i++) { const s = document.createElement("i"); s.className = "confete"; s.style.cssText = `left:${200 + Math.random() * 1200}px;top:${-40 - Math.random() * 200}px;background:${c[i % 5]};--x:${(Math.random() - .5) * 400}px;--r:${Math.random() * 720}deg;animation-delay:${Math.random() * .4}s`; slide.appendChild(s); setTimeout(() => s.remove(), 2200); } }
+const clique = (el, fn) => el.addEventListener("click", e => { e.stopPropagation(); fn(e); });
+
+/* ---- QUIZ ---- */
+$$("[data-quiz]").forEach(qz => {
+  const qs = JSON.parse(qz.dataset.quiz); let pts = 0;
+  qz.innerHTML = `<div class="placar"><span>0</span><small>/${qs.length} acertos</small></div>` + qs.map((q, i) => `<div class="q${i ? "" : " at"}"><h3>${i + 1}. ${q.p}</h3><div class="ops">${q.o.map((o, j) => `<button class="op" data-j="${j}"><i>${"ABCD"[j]}</i>${o}</button>`).join("")}</div><div class="exp">💡 ${q.e}</div><button class="btn pri prox">${i < qs.length - 1 ? "Próxima →" : "Ver resultado"}</button></div>`).join("") + `<div class="fim"><b>0/${qs.length}</b><p></p></div>`;
+  $$(".q", qz).forEach((qe, i) => {
+    $$(".op", qe).forEach(b => clique(b, () => { if (qe.classList.contains("resp")) return; qe.classList.add("resp"); const ok = +b.dataset.j === qs[i].c; b.classList.add(ok ? "certo" : "errado"); $$(".op", qe)[qs[i].c].classList.add("certo"); if (ok) { pts++; $(".placar span", qz).textContent = pts; } }));
+    clique($(".prox", qe), () => { qe.classList.remove("at"); const n = $$(".q", qz)[i + 1]; if (n) n.classList.add("at"); else { const f = $(".fim", qz); f.classList.add("at"); $("b", f).textContent = `${pts}/${qs.length}`; $("p", f).textContent = pts === qs.length ? "Gabaritou! 🏆" : pts ? "Boa! Revise o que errou. 💪" : "Errar faz parte. Vamos revisar juntos! 🤝"; if (pts === qs.length) confete(qz.closest(".slide")); } });
+  });
+});
+
+/* ---- GANCHO: vista explodida ---- */
+let aberto = false;
+clique($("#abrir"), () => { aberto = !aberto; $("#gancho").classList.toggle("aberto", aberto); $$("#gancho .camada").forEach(g => g.style.transform = aberto ? `translateY(${g.dataset.y}px)` : ""); $("#abrir").textContent = aberto ? "📦 Fechar a caixa" : "🔍 Abrir a caixa"; });
+$$("#gancho .camada").forEach((g, i) => { g.style.transformOrigin = "center"; });
+// espaço: separar camadas para cima/baixo sem sair do palco
+$$("#gancho .camada").forEach(g => g.dataset.y = { "200": 30, "100": 5, "0": -40, "-100": -120 }[g.dataset.y]);
+Deck.on("gancho", { entra() { aberto = false; $("#gancho").classList.remove("aberto"); $$("#gancho .camada").forEach(g => g.style.transform = ""); $("#abrir").textContent = "🔍 Abrir a caixa"; } });
+
+/* ---- PLACAS (desenhos) ---- */
+function pinos(x, y, n, dx) { let s = ""; for (let i = 0; i < n; i++) s += `<rect x="${x + i * dx}" y="${y}" width="${dx * .6}" height="12" fill="#C9A227"/>`; return s; }
+$("#svgUno").innerHTML = `<rect x="20" y="30" width="260" height="170" rx="10" fill="#0E6B8A" stroke="#111" stroke-width="4"/><rect x="0" y="60" width="60" height="44" fill="#B9BDC1" stroke="#555" stroke-width="3"/><rect x="6" y="140" width="40" height="40" fill="#222"/><rect x="140" y="110" width="110" height="30" fill="#222"/>${pinos(100, 36, 14, 12)}${pinos(120, 182, 12, 12)}<circle cx="240" cy="70" r="6" fill="#7CF0C0"/>`;
+$("#svgEsp").innerHTML = `<rect x="70" y="20" width="160" height="190" rx="8" fill="#16323A" stroke="#111" stroke-width="4"/><rect x="100" y="60" width="100" height="80" fill="#B9BDC1" stroke="#555" stroke-width="3"/><path d="M110 60 V40 h12 v14 h12 v-14 h12 v14 h12 v-14 h12 v20" fill="none" stroke="#C9A227" stroke-width="4"/><rect x="130" y="180" width="40" height="30" fill="#9EA3A8"/>${pinos(56, 30, 1, 1)}${Array.from({ length: 15 }, (_, i) => `<rect x="72" y="${30 + i * 11}" width="12" height="6" fill="#C9A227"/><rect x="216" y="${30 + i * 11}" width="12" height="6" fill="#C9A227"/>`).join("")}<circle cx="150" cy="160" r="6" fill="#FF3B3B"/>`;
+$("#svgRpi").innerHTML = `<rect x="10" y="30" width="280" height="180" rx="12" fill="#2E7D32" stroke="#111" stroke-width="4"/>${pinos(40, 36, 20, 11)}<rect x="110" y="90" width="70" height="70" fill="#B9BDC1" stroke="#555" stroke-width="3"/><rect x="240" y="60" width="54" height="40" fill="#9EA3A8"/><rect x="240" y="120" width="54" height="40" fill="#9EA3A8"/><rect x="30" y="180" width="40" height="30" fill="#333"/><rect x="90" y="186" width="34" height="24" fill="#333"/><rect x="200" y="160" width="30" height="40" fill="#333"/>`;
+$$(".carta").forEach(c => clique(c, () => c.classList.toggle("virada")));
+Deck.on("placas", { entra() { $$(".carta").forEach(c => c.classList.remove("virada")); } });
+
+/* ---- ANATOMIA ---- */
+$("#pinsTop").innerHTML = Array.from({ length: 19 }, (_, i) => `<rect x="${170 + i * 30}" y="84" width="16" height="16"/>`).join("");
+$("#pinsBot").innerHTML = Array.from({ length: 19 }, (_, i) => `<rect x="${170 + i * 30}" y="460" width="16" height="16"/>`).join("");
+const partes = [["Processador", "O cérebro. Fica embaixo da tampa de metal e faz milhões de contas por segundo."], ["Antena", "O zigue‑zague dourado é a antena de Wi‑Fi e Bluetooth. Não cubra com metal!"], ["Porta USB", "Por onde entra energia e o programa que você escreve no computador."], ["Pinos (GPIO)", "As \"tomadas\" da placa: onde ligamos sensores, LEDs, motores…"], ["Botões", "EN reinicia a placa. BOOT ajuda a gravar o programa."], ["LED da placa", "Uma luzinha de teste: o primeiro programa de todo mundo é fazê‑la piscar!"]];
+let vistos = new Set();
+$$("#anatomia .ponto").forEach(p => clique(p, () => { const i = +p.dataset.p; vistos.add(i); p.classList.add("visto"); const inf = $("#anInfo"); inf.innerHTML = `<div class="icw">${$$("#anIc span")[i].innerHTML}</div><h3>${partes[i][0]}</h3><p>${partes[i][1]}</p>`; inf.classList.remove("pop"); void inf.offsetWidth; inf.classList.add("pop"); $("#anCont").textContent = `${vistos.size} / 6 descobertos` + (vistos.size === 6 ? " 🏆" : ""); if (vistos.size === 6) confete($("#anatomia")); }));
+
+/* ---- PINOS ---- */
+(() => { const svg = $("#pnSvg"); let h = `<rect x="40" y="200" width="300" height="180" rx="16" fill="#16323A" stroke="#111214" stroke-width="5"/><text x="190" y="300" fill="#7CF0C0" font-family="JetBrains Mono" font-weight="700" font-size="30" text-anchor="middle">ESP32</text>`;
+  for (let i = 0; i < 6; i++) { const y = 70 + i * 82, px = 340, ly = y; h += `<path class="fio" id="fio${i}" d="M${px + 40} ${215 + i * 30} C 520 ${215 + i * 30}, 560 ${ly}, 760 ${ly}"/><g class="pino" data-i="${i}"><rect x="${px}" y="${205 + i * 30}" width="40" height="20" rx="3"/><text x="${px - 14}" y="${221 + i * 30}" font-family="JetBrains Mono" font-size="16" fill="#fff" text-anchor="end">D${i + 2}</text></g><circle class="led" id="led${i}" cx="790" cy="${ly}" r="28"/><text class="bit" id="bit${i}" x="900" y="${ly + 18}">0</text>`; }
+  svg.innerHTML = h; const est = [0, 0, 0, 0, 0, 0];
+  const pinta = () => { est.forEach((v, i) => { $(`.pino[data-i="${i}"]`).classList.toggle("on", !!v); $("#fio" + i).classList.toggle("on", !!v); $("#led" + i).classList.toggle("on", !!v); $("#bit" + i).textContent = v; }); $("#pnBin").textContent = est.join(""); };
+  $$("#pinos .pino").forEach(p => clique(p, () => { est[p.dataset.i] ^= 1; pinta(); }));
+  let tO = []; clique($("#pnOnda"), () => { tO.forEach(clearTimeout); tO = []; for (let k = 0; k < 14; k++) tO.push(setTimeout(() => { est.fill(0); const i = k < 6 ? k : k < 12 ? 11 - k : -1; if (i >= 0) est[i] = 1; pinta(); }, k * 140)); });
+  pinta(); })();
+
+/* ---- ALCANCE ---- */
+const cons = [["5 m", 5, "tomada", 0, "muito alta", 100, 70, "Impressora, câmera fixa ligada no roteador. Estável, mas preso no fio."], ["~10–30 m", 25, "ótima", 85, "média", 45, 120, "Fone, relógio, balança: fala com o celular que está perto."], ["~50 m (casa)", 50, "ruim", 25, "alta", 85, 155, "Câmeras, lâmpadas, tomadas: tudo dentro de casa."], ["vários km", 75, "média", 45, "alta", 80, 245, "Rastreador de carro, alarme de moto. Precisa de chip (e paga!)."], ["até vários km", 100, "excelente (anos!)", 100, "muito baixa", 8, 285, "Sensor no meio da fazenda. Manda pouquinho dado, mas vai longe."]];
+function setCon(i) { const c = cons[i]; $$("#alcance [data-con]").forEach(b => b.classList.toggle("on", +b.dataset.con === i)); $("#mA").textContent = c[0]; $("#bA").style.width = c[1] + "%"; $("#mB").textContent = c[2]; $("#bB").style.width = c[3] + "%"; $("#mV").textContent = c[4]; $("#bV").style.width = c[5] + "%"; $("#mEx").textContent = c[7]; $("#anel").setAttribute("r", c[6]); $("#anelB").setAttribute("r", c[6]); $("#onda2").setAttribute("r", c[6]); }
+$$("#alcance [data-con]").forEach(b => clique(b, () => setCon(+b.dataset.con))); setCon(2);
+
+/* ---- MISSÃO CONEXÃO ---- */
+const missoes = [["🎧", "Fone de ouvido sem fio que conversa com o celular no seu bolso.", 1], ["🌽", "Sensor de umidade no meio de uma fazenda, a 8 km da sede, com pilha.", 4], ["📹", "Câmera de segurança na sala de casa, mandando vídeo ao vivo.", 2], ["🚚", "Rastreador de caminhão viajando de SP até a Bahia.", 3], ["🖨️", "Impressora do escritório, parada ao lado do computador, sempre na tomada.", 0]];
+let mi = 0, mp = 0, mT, mInicio, mTrav = true;
+function mMostra() { const m = missoes[mi]; $("#msEmo").textContent = m[0]; $("#msTxt").textContent = m[1]; $("#msN").textContent = `missão ${mi + 1}/5`; $$("#missao [data-m]").forEach(b => b.className = "btn"); $("#msRes").textContent = ""; mTrav = false; mInicio = performance.now(); cancelAnimationFrame(mT);
+  (function t(now) { const k = Math.max(0, 1 - (now - mInicio) / 10000); $("#msT").style.width = k * 100 + "%"; if (k <= 0) { mResp(-1); return; } if (!mTrav) mT = requestAnimationFrame(t); })(mInicio); $(".sit").classList.remove("pop"); void $(".sit").offsetWidth; $(".sit").classList.add("pop"); }
+function mResp(j) { if (mTrav) return; mTrav = true; cancelAnimationFrame(mT); const m = missoes[mi], ok = j === m[2]; if (ok) mp++; $("#msPt").textContent = `${mp}/5`; $$("#missao [data-m]")[m[2]].classList.add("certo"); if (j >= 0 && !ok) $$("#missao [data-m]")[j].classList.add("errado");
+  $("#msRes").textContent = j < 0 ? "⏰ Tempo esgotado!" : ok ? "✅ Isso aí, engenheiro(a)!" : "❌ Quase! Veja a certa em verde.";
+  setTimeout(() => { mi++; if (mi < missoes.length) mMostra(); else { $("#msTxt").textContent = `Fim de jogo: ${mp}/5 🎯`; $("#msEmo").textContent = mp === 5 ? "🏆" : "🎮"; $("#msRes").innerHTML = '<button class="btn pri" id="msIni2">↺ Jogar de novo</button>'; clique($("#msIni2"), comecar); if (mp === 5) confete($("#missao")); } }, 1800); }
+function comecar() { mi = 0; mp = 0; $("#msPt").textContent = "0/5"; mMostra(); }
+$$("#missao [data-m]").forEach(b => clique(b, () => mResp(+b.dataset.m))); clique($("#msIni"), comecar);
+Deck.on("missao", { sai() { cancelAnimationFrame(mT); mTrav = true; } });
+$("#msTxt").textContent = "5 situações, 10 segundos cada. Escolha a conexão certa!";
+
+/* ---- ENTRADA X SAÍDA ---- */
+const pecas = [["🌡️", "Sensor de temperatura", "e"], ["💡", "LED", "s"], ["🔘", "Botão", "e"], ["🔊", "Buzzer (apito)", "s"], ["🎤", "Microfone", "e"], ["⚙️", "Motor", "s"], ["🖥️", "Display (telinha)", "s"], ["👋", "Sensor de presença", "e"]];
+let ei = 0, eTrav = false;
+function eMostra() { const p = pecas[ei], el = $("#esPeca"); el.className = "peca cx pop"; el.innerHTML = `<span><span class="emo">${p[0]}</span>${p[1]}</span>`; eTrav = false; }
+function eResp(lado) { if (eTrav || ei >= pecas.length) return; eTrav = true; const p = pecas[ei], ok = lado === p[2], el = $("#esPeca"); el.classList.remove("pop"); el.classList.add(lado === "e" ? "vai-e" : "vai-s");
+  const it = document.createElement("div"); it.className = "item " + (ok ? "ok" : "no"); it.textContent = `${p[0]} ${p[1]}`; setTimeout(() => $(lado === "e" ? "#esE" : "#esS").appendChild(it), 350);
+  $("#esMsg").textContent = ok ? "✅ Certo!" : `❌ ${p[1]} é ${p[2] === "e" ? "ENTRADA (sente)" : "SAÍDA (age)"}`; $("#esMsg").style.color = ok ? "var(--ok)" : "var(--perigo)";
+  setTimeout(() => { ei++; if (ei < pecas.length) eMostra(); else { el.className = "peca cx pop"; const n = $$("#es .item.ok").length; el.innerHTML = `<span><span class="emo">${n === pecas.length ? "🏆" : "🎯"}</span>${n}/${pecas.length} certas</span>`; if (n === pecas.length) confete($("#es")); } }, 900); }
+clique($("#esBE"), () => eResp("e")); clique($("#esBS"), () => eResp("s"));
+Deck.on("es", { entra() { ei = 0; $("#esE").innerHTML = ""; $("#esS").innerHTML = ""; $("#esMsg").textContent = ""; eMostra(); } });
+
+/* ---- BATERIA ---- */
+let modo = "sempre";
+function bat() { const f = +$("#bRange").value; $("#bFreq").textContent = f; let mA = modo === "sempre" ? 80 : 0.01 + f * 5 * 80 / 3600; const horas = 2000 / mA, dias = horas / 24;
+  const txt = dias < 1 ? [Math.round(horas), "horas 😱"] : dias < 60 ? [Math.round(dias), "dias"] : dias < 730 ? [Math.round(dias / 30), "meses 🎉"] : [Math.round(dias / 365), "anos 🤯"];
+  $("#bDias").textContent = txt[0]; $("#bTxt").textContent = txt[1]; const pct = Math.min(100, Math.max(6, Math.log10(horas) / Math.log10(20000) * 100)); $("#bCarga").style.height = pct + "%"; $("#bCarga").style.background = pct < 35 ? "var(--perigo)" : pct < 65 ? "var(--quente)" : "var(--ok)"; }
+$$("#bateria [data-modo]").forEach(b => clique(b, () => { modo = b.dataset.modo; $$("#bateria [data-modo]").forEach(x => x.classList.toggle("on", x === b)); bat(); }));
+$("#bRange").addEventListener("input", bat); ["click", "pointerdown"].forEach(t => $("#bRange").addEventListener(t, e => e.stopPropagation())); bat();
+
+/* ---- KIT ---- */
+const mis = [{ d: "Mostrar a temperatura no pátio e mandar para um site. Fica na tomada.", placa: ["ESP32"], con: ["Wi‑Fi"], per: ["🌡️ Temp."], ok: "Perfeito! ESP32 + Wi‑Fi + sensor: barato e conectado. (Display é um bônus!)" },
+  { d: "Saber onde o cachorro está, no bairro todo, por uma semana sem carregar.", placa: ["ESP32"], con: ["4G", "LoRa"], per: ["📍 GPS", "🔋 Bateria"], ok: "Ótimo! GPS + bateria + conexão de longo alcance. 🐶" },
+  { d: "Ver quem chegou na portaria e reconhecer o rosto dos moradores.", placa: ["Raspberry Pi"], con: ["Wi‑Fi"], per: ["📷 Câmera"], ok: "Isso! Vídeo e IA pedem um computador: Raspberry Pi. 📷" }];
+let miAt = 0; const esc = { placa: null, con: null, per: new Set() };
+function kReset() { esc.placa = esc.con = null; esc.per.clear(); $$("#kit .opts .btn").forEach(b => b.classList.remove("on")); $("#kNota").textContent = ""; $("#kDesc").innerHTML = "🎯 <b>Missão:</b> " + mis[miAt].d; }
+$$("#kit [data-mi]").forEach(b => clique(b, () => { miAt = +b.dataset.mi; $$("#kit [data-mi]").forEach(x => x.classList.toggle("on", x === b)); kReset(); }));
+$$("#kit .opts").forEach(g => $$(".btn", g).forEach(b => clique(b, () => { const k = g.dataset.g, v = b.textContent; if (k === "per") { esc.per.has(v) ? esc.per.delete(v) : esc.per.add(v); b.classList.toggle("on"); } else { esc[k] = v; $$(".btn", g).forEach(x => x.classList.toggle("on", x === b)); } })));
+clique($("#kAval"), () => { const m = mis[miAt], erros = [];
+  if (!esc.placa) erros.push("escolha um cérebro"); else if (!m.placa.includes(esc.placa)) erros.push(esc.placa === "Raspberry Pi" ? "Raspberry Pi é forte demais (e gasta muito) para isso" : esc.placa === "Arduino Uno" ? "o Arduino Uno básico não tem internet nem força para isso" : "ESP32 não aguenta vídeo com reconhecimento de rosto");
+  if (!esc.con) erros.push("escolha uma conexão"); else if (!m.con.includes(esc.con)) erros.push(`${esc.con} não é a melhor conexão aqui`);
+  m.per.forEach(p => { if (!esc.per.has(p)) erros.push(`faltou ${p}`); });
+  const n = $("#kNota"); if (!erros.length) { n.innerHTML = "✅ " + m.ok; n.style.color = "var(--ok)"; confete($("#kit")); } else { n.innerHTML = "🔧 Ajuste: " + erros.join(" · "); n.style.color = "var(--perigo)"; n.animate([{ translate: "-8px 0" }, { translate: "8px 0" }, { translate: "0 0" }], { duration: 300 }); } });
+kReset();
+
+/* ---- DEVCODE ---- */
+let dp = 0; clique($("#dBt"), () => { dp = dp ? 0 : 1; $("#dLed").classList.toggle("on", !!dp); $("#dTxt").textContent = dp ? "HIGH (1) - LED aceso" : "LOW (0) - LED apagado"; });
+</script>
+</body>
+</html>
