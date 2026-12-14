@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 03 — Os sentidos e os músculos (Sensores e Atuadores)</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<style>
+  body { --acento: #0A8A94; --acento2: #DDF2F3; --quente: #C26A00; --perigo: #D7141D; --pcb: #16323A; }
+  /* ---- comum ---- */
+  .btn { border: 2px solid var(--tinta); background: var(--branco); font: 700 20px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 16px 22px; cursor: pointer; transition: .25s var(--ease); }
+  .btn:hover { background: var(--tinta); color: var(--papel); translate: 0 -3px; }
+  .btn.pri { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .btn.on { background: var(--tinta); color: var(--papel); }
+  .rot { font: 700 15px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--cinza); }
+  .grande { font: 400 64px/1 var(--tit); text-transform: uppercase; }
+  input[type=range] { width: 100%; accent-color: var(--acento); height: 30px; }
+  .bloco .num2 { left: 96px; top: 200px; font: 400 360px/.8 var(--tit); color: transparent; -webkit-text-stroke: 3px var(--acento); }
+  .bloco h2 { left: 96px; top: 540px; margin: 0; font: 400 120px/.95 var(--tit); text-transform: uppercase; }
+  .bloco .arte { left: 900px; top: 160px; width: 620px; height: 620px; }
+  @keyframes treme { 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+  .confete { position: absolute; width: 14px; height: 20px; z-index: 30; pointer-events: none; animation: cai 1.6s cubic-bezier(.2,.6,.4,1) forwards; }
+  @keyframes cai { to { translate: var(--x) 900px; rotate: var(--r); opacity: 0; } }
+  .log { background: #0E1113; color: #C3E88D; font: 500 19px/1.6 var(--mono); padding: 20px 24px; overflow: hidden; border-left: 6px solid var(--acento); }
+  .log div { animation: en .5s var(--ease) both; } .log .w { color: #FFB86B; } .log .e { color: #FF7A90; }
+  /* quiz */
+  .quiz { left: 96px; right: 96px; top: 280px; }
+  .quiz .placar { position: absolute; right: 0; top: -150px; font: 400 64px/1 var(--tit); } .quiz .placar small { font-size: 32px; color: var(--cinza); }
+  .q { display: none; } .q.at { display: block; animation: en .6s var(--ease) both; }
+  .q h3 { margin: 0 0 26px; font: 700 40px/1.2 var(--txt); }
+  .q .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .q .op { text-align: left; padding: 24px 28px; border: 2px solid var(--linha); background: var(--branco); font: 600 26px/1.3 var(--txt); cursor: pointer; transition: .25s var(--ease); display: flex; gap: 18px; align-items: center; }
+  .q .op i { font: 700 22px/1 var(--mono); font-style: normal; width: 44px; height: 44px; display: grid; place-items: center; background: var(--papel2); flex: none; }
+  .q .op:hover { border-color: var(--tinta); translate: 0 -3px; }
+  .q .op.certo { background: #E2F4EA; border-color: var(--ok); } .q .op.certo i { background: var(--ok); color: #fff; }
+  .q .op.errado { background: #FBE4E5; border-color: var(--perigo); animation: treme .4s; } .q .op.errado i { background: var(--perigo); color: #fff; }
+  .q.resp .op { pointer-events: none; }
+  .q .exp { margin-top: 24px; font: 500 24px/1.4 var(--txt); padding: 18px 24px; background: var(--acento2); border-left: 6px solid var(--acento); visibility: hidden; }
+  .q.resp .exp { visibility: visible; animation: en .5s var(--ease) both; }
+  .q .prox { margin-top: 20px; visibility: hidden; } .q.resp .prox { visibility: visible; }
+  .quiz .fim { display: none; text-align: center; padding-top: 60px; } .quiz .fim.at { display: block; animation: zoom .8s var(--ease) both; }
+  .quiz .fim > b { font: 400 200px/1 var(--tit); color: var(--acento); display: block; }
+  .quiz .fim p { font: 600 34px/1.3 var(--txt); }
+
+  /* capa */
+  #capa canvas { left: 0; top: 0; width: 1600px; height: 900px; pointer-events: none; }
+  #capa .olho { left: 96px; top: 250px; font: 700 20px/1 var(--mono); letter-spacing: .3em; color: var(--acento); }
+  #capa h1 { left: 88px; top: 300px; font-size: 150px; } #capa h1 span { display: block; }
+  #capa .term { left: 96px; top: 760px; font: 500 22px/1 var(--mono); color: var(--tinta2); }
+
+  /* gancho */
+  #gancho .grade2 { top: 270px; gap: 24px; }
+  #gancho .sinal { padding: 20px 24px; cursor: pointer; height: 260px; position: relative; }
+  #gancho .sinal canvas { width: 100%; height: 150px; display: block; }
+  #gancho .sinal h3 { margin: 6px 0 0; font: 400 40px/1 var(--tit); text-transform: uppercase; }
+  #gancho .sinal .r { position: absolute; inset: 0; background: var(--tinta); color: var(--papel); display: flex; align-items: center; gap: 24px; padding: 30px; opacity: 0; transition: .5s var(--ease); clip-path: circle(0% at 50% 50%); }
+  #gancho .sinal.rev .r { opacity: 1; clip-path: circle(80% at 50% 50%); }
+  #gancho .sinal .r .emo { font-size: 90px; } #gancho .sinal .r b { font: 400 50px/1 var(--tit); display: block; color: #7CF0C0; } #gancho .sinal .r p { margin: 6px 0 0; font: 500 21px/1.35 var(--txt); }
+
+  /* tradutor */
+  #tradutor .fluxo2 { left: 96px; right: 96px; top: 320px; display: flex; align-items: center; justify-content: space-between; }
+  #tradutor .et { width: 330px; padding: 30px; text-align: center; }
+  #tradutor .et .emo { font-size: 90px; display: block; }
+  #tradutor .et h3 { margin: 10px 0 4px; font: 400 44px/1 var(--tit); text-transform: uppercase; }
+  #tradutor .et p { margin: 0; font: 600 30px var(--mono); color: var(--acento); }
+  #tradutor .seta { font: 400 90px var(--tit); color: var(--quente); }
+  #tradutor .ctl { left: 96px; top: 700px; width: 1408px; display: flex; gap: 30px; align-items: center; }
+  #tradutor .ctl span { font: 600 24px var(--txt); white-space: nowrap; }
+
+  /* galeria */
+  .galeria { left: 96px; right: 96px; top: 270px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; perspective: 1400px; }
+  .gc { height: 260px; position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform .7s var(--mola); }
+  .gc.virada { transform: rotateY(180deg); }
+  .gc .f, .gc .v { position: absolute; inset: 0; backface-visibility: hidden; padding: 22px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; }
+  .gc .f .emo { font-size: 74px; } .gc .f h3 { margin: 0; font: 400 34px/1 var(--tit); text-transform: uppercase; } .gc .f small { font: 600 15px var(--mono); color: var(--cinza); letter-spacing: .1em; }
+  .gc .v { transform: rotateY(180deg); background: var(--tinta); color: var(--papel); align-items: flex-start; text-align: left; justify-content: flex-start; }
+  .gc .v b { color: #7CF0C0; font: 700 14px var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+  .gc .v p { margin: 0 0 6px; font: 500 19px/1.35 var(--txt); }
+  .gc .tipo { position: absolute; top: 14px; right: 14px; font: 700 13px var(--mono); padding: 4px 8px; background: var(--acento2); color: var(--acento); letter-spacing: .1em; }
+  .gc .tipo.an { background: #FBEBD6; color: var(--quente); }
+
+  /* ultrassônico */
+  #ultra svg.cena { left: 96px; top: 260px; width: 1000px; height: 440px; overflow: visible; }
+  #ultra .onda { fill: none; stroke: var(--acento); stroke-width: 4; }
+  #ultra .ctl { left: 96px; top: 730px; width: 1000px; }
+  #ultra .ctl label { font: 600 22px var(--txt); }
+  #ultra .lado { left: 1150px; top: 270px; width: 354px; display: flex; flex-direction: column; gap: 16px; }
+  #ultra .lado .grande { font-size: 110px; color: var(--acento); transition: color .3s; }
+  #ultra .lado .formula { padding: 18px; font: 500 19px/1.5 var(--mono); }
+  #ultra .lado .formula b { color: var(--quente); }
+
+  /* corredor */
+  #corredor .cena { left: 96px; top: 260px; width: 1000px; height: 520px; overflow: hidden; border: 2px solid var(--tinta); transition: background 1s; }
+  #corredor .cena.noite { background: #1A1F2B; } #corredor .cena.dia { background: #FFF6D8; }
+  #corredor .luz { position: absolute; left: 450px; top: 0; width: 100px; height: 40px; background: #555; border-radius: 0 0 50px 50px; }
+  #corredor .cone { position: absolute; left: 250px; top: 40px; width: 500px; height: 480px; background: radial-gradient(ellipse at 50% 0, rgba(255,214,74,.75), rgba(255,214,74,0) 70%); opacity: 0; transition: opacity .4s; }
+  #corredor .cone.on { opacity: 1; } #corredor .luz.on { background: #FFD24A; box-shadow: 0 0 60px 20px rgba(255,214,74,.8); }
+  #corredor .pir { position: absolute; left: 880px; top: 30px; width: 70px; height: 50px; background: #fff; border-radius: 0 0 35px 35px; border: 3px solid #111; }
+  #corredor .pir::after { content: "PIR"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px var(--mono); }
+  #corredor .ldr { position: absolute; left: 60px; top: 30px; font: 700 14px var(--mono); padding: 8px 10px; background: #fff; border: 3px solid #111; }
+  #corredor .pessoa { position: absolute; bottom: 30px; left: -140px; font-size: 140px; line-height: 1; }
+  #corredor .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: #888; }
+  #corredor .lado { left: 1150px; top: 270px; width: 354px; display: flex; flex-direction: column; gap: 14px; }
+  #corredor .estado { padding: 18px; font: 600 20px/1.5 var(--mono); }
+  #corredor .estado b { color: var(--acento); }
+
+  /* interruptor x dimmer */
+  #interruptor .col { top: 280px; width: 680px; height: 500px; padding: 34px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  #interruptor .col h3 { margin: 0; font: 400 56px/1 var(--tit); text-transform: uppercase; }
+  #interruptor .lamp { width: 150px; height: 150px; border-radius: 50%; background: #ccc; transition: .2s; }
+  #interruptor .sw { width: 150px; height: 70px; border-radius: 40px; background: #ccc; position: relative; cursor: pointer; transition: .3s; }
+  #interruptor .sw::after { content: ""; position: absolute; left: 8px; top: 8px; width: 54px; height: 54px; border-radius: 50%; background: #fff; transition: .3s var(--mola); }
+  #interruptor .sw.on { background: var(--acento); } #interruptor .sw.on::after { left: 88px; }
+  #interruptor .val { font: 400 70px/1 var(--tit); color: var(--acento); }
+  #interruptor .col p { margin: 0; font: 500 21px/1.4 var(--txt); color: var(--tinta2); text-align: center; }
+
+  /* ADC */
+  #adc .knob { left: 96px; top: 290px; width: 360px; height: 360px; }
+  #adc .knob svg { width: 100%; height: 100%; cursor: grab; }
+  #adc .knobctl { left: 96px; top: 680px; width: 360px; }
+  #adc .fluxo3 { left: 500px; top: 290px; width: 1004px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  #adc .caixa { padding: 26px; }
+  #adc .caixa .grande { font-size: 100px; } #adc .caixa .grande.v { color: var(--quente); } #adc .caixa .grande.n { color: var(--acento); }
+  #adc .barra { height: 26px; background: var(--papel2); margin-top: 12px; } #adc .barra span { display: block; height: 100%; background: var(--acento); }
+  #adc .explic { left: 500px; top: 560px; width: 1004px; padding: 24px 28px; font: 500 23px/1.45 var(--txt); }
+  #adc .explic b { color: var(--acento); }
+
+  /* sinais */
+  #sinais .osc { left: 96px; top: 270px; width: 1408px; height: 400px; background: #0E1113; padding: 20px; border-left: 6px solid var(--acento); }
+  #sinais .osc canvas { width: 1368px; height: 360px; display: block; }
+  #sinais .bts { left: 96px; top: 700px; display: flex; gap: 16px; }
+  #sinais .leg { left: 860px; top: 700px; width: 644px; font: 500 21px/1.4 var(--txt); color: var(--tinta2); }
+
+  /* atuadores */
+  #atuadores .galeria .gc .f h3 { color: var(--quente); }
+
+  /* servo */
+  #servo svg.cancela { left: 96px; top: 260px; width: 900px; height: 520px; overflow: visible; }
+  #servo .braco { transition: transform .5s var(--mola); transform-origin: 250px 350px; }
+  #servo .lado { left: 1050px; top: 270px; width: 454px; display: flex; flex-direction: column; gap: 16px; }
+  #servo .lado .grande { font-size: 110px; color: var(--quente); }
+  #servo .pwm { height: 120px; padding: 12px; background: #0E1113; } #servo .pwm canvas { width: 100%; height: 96px; display: block; }
+
+  /* relé */
+  #rele svg.circ { left: 96px; top: 260px; width: 1000px; height: 540px; overflow: visible; }
+  #rele .fioB { stroke: #555; stroke-width: 6; fill: none; transition: .3s; } #rele .fioB.on { stroke: var(--acento); stroke-dasharray: 12 10; animation: corre .5s linear infinite; }
+  #rele .fioA { stroke: #555; stroke-width: 12; fill: none; transition: .3s; } #rele .fioA.on { stroke: var(--perigo); stroke-dasharray: 20 14; animation: corre .4s linear infinite; }
+  @keyframes corre { to { stroke-dashoffset: -44; } }
+  #rele .chave { transition: transform .15s; transform-origin: 560px 300px; } #rele .chave.on { transform: rotate(-22deg); }
+  #rele .bulbo { fill: #ddd; transition: .3s; } #rele .bulbo.on { fill: #FFD24A; filter: drop-shadow(0 0 30px #FFD24A); }
+  #rele .lado { left: 1150px; top: 270px; width: 354px; display: flex; flex-direction: column; gap: 16px; }
+  #rele .aviso2 { padding: 20px; background: #FBE4E5; border-left: 6px solid var(--perigo); font: 600 20px/1.4 var(--txt); }
+
+  /* regra */
+  #regra .linha { left: 96px; right: 96px; top: 270px; display: flex; align-items: center; gap: 16px; font: 400 54px/1 var(--tit); }
+  #regra select { font: 700 24px var(--txt); padding: 14px 16px; border: 3px solid var(--tinta); background: #fff; cursor: pointer; }
+  #regra .teste { left: 96px; top: 400px; width: 700px; padding: 30px; }
+  #regra .teste .grande { font-size: 90px; color: var(--acento); }
+  #regra .saida { left: 860px; top: 400px; width: 644px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: .4s; }
+  #regra .saida .emo { font-size: 120px; transition: .3s var(--mola); } #regra .saida.on { background: #E2F4EA; border-color: var(--ok); } #regra .saida.on .emo { scale: 1.25; }
+  #regra .saida b { font: 400 50px/1 var(--tit); text-transform: uppercase; }
+  #regra .frase { left: 96px; top: 740px; right: 96px; font: 600 28px/1.3 var(--txt); }
+
+  /* wokwi */
+  #wokwi .code { left: 96px; top: 270px; width: 760px; font-size: 19px; }
+  #wokwi svg.mini { left: 900px; top: 260px; width: 604px; height: 440px; }
+  #wokwi .botao { cursor: pointer; } #wokwi .botao circle.t { fill: #D7141D; transition: .1s; } #wokwi .botao.on circle.t { fill: #8a0c11; }
+  #wokwi .ledw { fill: #500; transition: .15s; } #wokwi .ledw.on { fill: #FF3B3B; filter: drop-shadow(0 0 20px #FF3B3B); }
+  #wokwi .passos { left: 900px; top: 720px; width: 604px; font: 600 21px/1.4 var(--txt); }
+
+  /* devcode */
+  #devcode .code { left: 96px; top: 270px; width: 900px; font-size: 18px; }
+  #devcode .prev { left: 1040px; top: 270px; width: 464px; height: 460px; padding: 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; transition: background .5s; }
+  #devcode .prev p { font: 700 30px var(--txt); margin: 0; }
+  #devcode .passos { left: 96px; top: 770px; right: 96px; font: 600 24px/1.3 var(--txt); }
+
+  #desafio h1 { left: 96px; top: 240px; width: 1400px; font-size: 130px; }
+  #fim h1 { left: 96px; top: 280px; }
+  #fim .lista { left: 900px; top: 300px; width: 604px; }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 03" data-tema="papel">
+<div id="stage">
+
+  <!-- CAPA -->
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <canvas id="ondas" width="1600" height="900"></canvas>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 03</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>SENTIDOS E</span><span class="en destaque" style="--d:350">MÚSCULOS</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> sensores, atuadores, digital e analógico" data-atraso="900"></div>
+  </section>
+
+  <!-- GANCHO -->
+  <section class="slide" id="gancho" data-nome="Adivinhe o sensor">
+    <header class="cab"><span class="cod">// desafio · clique para revelar</span><h2 class="tit enx">Qual sensor gerou isso?</h2></header>
+    <div class="grade2">
+      <div class="sinal cx en" style="--d:100"><span class="rot">sinal A</span><canvas width="660" height="150" data-sg="0"></canvas><h3>Sobe de manhã, cai à noite</h3><div class="r"><span class="emo">☀️</span><div><b>Sensor de luz</b><p>A luz do dia cresce e some. Ele "vê" o sol.</p></div></div></div>
+      <div class="sinal cx en" style="--d:200"><span class="rot">sinal B</span><canvas width="660" height="150" data-sg="1"></canvas><h3>Picos de repente</h3><div class="r"><span class="emo">🚶</span><div><b>Sensor de presença</b><p>Cada pico = alguém passou. É 0 ou 1!</p></div></div></div>
+      <div class="sinal cx en" style="--d:300"><span class="rot">sinal C</span><canvas width="660" height="150" data-sg="2"></canvas><h3>Treme muito rápido</h3><div class="r"><span class="emo">🎤</span><div><b>Microfone</b><p>O som é vibração: sobe e desce milhares de vezes por segundo.</p></div></div></div>
+      <div class="sinal cx en" style="--d:400"><span class="rot">sinal D</span><canvas width="660" height="150" data-sg="3"></canvas><h3>Muda devagarinho</h3><div class="r"><span class="emo">🌡️</span><div><b>Temperatura</b><p>A temperatura muda aos poucos, quase sem pulos.</p></div></div></div>
+    </div>
+  </section>
+
+  <!-- ROTEIRO -->
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="olho"></div><h3>01 Sensores</h3><p>Os sentidos do dispositivo.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="repete"></div><h3>02 Digital x analógico</h3><p>Interruptor ou torneira?</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="raio"></div><h3>03 Atuadores</h3><p>Os músculos.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="codigo"></div><h3>04 Ligar tudo</h3><p>Regras, Wokwi e DevCode.</p></div>
+    </div>
+  </section>
+
+  <!-- BLOCO 01 -->
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200"><span class="destaque">Sensores</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><ellipse cx="310" cy="310" rx="200" ry="120" fill="#fff" stroke="#111214" stroke-width="8"/><circle cx="310" cy="310" r="80" fill="#0A8A94"/><circle cx="310" cy="310" r="36" fill="#111214"/><circle cx="330" cy="290" r="14" fill="#fff"/></g><g fill="none" stroke="#C26A00" stroke-width="8" stroke-linecap="round"><path d="M80 140l50 40M540 140l-50 40M310 60v50"><animate attributeName="opacity" values="1;.2;1" dur="1.5s" repeatCount="indefinite"/></path></g></svg>
+  </section>
+
+  <!-- TRADUTOR -->
+  <section class="slide" id="tradutor" data-nome="Sensor é um tradutor">
+    <header class="cab"><span class="cod">// 01 · analogia</span><h2 class="tit enx">Sensor = tradutor</h2></header>
+    <div class="fluxo2">
+      <div class="et cx" data-s="1"><span class="emo" id="trEmo">🔥</span><h3>Mundo real</h3><p id="trMundo">30 °C</p></div>
+      <div class="seta" data-s="2">→</div>
+      <div class="et cx" data-s="2"><span class="emo">⚡</span><h3>Eletricidade</h3><p id="trV">1,50 V</p></div>
+      <div class="seta" data-s="3">→</div>
+      <div class="et cx" data-s="3"><span class="emo">🔢</span><h3>Número</h3><p id="trN">1861</p></div>
+    </div>
+    <div class="ctl" data-s="4"><span>❄️ 0 °C</span><input type="range" id="trR" min="0" max="60" value="30"><span>60 °C 🔥</span></div>
+  </section>
+
+  <!-- GALERIA SENSORES -->
+  <section class="slide" id="galeria" data-nome="Galeria de sensores">
+    <header class="cab"><span class="cod">// 01 · clique nas cartas ↻</span><h2 class="tit enx">8 sentidos de máquina</h2></header>
+    <div class="galeria" id="galS"></div>
+  </section>
+
+  <!-- ULTRASSÔNICO -->
+  <section class="slide" id="ultra" data-nome="Simulação: sensor de ré">
+    <header class="cab"><span class="cod">// simulação · com som 🔊</span><h2 class="tit enx">O sensor de ré do carro</h2></header>
+    <svg class="cena" viewBox="0 0 1000 440">
+      <rect x="0" y="380" width="1000" height="60" fill="#C9C9C3"/>
+      <g id="carro"><path d="M40 300 L70 250 Q90 220 140 220 L220 220 Q260 220 280 250 L310 300 Z" fill="#0A8A94" stroke="#111" stroke-width="5"/><rect x="20" y="290" width="300" height="60" rx="20" fill="#0A8A94" stroke="#111" stroke-width="5"/><circle cx="90" cy="355" r="30" fill="#111"/><circle cx="250" cy="355" r="30" fill="#111"/><rect x="312" y="300" width="18" height="30" rx="4" fill="#111"/><circle cx="330" cy="315" r="6" fill="#C26A00"/></g>
+      <g id="uOndas"></g>
+      <g id="parede"><rect x="0" y="140" width="40" height="240" fill="#C26A00" stroke="#111" stroke-width="5"/><text x="20" y="130" text-anchor="middle" font-size="44">🧱</text></g>
+    </svg>
+    <div class="ctl"><label>Arraste para aproximar a parede</label><input type="range" id="uR" min="5" max="200" value="120"></div>
+    <div class="lado">
+      <span class="rot">distância medida</span><div class="grande" id="uD">120 cm</div>
+      <div class="formula cx">O sensor <b>grita</b> um som que a gente não ouve e cronometra o <b>eco</b>.<br>distância = tempo × velocidade do som ÷ 2<br>tempo do eco: <b id="uT">7,0 ms</b></div>
+      <button class="btn pri" id="uSom">🔊 Ligar bipe</button>
+    </div>
+  </section>
+
+  <!-- CORREDOR -->
+  <section class="slide" id="corredor" data-nome="Simulação: luz do corredor">
+    <header class="cab"><span class="cod">// simulação · 2 sensores juntos</span><h2 class="tit enx">A luz do corredor</h2></header>
+    <div class="cena dia" id="cCena"><div class="cone" id="cCone"></div><div class="luz" id="cLuz"></div><div class="pir"></div><div class="ldr">LDR ☀️</div><div class="pessoa" id="cP">🚶</div><div class="chao"></div></div>
+    <div class="lado">
+      <button class="btn" id="cDia">🌙 Virar noite</button>
+      <button class="btn pri" id="cAnda">🚶 Passar alguém</button>
+      <div class="estado cx" id="cEst"></div>
+      <p class="texto" style="font-size:20px">Regra: <b>SE</b> está escuro <b>E</b> tem gente → acende.</p>
+    </div>
+  </section>
+
+  <!-- QUIZ 1 -->
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"O que um sensor faz?","o":["Liga motores","Traduz o mundo real em sinal elétrico","Guarda arquivos","Conecta no Wi‑Fi"],"c":1,"e":"Mundo real → eletricidade → número. É um tradutor!"},
+      {"p":"O sensor de ré mede distância usando…","o":["Luz do sol","Eco de som","Calor","GPS"],"c":1,"e":"Ele grita um ultrassom e cronometra o eco, como o morcego. 🦇"},
+      {"p":"Para a luz do corredor acender só à noite, precisamos de…","o":["Só sensor de presença","Presença + sensor de luz","Só um relógio","Um microfone"],"c":1,"e":"Dois sensores juntos: tem gente E está escuro."}]'></div>
+  </section>
+
+  <!-- BLOCO 02 -->
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">Digital<br><span class="destaque">x analógico</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><path class="desenha" d="M60 380 h80 v-160 h80 v160 h80 v-160 h80" fill="none" stroke="#111214" stroke-width="12"/><path class="desenha" style="--d:400" d="M60 260 C 130 120, 200 120, 270 260 S 410 400, 560 260" fill="none" stroke="#C26A00" stroke-width="12"/></svg>
+  </section>
+
+  <!-- INTERRUPTOR X DIMMER -->
+  <section class="slide" id="interruptor" data-nome="Interruptor x torneira">
+    <header class="cab"><span class="cod">// 02 · teste os dois</span><h2 class="tit enx">Interruptor x torneira</h2></header>
+    <div class="col cx" style="left:96px"><span class="rot">digital</span><h3>Interruptor</h3><div class="lamp" id="iL1"></div><div class="sw" id="iSw"></div><div class="val" id="iV1">0</div><p>Só <b>2 valores</b>: ligado ou desligado.<br>Ex.: botão, sensor de presença.</p></div>
+    <div class="col cx" style="left:824px;border-color:var(--quente)"><span class="rot">analógico</span><h3 style="color:var(--quente)">Torneira / dimmer</h3><div class="lamp" id="iL2"></div><input type="range" id="iR" min="0" max="4095" value="0" style="width:400px;accent-color:var(--quente)"><div class="val" id="iV2" style="color:var(--quente)">0</div><p><b>Milhares de valores</b> no meio do caminho.<br>Ex.: temperatura, luz, umidade.</p></div>
+  </section>
+
+  <!-- ADC -->
+  <section class="slide" id="adc" data-nome="Simulação: ADC">
+    <header class="cab"><span class="cod">// simulação · gire o botão</span><h2 class="tit enx">Como a placa lê o "meio termo"</h2></header>
+    <div class="knob"><svg viewBox="0 0 360 360" id="kSvg"><circle cx="180" cy="180" r="170" fill="#fff" stroke="#111214" stroke-width="4"/><path id="kArco" fill="none" stroke="#0A8A94" stroke-width="18" stroke-linecap="round"/><circle cx="180" cy="180" r="110" fill="#16323A"/><g id="kPont"><rect x="172" y="80" width="16" height="70" rx="8" fill="#C26A00"/></g><text x="180" y="196" fill="#fff" font-family="JetBrains Mono" font-size="22" text-anchor="middle" font-weight="700">POT</text></svg></div>
+    <div class="knobctl"><input type="range" id="kR" min="0" max="100" value="40"></div>
+    <div class="fluxo3">
+      <div class="caixa cx"><span class="rot">tensão no pino</span><div class="grande v" id="kV">1,32 V</div><span class="rot">de 0 a 3,3 V</span></div>
+      <div class="caixa cx"><span class="rot">número que a placa lê</span><div class="grande n" id="kN">1638</div><div class="barra"><span id="kB"></span></div></div>
+    </div>
+    <div class="explic cx">O <b>ADC</b> (conversor analógico‑digital) é uma <b>régua</b> com 4096 marquinhas (0 a 4095) no ESP32. Ele mede a tensão e diz em qual marquinha ela caiu. No Arduino Uno a régua tem 1024 marquinhas.</div>
+  </section>
+
+  <!-- SINAIS -->
+  <section class="slide" id="sinais" data-nome="Simulação: osciloscópio">
+    <header class="cab"><span class="cod">// simulação · osciloscópio ao vivo</span><h2 class="tit enx">Veja o sinal acontecendo</h2></header>
+    <div class="osc"><canvas id="osc" width="1368" height="360"></canvas></div>
+    <div class="bts"><button class="btn" id="sBot">🔘 Segure o botão</button><button class="btn" id="sEsq">🔥 Esquentar</button><button class="btn" id="sEsf">❄️ Esfriar</button></div>
+    <div class="leg"><b style="color:#0A8A94">Linha teal</b> = botão (digital: 0 ou 1). <b style="color:#C26A00">Linha laranja</b> = temperatura (analógica: sobe e desce suave).</div>
+  </section>
+
+  <!-- QUIZ 2 -->
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Um botão é um sinal…","o":["Digital","Analógico"],"c":0,"e":"Só apertado (1) ou solto (0)."},
+      {"p":"No ESP32, a leitura analógica vai de…","o":["0 a 1","0 a 100","0 a 4095","0 a 220"],"c":2,"e":"Uma régua de 4096 marquinhas (12 bits)."},
+      {"p":"Qual é um bom exemplo de sinal analógico?","o":["Botão da campainha","Temperatura do quarto","Sensor de porta aberta/fechada","Interruptor"],"c":1,"e":"Temperatura muda aos poucos, com valores no meio do caminho."}]'></div>
+  </section>
+
+  <!-- BLOCO 03 -->
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200"><span class="destaque">Atuadores</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g style="transform-origin:310px 310px" class="gira"><circle cx="310" cy="310" r="150" fill="none" stroke="#111214" stroke-width="40" stroke-dasharray="40 30"/></g><circle cx="310" cy="310" r="100" fill="#C26A00" stroke="#111214" stroke-width="8"/><circle cx="310" cy="310" r="24" fill="#111214"/></svg>
+  </section>
+
+  <!-- GALERIA ATUADORES -->
+  <section class="slide" id="atuadores" data-nome="Galeria de atuadores">
+    <header class="cab"><span class="cod">// 03 · clique nas cartas ↻</span><h2 class="tit enx">8 músculos de máquina</h2></header>
+    <div class="galeria" id="galA"></div>
+  </section>
+
+  <!-- SERVO -->
+  <section class="slide" id="servo" data-nome="Simulação: cancela">
+    <header class="cab"><span class="cod">// simulação · servo motor</span><h2 class="tit enx">A cancela do estacionamento</h2></header>
+    <svg class="cancela" viewBox="0 0 900 520">
+      <rect x="0" y="440" width="900" height="80" fill="#C9C9C3"/><rect x="0" y="470" width="900" height="8" fill="#fff" stroke-dasharray="40 30"/>
+      <rect x="200" y="300" width="100" height="160" rx="10" fill="#16323A" stroke="#111" stroke-width="5"/>
+      <g class="braco" id="braco"><rect x="250" y="335" width="340" height="30" rx="15" fill="#fff" stroke="#111" stroke-width="5"/><g fill="#D7141D"><rect x="320" y="337" width="40" height="26"/><rect x="420" y="337" width="40" height="26"/><rect x="520" y="337" width="40" height="26"/></g></g>
+      <circle cx="250" cy="350" r="26" fill="#C26A00" stroke="#111" stroke-width="5"/>
+      <text x="250" y="420" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-weight="700" font-size="18">SERVO</text>
+      <text id="carroS" x="1000" y="440" font-size="120">🚗</text>
+    </svg>
+    <div class="lado">
+      <span class="rot">ângulo do servo</span><div class="grande" id="sAng">0°</div>
+      <input type="range" id="sR" min="0" max="90" value="0" style="accent-color:var(--quente)">
+      <span class="rot">sinal PWM (o tamanho do pulso = o ângulo)</span>
+      <div class="pwm"><canvas id="pwm" width="840" height="192"></canvas></div>
+      <button class="btn pri" id="sCarro">🚗 Chegou um carro</button>
+    </div>
+  </section>
+
+  <!-- RELÉ -->
+  <section class="slide" id="rele" data-nome="Simulação: relé">
+    <header class="cab"><span class="cod">// simulação · ouça o clique 🔊</span><h2 class="tit enx">O relé: o braço forte</h2></header>
+    <svg class="circ" viewBox="0 0 1000 540">
+      <rect x="20" y="200" width="220" height="160" rx="14" fill="#16323A" stroke="#111" stroke-width="5"/><text x="130" y="290" fill="#7CF0C0" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="26">ESP32</text><text x="130" y="330" fill="#fff" text-anchor="middle" font-family="JetBrains Mono" font-size="16">3,3 V · fraquinho</text>
+      <path class="fioB" id="rF1" d="M240 260 H420"/><path class="fioB" id="rF2" d="M240 310 H420"/>
+      <rect x="420" y="200" width="260" height="200" rx="10" fill="#1E5FC2" stroke="#111" stroke-width="5"/><text x="550" y="240" fill="#fff" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="22">RELÉ</text>
+      <rect x="460" y="270" width="60" height="80" fill="#C26A00"/><path d="M460 280h60M460 295h60M460 310h60M460 325h60M460 340h60" stroke="#7a4300" stroke-width="3"/>
+      <circle cx="560" cy="300" r="8" fill="#fff"/><g class="chave" id="rCh"><path d="M560 300 L650 300" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g><circle cx="650" cy="265" r="8" fill="#fff"/>
+      <path class="fioA" id="rF3" d="M650 265 V120 H860 V180"/><path class="fioA" id="rF4" d="M560 300 V470 H900 V330"/>
+      <circle class="bulbo" id="rBul" cx="880" cy="250" r="70" stroke="#111" stroke-width="5"/><rect x="855" y="315" width="50" height="30" fill="#888" stroke="#111" stroke-width="4"/>
+      <text x="760" y="510" fill="#D7141D" font-family="JetBrains Mono" font-weight="700" font-size="22">⚡ 220 V · perigo!</text>
+    </svg>
+    <div class="lado">
+      <p class="texto">A placa é <b>fraca</b> (3,3 V). A lâmpada precisa de <b>220 V</b>. O relé é o <b>interruptor controlado pela placa</b>.</p>
+      <button class="btn pri" id="rBt">⚡ Mandar sinal</button>
+      <div class="aviso2">⚠️ Em sala usamos só simulador ou baixa tensão. 220 V machuca de verdade!</div>
+    </div>
+  </section>
+
+  <!-- QUIZ 3 -->
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"O que um atuador faz?","o":["Mede temperatura","Transforma uma ordem em ação","Guarda dados","Mostra a hora"],"c":1,"e":"É o músculo: recebe a ordem e age."},
+      {"p":"Para girar uma cancela num ângulo exato, uso um…","o":["Relé","Servo motor","LED","Buzzer"],"c":1,"e":"O servo vai até o ângulo que o pulso PWM manda."},
+      {"p":"Para a placa ligar uma lâmpada de 220 V, uso um…","o":["Relé","Sensor PIR","Potenciômetro","Microfone"],"c":0,"e":"O relé é o interruptor forte controlado pela placa fraca."}]'></div>
+  </section>
+
+  <!-- BLOCO 04 -->
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Ligando<br><span class="destaque">tudo</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g font-size="90" text-anchor="middle"><text x="150" y="340">🌡️</text><text x="470" y="340">💡</text></g><rect x="250" y="250" width="120" height="120" rx="14" fill="#16323A"/><path class="desenha" d="M200 310 H250 M370 310 H420" stroke="#C26A00" stroke-width="12"/></svg>
+  </section>
+
+  <!-- REGRA -->
+  <section class="slide" id="regra" data-nome="Simulação: monte a regra">
+    <header class="cab"><span class="cod">// simulação · você programa</span><h2 class="tit enx">Monte uma regra</h2></header>
+    <div class="linha en" style="--d:150">SE <select id="gS"><option value="t">🌡️ temperatura</option><option value="d">📏 distância</option><option value="l">☀️ luz</option></select>
+      <select id="gC"><option value="&gt;">for maior que</option><option value="&lt;">for menor que</option></select>
+      <select id="gV"></select> ENTÃO <select id="gA"><option value="v">🌀 liga ventilador</option><option value="b">🔊 toca buzzer</option><option value="l">💡 acende luz</option><option value="p">💧 liga bomba</option></select></div>
+    <div class="teste cx en" style="--d:300"><span class="rot" id="gRot">teste o sensor</span><div class="grande" id="gVal">25</div><input type="range" id="gR"></div>
+    <div class="saida cx en" id="gSaida" style="--d:400"><span class="emo" id="gEmo">🌀</span><b id="gTxt">desligado</b></div>
+    <p class="frase" id="gFrase"></p>
+  </section>
+
+  <!-- WOKWI -->
+  <section class="slide" id="wokwi" data-nome="Wokwi: placa de verdade">
+    <header class="cab"><span class="cod">// prática · wokwi.com</span><h2 class="tit enx">Botão + LED no simulador</h2></header>
+<pre class="code en" style="--d:200"><span class="c">// Wokwi · ESP32 · aperte o botão = acende o LED</span>
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(<span class="n">2</span>, OUTPUT);        <span class="c">// LED = saída</span>
+  <span class="f">pinMode</span>(<span class="n">4</span>, INPUT_PULLUP);  <span class="c">// botão = entrada</span>
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">if</span> (<span class="f">digitalRead</span>(<span class="n">4</span>) == LOW) { <span class="c">// apertou?</span>
+    <span class="f">digitalWrite</span>(<span class="n">2</span>, HIGH);       <span class="c">// acende</span>
+  } <span class="k">else</span> {
+    <span class="f">digitalWrite</span>(<span class="n">2</span>, LOW);        <span class="c">// apaga</span>
+  }
+}</pre>
+    <svg class="mini cx en" style="--d:350" viewBox="0 0 604 440">
+      <rect width="604" height="440" fill="#fff"/>
+      <rect x="40" y="120" width="200" height="200" rx="12" fill="#16323A"/><text x="140" y="228" fill="#7CF0C0" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="24">ESP32</text>
+      <text x="252" y="178" font-family="JetBrains Mono" font-size="14" fill="#6B6F76">D2</text><text x="252" y="278" font-family="JetBrains Mono" font-size="14" fill="#6B6F76">D4</text>
+      <path d="M240 170 H420 V120" stroke="#0A8A94" stroke-width="6" fill="none"/><path d="M240 270 H420 V320" stroke="#C26A00" stroke-width="6" fill="none"/>
+      <g><path d="M400 120 h40 l-6 -60 h-28z" fill="#ccc"/><circle class="ledw" id="wLed" cx="420" cy="60" r="30"/></g>
+      <g class="botao" id="wBot"><rect x="380" y="320" width="80" height="80" rx="8" fill="#222"/><circle class="t" cx="420" cy="360" r="26"/></g>
+      <text x="480" y="370" font-family="Inter" font-size="18" fill="#111214">← segure!</text>
+    </svg>
+    <p class="passos en" style="--d:500">1. Acesse <b>wokwi.com</b> → 2. Novo projeto <b>ESP32</b> → 3. Adicione LED e botão (+) → 4. Digite o código → 5. ▶ Play</p>
+  </section>
+
+  <!-- DEVCODE -->
+  <section class="slide" id="devcode" data-nome="Mão na massa no DevCode">
+    <header class="cab"><span class="cod">// mão na massa · devcode</span><h2 class="tit enx">Um sensor de luz no navegador</h2></header>
+<pre class="code en" style="--d:200"><span class="c">&lt;!-- index.html — DIGITE no DevCode --&gt;</span>
+&lt;<span class="k">input</span> type=<span class="s">"range"</span> min=<span class="s">"0"</span> max=<span class="s">"4095"</span> oninput=<span class="s">"ler(this.value)"</span>&gt;
+&lt;<span class="k">p</span> id=<span class="s">"msg"</span>&gt;Mexa o sensor&lt;/<span class="k">p</span>&gt;
+
+&lt;<span class="k">script</span>&gt;
+  <span class="k">function</span> <span class="f">ler</span>(luz) {                <span class="c">// 0 a 4095</span>
+    <span class="k">const</span> m = document.<span class="f">getElementById</span>(<span class="s">"msg"</span>)
+    <span class="k">if</span> (luz &lt; <span class="n">1000</span>) {
+      m.textContent = <span class="s">"Noite: luz acesa 💡"</span>
+    } <span class="k">else</span> {
+      m.textContent = <span class="s">"Dia: luz apagada ☀️"</span>
+    }
+  }
+&lt;/<span class="k">script</span>&gt;</pre>
+    <div class="prev cx en" id="dPrev" style="--d:400"><span class="rot">resultado ao vivo</span><div style="font-size:110px" id="dEmo">☀️</div><input type="range" id="dR" min="0" max="4095" value="3000"><p id="dTxt">Dia: luz apagada ☀️</p></div>
+    <p class="passos en" style="--d:600">Desafio extra: crie uma terceira faixa, <b>"Entardecer 🌇"</b>, entre 1000 e 2000.</p>
+  </section>
+
+  <!-- QUIZ 4 -->
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Na regra \"SE distância < 20 cm ENTÃO buzzer\", quem é o sensor?","o":["Buzzer","Sensor de distância","A placa","O número 20"],"c":1,"e":"Quem mede (entrada) é o sensor de distância. O buzzer é a saída."},
+      {"p":"No código do Wokwi, pinMode(2, OUTPUT) quer dizer…","o":["O pino 2 é entrada","O pino 2 é saída","Desliga a placa","Conecta no Wi‑Fi"],"c":1,"e":"OUTPUT = saída: a placa manda energia para o LED."},
+      {"p":"Para que serve o Wokwi?","o":["Comprar peças","Simular a placa e os componentes no navegador","Assistir vídeos","Fazer slides"],"c":1,"e":"Testamos o circuito sem queimar nada! 🔥🚫"}]'></div>
+  </section>
+
+  <!-- DESAFIO -->
+  <section class="slide liso" id="desafio" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Desafio</span><span class="en destaque" style="--d:250;display:block">no Wokwi</span></h1>
+    <p class="texto en" style="left:96px;top:600px;width:1400px;--d:600">Mude o projeto do botão para virar um <b>"pisca‑alerta"</b>: enquanto o botão estiver apertado, o LED pisca (use <code>delay(300)</code>). Quem terminar: troque o LED por um <b>buzzer</b>. ⏱️ 20 min</p>
+  </section>
+
+  <!-- FIM -->
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">Sensor = sentido (entrada)</li>
+      <li class="enr" style="--d:420">Atuador = músculo (saída)</li>
+      <li class="enr" style="--d:540">Digital = interruptor · analógico = torneira</li>
+      <li class="enr" style="--d:660">Próxima aula: <b>preparando a oficina</b> (IDEs) 🛠️</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function confete(slide) { const c = ["#0A8A94", "#C26A00", "#D7141D", "#111214", "#FFD24A"]; for (let i = 0; i < 60; i++) { const s = document.createElement("i"); s.className = "confete"; s.style.cssText = `left:${200 + Math.random() * 1200}px;top:${-40 - Math.random() * 200}px;background:${c[i % 5]};--x:${(Math.random() - .5) * 400}px;--r:${Math.random() * 720}deg;animation-delay:${Math.random() * .4}s`; slide.appendChild(s); setTimeout(() => s.remove(), 2200); } }
+const clique = (el, fn) => el.addEventListener("click", e => { e.stopPropagation(); fn(e); });
+$$("input, select").forEach(el => ["click", "pointerdown", "keydown", "mousedown", "touchstart"].forEach(t => el.addEventListener(t, e => e.stopPropagation())));
+const fmt = n => n.toFixed(2).replace(".", ",");
+// laço de animação por slide
+const HK = {}; function on(id, h) { if (!HK[id]) { HK[id] = []; Deck.on(id, { entra(s) { HK[id].forEach(x => x.entra && x.entra(s)); }, sai(s) { HK[id].forEach(x => x.sai && x.sai(s)); } }); } HK[id].push(h); }
+function loop(id, fn) { let raf; on(id, { entra() { cancelAnimationFrame(raf); (function f(t) { fn(t); raf = requestAnimationFrame(f); })(performance.now()); }, sai() { cancelAnimationFrame(raf); } }); }
+let audio; function bip(freq = 1200, dur = .08, tipo = "sine", vol = .2) { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = freq; g.gain.value = vol; g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); }
+
+/* ---- QUIZ ---- */
+$$("[data-quiz]").forEach(qz => {
+  const qs = JSON.parse(qz.dataset.quiz); let pts = 0;
+  qz.innerHTML = `<div class="placar"><span>0</span><small>/${qs.length} acertos</small></div>` + qs.map((q, i) => `<div class="q${i ? "" : " at"}"><h3>${i + 1}. ${q.p}</h3><div class="ops">${q.o.map((o, j) => `<button class="op" data-j="${j}"><i>${"ABCD"[j]}</i>${o}</button>`).join("")}</div><div class="exp">💡 ${q.e}</div><button class="btn pri prox">${i < qs.length - 1 ? "Próxima →" : "Ver resultado"}</button></div>`).join("") + `<div class="fim"><b>0/${qs.length}</b><p></p></div>`;
+  $$(".q", qz).forEach((qe, i) => {
+    $$(".op", qe).forEach(b => clique(b, () => { if (qe.classList.contains("resp")) return; qe.classList.add("resp"); const ok = +b.dataset.j === qs[i].c; b.classList.add(ok ? "certo" : "errado"); $$(".op", qe)[qs[i].c].classList.add("certo"); if (ok) { pts++; $(".placar span", qz).textContent = pts; } }));
+    clique($(".prox", qe), () => { qe.classList.remove("at"); const n = $$(".q", qz)[i + 1]; if (n) n.classList.add("at"); else { const f = $(".fim", qz); f.classList.add("at"); $("b", f).textContent = `${pts}/${qs.length}`; $("p", f).textContent = pts === qs.length ? "Gabaritou! 🏆" : pts ? "Boa! Revise o que errou. 💪" : "Errar faz parte. Vamos revisar juntos! 🤝"; if (pts === qs.length) confete(qz.closest(".slide")); } });
+  });
+});
+
+/* ---- CAPA: ondas ---- */
+(() => { const c = $("#ondas"), x = c.getContext("2d");
+  loop("capa", t => { x.clearRect(0, 0, 1600, 900); const cores = ["rgba(10,138,148,.55)", "rgba(194,106,0,.5)", "rgba(17,18,20,.25)"];
+    cores.forEach((cor, k) => { x.strokeStyle = cor; x.lineWidth = 5; x.beginPath(); for (let px = 700; px <= 1600; px += 6) { const y = 450 + (k - 1) * 170 + (k === 1 ? (Math.sin(px / 60 + t / 300) > 0 ? -50 : 50) : Math.sin(px / (70 + k * 30) + t / (400 + k * 200)) * (60 + k * 20)); px === 700 ? x.moveTo(px, y) : x.lineTo(px, y); } x.stroke(); }); });
+})();
+
+/* ---- GANCHO: sinais ---- */
+(() => { const cvs = $$("#gancho canvas"); const ctx = cvs.map(c => c.getContext("2d"));
+  const f = [ (i, t) => 75 - 55 * Math.max(0, Math.sin((i + t / 20) / 100)), (i, t) => ((Math.floor((i + t / 10) / 40) * 7919) % 11 === 0) ? 20 : 130, (i, t) => 75 + Math.sin((i + t / 3) / 2) * (40 + 20 * Math.sin(i / 30)), (i, t) => 75 + Math.sin((i + t / 50) / 90) * 30 + Math.sin(i / 7) * 2 ];
+  loop("gancho", t => ctx.forEach((x, k) => { x.clearRect(0, 0, 660, 150); x.strokeStyle = k % 2 ? "#C26A00" : "#0A8A94"; x.lineWidth = 4; x.beginPath(); for (let i = 0; i < 660; i += 3) { const y = f[k](i, t); i ? x.lineTo(i, y) : x.moveTo(i, y); } x.stroke(); }));
+  $$("#gancho .sinal").forEach(s => clique(s, () => { s.classList.toggle("rev"); }));
+  on("gancho", { entra() { $$("#gancho .sinal").forEach(s => s.classList.remove("rev")); } });
+})();
+
+/* ---- TRADUTOR ---- */
+function trad() { const t = +$("#trR").value, v = t / 60 * 3.0, n = Math.round(v / 3.3 * 4095); $("#trMundo").textContent = t + " °C"; $("#trV").textContent = fmt(v) + " V"; $("#trN").textContent = n; $("#trEmo").textContent = t < 15 ? "❄️" : t < 32 ? "🌤️" : "🔥"; }
+$("#trR").addEventListener("input", trad); trad();
+
+/* ---- GALERIAS ---- */
+const sens = [["🌡️", "Temperatura", "DHT22 · DS18B20", "Mede calor e umidade do ar.", "Ar-condicionado, geladeira, estufa.", "dig"], ["☀️", "Luz (LDR)", "fotoresistor", "Muda a resistência conforme a luz.", "Poste que acende sozinho.", "an"], ["🚶", "Presença (PIR)", "infravermelho", "Sente o calor do corpo se mexendo.", "Luz de corredor, alarme.", "dig"], ["📏", "Distância", "ultrassônico HC‑SR04", "Grita um ultrassom e mede o eco.", "Sensor de ré do carro.", "dig"], ["🌱", "Umidade do solo", "capacitivo", "Mede quanta água tem na terra.", "Irrigação automática.", "an"], ["💨", "Gás / fumaça", "MQ‑2", "Sente gases e fumaça no ar.", "Alarme de vazamento de gás.", "an"], ["🎤", "Som", "microfone", "Transforma vibração em sinal.", "Assistentes de voz, palmas.", "an"], ["📱", "Movimento", "acelerômetro MPU6050", "Sente inclinação e sacudidas.", "Celular que gira a tela, pulseira de passos.", "dig"]];
+const atu = [["💡", "LED", "luz", "Acende, apaga, muda de cor.", "Aviso de ligado, semáforo.", "PWM"], ["🔊", "Buzzer", "apito", "Faz bipes e alarmes.", "Micro-ondas, alarme.", "dig"], ["🔌", "Relé", "interruptor forte", "Liga aparelhos de 220 V.", "Tomada inteligente.", "dig"], ["🔄", "Servo motor", "0° a 180°", "Gira até um ângulo exato.", "Cancela, braço robótico.", "PWM"], ["⚙️", "Motor DC", "gira sem parar", "Gira rápido (precisa de driver).", "Ventilador, carrinho robô.", "PWM"], ["💧", "Bomba d'água", "mini bomba", "Empurra água por um cano.", "Irrigação, bebedouro de pet.", "dig"], ["🔒", "Solenoide", "trava elétrica", "Um pino que avança e recua.", "Fechadura eletrônica.", "dig"], ["🖥️", "Display", "OLED / LCD", "Mostra textos e números.", "Relógio, painel da máquina.", "I2C"]];
+function galeria(sel, dados) { $(sel).innerHTML = dados.map((d, i) => `<div class="gc pop" style="--d:${i * 70}"><div class="f canto"><span class="tipo ${d[5] === "an" ? "an" : ""}">${{ an: "ANALÓG.", dig: "DIGITAL", PWM: "PWM", I2C: "I2C" }[d[5]]}</span><span class="emo">${d[0]}</span><h3>${d[1]}</h3><small>${d[2]}</small></div><div class="v"><b>o que faz</b><p>${d[3]}</p><b>onde você vê</b><p>${d[4]}</p></div></div>`).join(""); $$(".gc", $(sel)).forEach(c => clique(c, () => c.classList.toggle("virada"))); }
+galeria("#galS", sens); galeria("#galA", atu);
+on("galeria", { entra() { $$("#galS .gc").forEach(c => c.classList.remove("virada")); } }); on("atuadores", { entra() { $$("#galA .gc").forEach(c => c.classList.remove("virada")); } });
+
+/* ---- ULTRASSÔNICO ---- */
+(() => { let somOn = false, ultBip = 0; const g = $("#uOndas");
+  function pos() { const cm = +$("#uR").value; const px = 340 + cm / 200 * 600; $("#parede").setAttribute("transform", `translate(${px},0)`); $("#uD").textContent = cm + " cm"; $("#uD").style.color = cm < 30 ? "var(--perigo)" : cm < 80 ? "var(--quente)" : "var(--acento)"; $("#uT").textContent = fmt(cm * 2 / 34.3).replace(/(\d+),(\d)\d/, "$1,$2") + " ms"; return { cm, px }; }
+  $("#uR").addEventListener("input", pos); pos();
+  clique($("#uSom"), () => { somOn = !somOn; $("#uSom").textContent = somOn ? "🔇 Desligar bipe" : "🔊 Ligar bipe"; if (somOn) bip(1, .01); });
+  loop("ultra", t => { const { cm, px } = pos(); const per = 1400; const k = (t % per) / per; const ida = k < .5, d = ida ? k * 2 : (1 - k) * 2; const x = 340 + d * (px - 340);
+    g.innerHTML = [0, 1, 2].map(i => `<path class="onda" d="M${x - i * 14} ${270 - 30 + i * 0} q ${ida ? 16 : -16} 45 0 90" style="opacity:${1 - i * .3};stroke:${ida ? "#0A8A94" : "#C26A00"}" transform="translate(${ida ? 0 : 0},0)"/>`).join("");
+    if (somOn) { const intervalo = cm < 15 ? 90 : 120 + cm * 6; if (t - ultBip > intervalo) { ultBip = t; bip(cm < 15 ? 1600 : 1200, .07); } } });
+  on("ultra", { sai() { somOn = false; $("#uSom").textContent = "🔊 Ligar bipe"; } });
+})();
+
+/* ---- CORREDOR ---- */
+(() => { let noite = false, presenca = false, anim;
+  function avalia() { const on = noite && presenca; $("#cLuz").classList.toggle("on", on); $("#cCone").classList.toggle("on", on);
+    $("#cEst").innerHTML = `LDR: <b>${noite ? "escuro 🌙" : "claro ☀️"}</b><br>PIR: <b>${presenca ? "tem gente 🚶" : "vazio"}</b><br>LUZ: <b style="color:${on ? "var(--ok)" : "var(--cinza)"}">${on ? "ACESA 💡" : "apagada"}</b>`; }
+  clique($("#cDia"), () => { noite = !noite; $("#cCena").className = "cena " + (noite ? "noite" : "dia"); $("#cDia").textContent = noite ? "☀️ Virar dia" : "🌙 Virar noite"; avalia(); });
+  clique($("#cAnda"), () => { cancelAnimationFrame(anim); const p = $("#cP"), t0 = performance.now();
+    (function f(t) { const k = (t - t0) / 4000, x = -140 + k * 1200; p.style.left = x + "px"; presenca = x > 200 && x < 900; avalia(); if (k < 1) anim = requestAnimationFrame(f); else { presenca = false; avalia(); } })(t0); });
+  avalia(); })();
+
+/* ---- INTERRUPTOR x DIMMER ---- */
+clique($("#iSw"), () => { const on = $("#iSw").classList.toggle("on"); $("#iL1").style.background = on ? "#FFD24A" : "#ccc"; $("#iL1").style.boxShadow = on ? "0 0 70px 20px rgba(255,210,74,.7)" : "none"; $("#iV1").textContent = on ? "1" : "0"; });
+$("#iR").addEventListener("input", e => { const v = +e.target.value, k = v / 4095; $("#iV2").textContent = v; $("#iL2").style.background = `rgb(${204 + 51 * k},${204 + 6 * k},${204 - 130 * k})`; $("#iL2").style.boxShadow = `0 0 ${80 * k}px ${25 * k}px rgba(255,210,74,${.8 * k})`; });
+
+/* ---- ADC ---- */
+(() => { const arco = (p) => { const a0 = -225, a1 = a0 + p * 270, r = 150, cx = 180, cy = 180; const P = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)]; const [x0, y0] = P(a0), [x1, y1] = P(a1); return `M${x0} ${y0} A ${r} ${r} 0 ${p * 270 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+  function set(p) { p = Math.max(0, Math.min(100, p)); $("#kR").value = p; const k = p / 100, v = k * 3.3, n = Math.round(k * 4095); $("#kArco").setAttribute("d", arco(Math.max(k, .001))); $("#kPont").setAttribute("transform", `rotate(${-135 + k * 270} 180 180)`); $("#kV").textContent = fmt(v) + " V"; $("#kN").textContent = n; $("#kB").style.width = k * 100 + "%"; }
+  $("#kR").addEventListener("input", e => set(+e.target.value)); set(40);
+  const svg = $("#kSvg"); let arr = false; svg.addEventListener("pointerdown", e => { e.stopPropagation(); arr = true; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", e => { if (!arr) return; const r = svg.getBoundingClientRect(); let a = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90; if (a > 180) a -= 360; set((a + 135) / 270 * 100); });
+  svg.addEventListener("pointerup", e => { arr = false; e.stopPropagation(); }); svg.addEventListener("click", e => e.stopPropagation()); })();
+
+/* ---- OSCILOSCÓPIO ---- */
+(() => { const c = $("#osc"), x = c.getContext("2d"); let bot = 0, temp = .4, alvo = .4; const hb = [], ht = [];
+  const segura = on => e => { e.stopPropagation(); bot = on; };
+  ["pointerdown"].forEach(t => $("#sBot").addEventListener(t, segura(1))); ["pointerup", "pointerleave"].forEach(t => $("#sBot").addEventListener(t, segura(0))); $("#sBot").addEventListener("click", e => e.stopPropagation());
+  clique($("#sEsq"), () => alvo = Math.min(.95, alvo + .25)); clique($("#sEsf"), () => alvo = Math.max(.05, alvo - .25));
+  loop("sinais", () => { temp += (alvo - temp) * .02 + (Math.random() - .5) * .006; hb.push(bot); ht.push(temp); if (hb.length > 456) { hb.shift(); ht.shift(); }
+    x.clearRect(0, 0, 1368, 360); x.strokeStyle = "rgba(255,255,255,.08)"; x.lineWidth = 1; for (let i = 0; i < 1368; i += 76) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 360); x.stroke(); } for (let j = 0; j < 360; j += 60) { x.beginPath(); x.moveTo(0, j); x.lineTo(1368, j); x.stroke(); }
+    x.lineWidth = 5; x.strokeStyle = "#1BD1DC"; x.beginPath(); hb.forEach((v, i) => { const y = v ? 40 : 150; i ? x.lineTo(i * 3, y) : x.moveTo(0, y); }); x.stroke();
+    x.strokeStyle = "#FF9F1C"; x.beginPath(); ht.forEach((v, i) => { const y = 350 - v * 160; i ? x.lineTo(i * 3, y) : x.moveTo(0, y); }); x.stroke();
+    x.fillStyle = "#1BD1DC"; x.font = "700 22px JetBrains Mono"; x.fillText("BOTÃO: " + bot, 20, 30); x.fillStyle = "#FF9F1C"; x.fillText("TEMP: " + Math.round(15 + temp * 25) + " °C", 20, 200); }); })();
+
+/* ---- SERVO ---- */
+(() => { function set(a) { $("#sR").value = a; $("#braco").style.transform = `rotate(${-a}deg)`; $("#sAng").textContent = a + "°"; desenha(a); }
+  const c = $("#pwm"), x = c.getContext("2d");
+  function desenha(a) { x.clearRect(0, 0, 840, 192); x.strokeStyle = "#FF9F1C"; x.lineWidth = 5; x.beginPath(); const w = 30 + a / 90 * 50; for (let k = 0; k < 4; k++) { const x0 = 20 + k * 210; x.moveTo(x0, 160); x.lineTo(x0, 30); x.lineTo(x0 + w, 30); x.lineTo(x0 + w, 160); x.lineTo(x0 + 210, 160); } x.stroke(); }
+  $("#sR").addEventListener("input", e => set(+e.target.value)); set(0); let tm = [];
+  clique($("#sCarro"), () => { tm.forEach(clearTimeout); tm = []; const car = $("#carroS"); car.style.transition = "none"; car.setAttribute("x", 1000); car.style.transform = "";
+    const anima = (de, ate, dur, fim) => { const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / dur); car.setAttribute("x", de + (ate - de) * k); if (k < 1) requestAnimationFrame(f); else fim && fim(); })(t0); };
+    anima(1000, 560, 1200, () => { let a = 0; const sobe = setInterval(() => { a += 5; set(Math.min(a, 90)); if (a >= 90) { clearInterval(sobe); anima(560, -200, 1600, () => { tm.push(setTimeout(() => { let b = 90; const desce = setInterval(() => { b -= 5; set(Math.max(b, 0)); if (b <= 0) clearInterval(desce); }, 30); }, 300)); }); } }, 30); }); });
+})();
+
+/* ---- RELÉ ---- */
+(() => { let on = false; clique($("#rBt"), () => { on = !on; ["#rF1", "#rF2"].forEach(s => $(s).classList.toggle("on", on)); setTimeout(() => { $("#rCh").classList.toggle("on", on); bip(on ? 180 : 140, .05, "square", .35); bip(90, .04, "square", .2); ["#rF3", "#rF4"].forEach(s => $(s).classList.toggle("on", on)); $("#rBul").classList.toggle("on", on); }, 250); $("#rBt").textContent = on ? "⏹ Cortar sinal" : "⚡ Mandar sinal"; }); })();
+
+/* ---- REGRA ---- */
+(() => { const cfg = { t: ["temperatura", 0, 50, "°C", [25, 30, 35], 22], d: ["distância", 2, 200, " cm", [10, 20, 50], 80], l: ["luz", 0, 4095, "", [500, 1000, 2000], 3000] };
+  const atos = { v: ["🌀", "ventilador"], b: ["🔊", "buzzer"], l: ["💡", "luz"], p: ["💧", "bomba"] };
+  function monta() { const c = cfg[$("#gS").value]; $("#gV").innerHTML = c[4].map(v => `<option>${v}</option>`).join(""); const r = $("#gR"); r.min = c[1]; r.max = c[2]; r.value = c[5]; testa(); }
+  function testa() { const c = cfg[$("#gS").value], v = +$("#gR").value, lim = +$("#gV").value, op = $("#gC").value, a = atos[$("#gA").value]; const on = op === ">" ? v > lim : v < lim;
+    $("#gRot").textContent = "valor do sensor de " + c[0]; $("#gVal").textContent = v + c[3]; $("#gEmo").textContent = a[0]; $("#gTxt").textContent = a[1] + (on ? " LIGADO" : " desligado"); $("#gSaida").classList.toggle("on", on);
+    $("#gEmo").style.animation = on && a[0] === "🌀" ? "gira 1s linear infinite" : "none";
+    $("#gFrase").innerHTML = `Em código: <code>if (${c[0]} ${op} ${lim}) { liga ${a[1]} }</code>`; }
+  ["#gS"].forEach(s => $(s).addEventListener("change", monta)); ["#gC", "#gV", "#gA"].forEach(s => $(s).addEventListener("change", testa)); $("#gR").addEventListener("input", testa); monta(); })();
+
+/* ---- WOKWI ---- */
+(() => { const b = $("#wBot"), set = on => e => { e.stopPropagation(); b.classList.toggle("on", on); $("#wLed").classList.toggle("on", on); };
+  b.addEventListener("pointerdown", set(true)); ["pointerup", "pointerleave"].forEach(t => b.addEventListener(t, set(false))); b.addEventListener("click", e => e.stopPropagation()); })();
+
+/* ---- DEVCODE ---- */
+$("#dR").addEventListener("input", e => { const v = +e.target.value, noite = v < 1000; $("#dTxt").textContent = noite ? "Noite: luz acesa 💡" : "Dia: luz apagada ☀️"; $("#dEmo").textContent = noite ? "💡" : "☀️"; $("#dPrev").style.background = noite ? "#1A1F2B" : ""; $("#dTxt").style.color = noite ? "#FFD24A" : ""; });
+</script>
+</body>
+</html>
