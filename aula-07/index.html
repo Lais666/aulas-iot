@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 07 — Subindo para a nuvem</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="comum.css">
+<style>
+  #capa canvas { left: 0; top: 0; width: 1600px; height: 900px; }
+  .ctl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ctl .btn { text-transform: none; letter-spacing: 0; font-size: 20px; white-space: nowrap; }
+  .no { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font: 700 18px var(--txt); }
+  .no .ic { width: 100px; height: 100px; border-radius: 22px; background: #fff; border: 3px solid var(--tinta); display: grid; place-items: center; font-size: 52px; }
+
+  /* gancho */
+  #gancho .lado2 { top: 260px; width: 660px; height: 440px; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
+  #gancho .a { left: 96px; } #gancho .b { left: 844px; }
+  #gancho .lado2 h3 { margin: 0; font: 400 44px var(--tit); text-transform: uppercase; }
+  #gancho .tanque { height: 60px; border: 3px solid var(--tinta); background: #fff; position: relative; }
+  #gancho .tanque span { display: block; height: 100%; background: var(--ok); width: 0; transition: width .2s, background .2s; }
+  #gancho .tanque em { position: absolute; right: 10px; top: 14px; font: 700 20px var(--mono); font-style: normal; }
+  #gancho .lado2 .msg2 { font: 600 24px/1.35 var(--txt); min-height: 70px; }
+  #gancho .rg { left: 96px; top: 720px; width: 1408px; }
+
+  /* viagem */
+  #viagem .trilha { left: 96px; top: 300px; width: 1408px; height: 200px; }
+  #viagem .trilha .no { top: 30px; translate: -50% 0; width: 170px; } #viagem .trilha .no.on .ic { background: var(--acento2); border-color: var(--acento); scale: 1.1; } #viagem .trilha .no .ic { transition: .3s var(--ease); }
+  #viagem .trilha .linha { position: absolute; left: 80px; right: 80px; top: 80px; height: 6px; background: var(--linha); z-index: -1; }
+  #viagem .trilha .linha span { display: block; height: 100%; width: 0; background: var(--acento); transition: width .6s var(--ease); }
+  #viagem .info { left: 96px; top: 540px; width: 1100px; padding: 30px 36px; min-height: 160px; }
+  #viagem .info h3 { margin: 0 0 8px; font: 400 48px var(--tit); text-transform: uppercase; color: var(--acento); } #viagem .info p { margin: 0; font: 500 25px/1.4 var(--txt); }
+  #viagem .ctl { right: 96px; top: 560px; flex-direction: column; align-items: stretch; }
+
+  /* plataforma */
+  #plataforma .grade6 { left: 96px; top: 270px; width: 1408px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  #plataforma .fc { height: 250px; perspective: 1200px; cursor: pointer; }
+  #plataforma .fc .in { position: relative; width: 100%; height: 100%; transition: transform .7s var(--ease); transform-style: preserve-3d; }
+  #plataforma .fc.vir .in { transform: rotateY(180deg); }
+  #plataforma .fc .f, #plataforma .fc .v { position: absolute; inset: 0; backface-visibility: hidden; border: 2px solid var(--tinta); padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  #plataforma .fc .f { background: #fff; align-items: center; text-align: center; } #plataforma .fc .f span { font-size: 70px; } #plataforma .fc .f h3 { margin: 0; font: 400 38px var(--tit); text-transform: uppercase; }
+  #plataforma .fc .v { background: var(--tinta); color: #fff; transform: rotateY(180deg); font: 500 22px/1.4 var(--txt); }
+  #plataforma .fc .v b { color: #7CF0C0; }
+  #plataforma .exs { left: 96px; top: 820px; font: 600 17px var(--mono); color: var(--cinza); }
+
+  /* canal */
+  #canal .form { left: 96px; top: 260px; width: 700px; display: flex; flex-direction: column; gap: 12px; }
+  #canal .form label { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 12px; font: 700 18px var(--mono); }
+  #canal .form input { font: 600 22px var(--mono); padding: 10px 12px; border: 2px solid var(--tinta); background: #fff; min-width: 0; }
+  #canal .url { font: 600 17px/1.5 var(--mono); padding: 14px 16px; background: #0E1113; color: #C3E88D; word-break: break-all; min-height: 80px; }
+  #canal .url .k { color: #FFB86B; } #canal .url .v { color: #82AAFF; }
+  #canal .res { left: 840px; top: 260px; width: 664px; display: flex; flex-direction: column; gap: 12px; }
+  #canal .resp { font: 700 26px var(--mono); padding: 14px 18px; background: #fff; border: 2px solid var(--linha); min-height: 34px; }
+  #canal .resp.ok { border-color: var(--ok); color: var(--ok); } #canal .resp.er { border-color: var(--perigo); color: var(--perigo); animation: treme .4s; }
+  #canal canvas { width: 664px; height: 300px; background: #fff; border: 2px solid var(--tinta); }
+
+  /* painel */
+  #painel .dash { left: 96px; top: 250px; width: 1000px; height: 560px; background: #fff; border: 2px solid var(--tinta); padding: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 130px 1fr; gap: 16px; }
+  #painel .kpi { border: 2px solid var(--linha); padding: 14px 18px; } #painel .kpi b { display: block; font: 400 50px/1.1 var(--tit); color: var(--acento); }
+  #painel .graf { grid-column: 1 / 4; position: relative; } #painel .graf canvas { width: 100%; height: 100%; }
+  #painel .lado { left: 1130px; top: 260px; width: 374px; display: flex; flex-direction: column; gap: 14px; }
+  #painel .esp { display: flex; align-items: center; gap: 14px; padding: 14px; background: #fff; border: 2px solid var(--tinta); font: 700 20px var(--txt); }
+  #painel .esp .wi { margin-left: auto; font-size: 30px; transition: .3s; } #painel .esp.off .wi { filter: grayscale(1); opacity: .3; }
+  #painel .buf { height: 30px; border: 2px solid var(--tinta); background: #fff; } #painel .buf span { display: block; height: 100%; width: 0; background: var(--quente); transition: width .3s; }
+
+  /* freio */
+  #freio .pista { left: 96px; top: 260px; width: 1408px; height: 300px; background: #3A3F45; border: 3px solid var(--tinta); overflow: hidden; }
+  #freio .pista .faixa { position: absolute; top: 145px; left: 0; right: 0; height: 8px; background: repeating-linear-gradient(90deg, #fff 0 60px, transparent 60px 120px); }
+  #freio .carro { position: absolute; top: 70px; left: 40px; font-size: 120px; line-height: 1; transform: scaleX(-1); }
+  #freio .bola { position: absolute; top: 120px; left: 1080px; font-size: 70px; opacity: 0; transition: opacity .2s; }
+  #freio .ctl { left: 96px; top: 590px; }
+  #freio .rg { left: 96px; top: 680px; width: 740px; }
+  #freio .res { left: 900px; top: 670px; width: 604px; padding: 26px; font: 600 26px/1.4 var(--txt); min-height: 150px; }
+
+  /* quem decide */
+  #quemdecide .baldes { left: 96px; top: 440px; width: 1408px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  #quemdecide .bd { min-height: 330px; padding: 20px; border: 3px dashed var(--linha); display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+  #quemdecide .bd h3 { width: 100%; margin: 0 0 8px; font: 400 40px var(--tit); text-transform: uppercase; }
+  #quemdecide .tarefa { left: 96px; top: 270px; width: 1408px; padding: 26px 32px; display: flex; align-items: center; gap: 24px; font: 700 32px var(--txt); }
+  #quemdecide .tarefa .e { font-size: 64px; } #quemdecide .tarefa .ctl { margin-left: auto; }
+  #quemdecide .chip { animation: pop .4s var(--mola) both; background: #fff; font-size: 16px; }
+  #quemdecide .chip.x { border-color: var(--perigo); color: var(--perigo); }
+
+  /* custo */
+  #custo .cont2 { left: 96px; top: 270px; width: 640px; display: flex; flex-direction: column; gap: 22px; }
+  #custo .cont2 label { font: 700 20px var(--mono); display: flex; justify-content: space-between; }
+  #custo .cont2 label b { font: 400 44px var(--tit); color: var(--acento); }
+  #custo .out { left: 800px; top: 270px; width: 704px; padding: 34px; }
+  #custo .out .grande { font-size: 84px; } #custo .tq { height: 46px; border: 3px solid var(--tinta); margin: 18px 0; position: relative; background: #fff; }
+  #custo .tq span { display: block; height: 100%; transition: width .3s, background .3s; } #custo .tq em { position: absolute; right: 8px; top: -28px; font: 700 15px var(--mono); font-style: normal; }
+  #custo .out p { margin: 0; font: 600 24px/1.4 var(--txt); }
+
+  /* chaves */
+  #chaves .devs { left: 96px; top: 270px; width: 900px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  #chaves .dv { display: flex; align-items: center; gap: 14px; padding: 18px; background: #fff; border: 2px solid var(--tinta); font: 700 22px var(--txt); transition: .3s; }
+  #chaves .dv .e { font-size: 50px; } #chaves .dv code { display: block; font: 600 15px var(--mono); color: var(--cinza); } #chaves .dv .st { margin-left: auto; font-size: 30px; }
+  #chaves .dv.vaz { border-color: var(--perigo); background: #FBE4E5; } #chaves .dv.rev { opacity: .5; } #chaves .dv .btn { font-size: 14px; padding: 8px 10px; margin-left: 8px; }
+  #chaves .lado { left: 1040px; top: 270px; width: 464px; display: flex; flex-direction: column; gap: 14px; }
+  #chaves .lado .msgc { font: 600 23px/1.4 var(--txt); padding: 22px; min-height: 140px; }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 07" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <canvas id="cvCapa" width="1600" height="900"></canvas>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 07</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>SUBINDO PARA</span><span class="en destaque" style="--d:350">A NUVEM</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> conectar, enviar e guardar dados" data-atraso="900"></div>
+  </section>
+
+  <section class="slide" id="gancho" data-nome="Onde guardar os dados?">
+    <header class="cab"><span class="cod">// pense · arraste os dias</span><h2 class="tit enx">Onde guardar tudo isso?</h2></header>
+    <div class="lado2 cx a"><h3>📟 Na memória do ESP32</h3><span class="rot">uma leitura por minuto</span><div class="tanque"><span id="gT1"></span><em id="gP1">0%</em></div><div class="msg2" id="gM1"></div></div>
+    <div class="lado2 cx b"><h3>☁️ Na nuvem</h3><span class="rot">uma leitura por minuto</span><div class="tanque"><span id="gT2"></span><em id="gP2">0%</em></div><div class="msg2" id="gM2"></div></div>
+    <div class="rg"><div style="display:flex;justify-content:space-between"><span class="rot">① arraste: quantos dias o sensor ficou medindo?</span><b class="grande" id="gD" style="font-size:44px">1 dia</b></div><input type="range" id="gR" min="1" max="365" value="1"></div>
+  </section>
+
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="nuvem"></div><h3>01 Nuvem</h3><p>O computador alugado.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="seta"></div><h3>02 Enviar</h3><p>Chave, campos e gráfico.</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="raio"></div><h3>03 Perto x longe</h3><p>Decidir na borda ou na nuvem.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="selo"></div><h3>04 Cuidados</h3><p>Custo e segurança.</p></div>
+    </div>
+  </section>
+
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">O que é<br><span class="destaque">a nuvem?</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><path d="M170 360 a70 70 0 0 1 20-135 a100 100 0 0 1 190-20 a80 80 0 0 1 70 155z" fill="#fff" stroke="#111214" stroke-width="8"/><g fill="#111214"><rect x="230" y="270" width="160" height="22" rx="4"/><rect x="230" y="305" width="160" height="22" rx="4"/></g><circle cx="370" cy="281" r="5" fill="#7CF0C0"/><circle cx="370" cy="316" r="5" fill="#7CF0C0"/></g></svg>
+  </section>
+
+  <section class="slide" id="viagem" data-nome="Simulação: a viagem do dado">
+    <header class="cab"><span class="cod">// simulação · siga a temperatura</span><h2 class="tit enx">A viagem do dado</h2></header>
+    <div class="trilha"><div class="linha"><span id="vL"></span></div>
+      <div class="no" style="left:6%"><div class="ic">🌡️</div>Sensor</div><div class="no" style="left:23%"><div class="ic">📟</div>ESP32</div><div class="no" style="left:40%"><div class="ic">📶</div>Wi‑Fi</div><div class="no" style="left:57%"><div class="ic">🌐</div>Internet</div><div class="no" style="left:74%"><div class="ic">☁️</div>Plataforma</div><div class="no" style="left:92%"><div class="ic">📱</div>Painel</div>
+    </div>
+    <div class="info cx" id="vI"><h3>Pronto para viajar?</h3><p>Clique em <b>Próxima parada</b> e acompanhe a temperatura 23 °C até o seu celular.</p></div>
+    <div class="ctl"><button class="btn pri" id="vN">▶ Próxima parada</button><button class="btn" id="vR">↺ Recomeçar</button></div>
+  </section>
+
+  <section class="slide" id="plataforma" data-nome="O que a plataforma faz">
+    <header class="cab"><span class="cod">// 01 · clique nas cartas</span><h2 class="tit enx">A plataforma IoT: um "condomínio"</h2></header>
+    <div class="grade6">
+      <div class="fc pop" style="--d:100"><div class="in"><div class="f"><span>📇</span><h3>Cadastro</h3></div><div class="v">Lista de <b>todos os aparelhos</b>, cada um com nome e chave. Como a portaria que conhece cada morador.</div></div></div>
+      <div class="fc pop" style="--d:180"><div class="in"><div class="f"><span>🗄️</span><h3>Banco de dados</h3></div><div class="v">Guarda cada leitura <b>com data e hora</b>. Assim dá para ver o histórico.</div></div></div>
+      <div class="fc pop" style="--d:260"><div class="in"><div class="f"><span>📊</span><h3>Painel</h3></div><div class="v">Gráficos e mostradores para ver os dados <b>de qualquer lugar</b>.</div></div></div>
+      <div class="fc pop" style="--d:340"><div class="in"><div class="f"><span>⚙️</span><h3>Regras</h3></div><div class="v">"<b>SE</b> passar de 30 °C <b>ENTÃO</b> avise." A nuvem decide sozinha.</div></div></div>
+      <div class="fc pop" style="--d:420"><div class="in"><div class="f"><span>🔔</span><h3>Alertas</h3></div><div class="v">Manda <b>notificação, e‑mail ou mensagem</b> quando algo acontece.</div></div></div>
+      <div class="fc pop" style="--d:500"><div class="in"><div class="f"><span>🔄</span><h3>Atualização</h3></div><div class="v">Manda <b>programa novo</b> para a placa pela internet, sem cabo (OTA).</div></div></div>
+    </div>
+    <div class="exs">exemplos de plataformas: ThingSpeak · Blynk · Arduino Cloud · AWS IoT · Azure IoT · ThingsBoard</div>
+  </section>
+
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"A nuvem é…","o":["Computadores de uma empresa que a gente usa pela internet","Uma nuvem de verdade no céu","Um pen drive","O Wi‑Fi"],"c":0,"e":"É como alugar um computador enorme que fica em outro lugar."},
+      {"p":"Por que guardar cada leitura com data e hora?","o":["Para ver o histórico e fazer gráficos","Para gastar memória","Não serve para nada","Para deixar colorido"],"c":0,"e":"Sem horário, não dá para saber quando a temperatura subiu."},
+      {"p":"Mandar programa novo para a placa pela internet chama…","o":["Atualização OTA","Bluetooth","Reset","Backup"],"c":0,"e":"OTA = Over The Air, \"pelo ar\"."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">Enviando<br><span class="destaque">os dados</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><path d="M310 480 V200 M220 290 l90-90 90 90" fill="none" stroke="#111214" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><g class="flutua" fill="#C26A00"><circle cx="200" cy="440" r="18"/><circle cx="420" cy="400" r="14"/><circle cx="450" cy="470" r="10"/></g></svg>
+  </section>
+
+  <section class="slide" id="canal" data-nome="Simulação: mandar dados para um canal">
+    <header class="cab"><span class="cod">// simulação · monte o envio</span><h2 class="tit enx">Enviando para o canal</h2></header>
+    <div class="form">
+      <p class="passos3">① Copie a <b>chave</b> do canal: <b style="font-family:var(--mono)">ABC123</b>. ② Digite a temperatura. ③ Clique em <b>Enviar</b> e veja o ponto no gráfico.</p>
+      <label>🔑 chave (api_key)<input id="kK" value="" placeholder="digite a chave"></label>
+      <label>🌡️ field1 (temp.)<input id="kT" value="24" type="number"></label>
+      <label>💧 field2 (umid.)<input id="kU" value="60" type="number"></label>
+      <div class="url" id="kUrl"></div>
+      <div class="ctl"><button class="btn pri" id="kEnv">📤 Enviar</button><button class="btn" id="kAuto">🤖 ESP32 automático</button></div>
+    </div>
+    <div class="res"><span class="rot">resposta do servidor</span><div class="resp" id="kRes">aguardando…</div><span class="rot">gráfico do canal · field1</span><canvas id="kG" width="664" height="300"></canvas></div>
+  </section>
+
+  <section class="slide" id="painel" data-nome="Simulação: painel ao vivo">
+    <header class="cab"><span class="cod">// simulação · e se a internet cair?</span><h2 class="tit enx">Painel ao vivo</h2></header>
+    <div class="dash">
+      <div class="kpi"><span class="rot">agora</span><b id="pA">–</b></div><div class="kpi"><span class="rot">máxima</span><b id="pM" style="color:var(--perigo)">–</b></div><div class="kpi"><span class="rot">leituras guardadas</span><b id="pN" style="color:var(--tinta)">0</b></div>
+      <div class="graf"><canvas id="pG" width="960" height="370"></canvas></div>
+    </div>
+    <div class="lado">
+      <p class="passos3">① Veja os pontos chegando. ② Clique em <b>Derrubar a internet</b>. ③ O ESP32 guarda na <b>mochila</b> (memória). ④ Volte a internet: tudo sobe de uma vez!</p>
+      <div class="esp" id="pE">📟 ESP32 <span class="wi">📶</span></div>
+      <button class="btn" id="pNet">✂️ Derrubar a internet</button>
+      <span class="rot">mochila (guardado sem enviar)</span><div class="buf"><span id="pB"></span></div><span id="pBt" style="font:700 18px var(--mono)">0 leituras</span>
+    </div>
+  </section>
+
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Para que serve a chave (api_key) do canal?","o":["Provar que é o SEU aparelho mandando","Deixar a internet rápida","Ligar o LED","Nada"],"c":0,"e":"Sem a chave certa, o servidor recusa (erro 401)."},
+      {"p":"A internet caiu. Um bom aparelho IoT…","o":["Guarda as leituras e envia quando voltar","Joga tudo fora","Desliga para sempre","Apaga o programa"],"c":0,"e":"É a \"mochila\": guardar localmente e reenviar depois."},
+      {"p":"field1, field2… são…","o":["Os campos (colunas) onde cada dado é guardado","Senhas","Endereços de Wi‑Fi","Tipos de cabo"],"c":0,"e":"Ex.: field1 = temperatura, field2 = umidade."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">Perto<br><span class="destaque">ou longe?</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><path d="M200 190 a50 50 0 0 1 20-90 a70 70 0 0 1 130-10 a55 55 0 0 1 50 100z" fill="#fff" stroke="#111214" stroke-width="6"/><rect x="230" y="400" width="160" height="110" rx="14" fill="#C26A00" stroke="#111214" stroke-width="6"/><path class="desenha" d="M310 400 V220" stroke="#111214" stroke-width="6" stroke-dasharray="14 10"/></svg>
+  </section>
+
+  <section class="slide" id="freio" data-nome="Simulação: o carro que freia">
+    <header class="cab"><span class="cod">// simulação · quem decide o freio?</span><h2 class="tit enx">Decidir perto ou longe?</h2></header>
+    <div class="pista"><div class="faixa"></div><div class="carro" id="fC">🚗</div><div class="bola" id="fB">⚽</div></div>
+    <div class="ctl"><button class="btn on" data-m="borda">🧠 Decide no carro (borda)</button><button class="btn" data-m="nuvem">☁️ Pergunta à nuvem</button><button class="btn pri" id="fGo">▶ Acelerar</button></div>
+    <div class="rg"><div style="display:flex;justify-content:space-between"><span class="rot">atraso da internet (ida e volta)</span><b id="fLv" style="font:400 36px var(--tit)">300 ms</b></div><input type="range" id="fL" min="50" max="1500" step="50" value="300"></div>
+    <div class="res cx" id="fRes">① Escolha quem decide. ② Clique em Acelerar. Uma bola vai aparecer na rua!</div>
+  </section>
+
+  <section class="slide" id="quemdecide" data-nome="Jogo: borda ou nuvem?">
+    <header class="cab"><span class="cod">// jogo · onde cada tarefa deve rodar?</span><h2 class="tit enx">Borda ou nuvem?</h2></header>
+    <div class="tarefa cx" id="qT"></div>
+    <div class="baldes"><div class="bd" id="qB"><h3>🧠 Borda (no aparelho)</h3></div><div class="bd" id="qN"><h3>☁️ Nuvem</h3></div></div>
+  </section>
+
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"\"Borda\" (edge) quer dizer processar…","o":["No próprio aparelho, perto de onde acontece","Só na nuvem","No celular do vizinho","Em lugar nenhum"],"c":0,"e":"Decidir perto é mais rápido e funciona sem internet."},
+      {"p":"O que é melhor fazer na nuvem?","o":["Guardar o histórico de um ano e comparar vários sensores","Frear o carro","Desligar o alarme na hora","Piscar o LED"],"c":0,"e":"A nuvem tem espaço e força de sobra, mas está longe."},
+      {"p":"Por que o freio do carro não pode depender da nuvem?","o":["O atraso da internet pode ser grande demais","A nuvem é cara","O carro não tem Wi‑Fi","É proibido"],"c":0,"e":"Decisões urgentes ficam na borda."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Os<br><span class="destaque">cuidados</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><path d="M310 120 L470 180 V310 c0 100-70 160-160 190 c-90-30-160-90-160-190 V180z" fill="#fff" stroke="#111214" stroke-width="10"/><path class="desenha" d="M240 310 l50 50 90-100" fill="none" stroke="#128A4A" stroke-width="18" stroke-linecap="round"/></svg>
+  </section>
+
+  <section class="slide" id="custo" data-nome="Simulação: cabe no plano grátis?">
+    <header class="cab"><span class="cod">// simulação · a conta da nuvem</span><h2 class="tit enx">Cabe no plano grátis?</h2></header>
+    <div class="cont2">
+      <p class="passos3">A nuvem cobra pelo uso, como a conta de luz. Os planos grátis têm <b>limite</b>. Arraste e descubra.</p>
+      <div><label>quantos aparelhos <b id="cDv">5</b></label><input type="range" id="cD" min="1" max="100" value="5"></div>
+      <div><label>uma mensagem a cada… <b id="cIv">60 s</b></label><input type="range" id="cI" min="0" max="6" value="3"></div>
+    </div>
+    <div class="out cx canto"><span class="rot">mensagens por mês</span><div class="grande" id="cM">–</div><div class="tq"><span id="cTq"></span><em>limite do plano exemplo: 3 milhões/mês</em></div><p id="cTx"></p></div>
+  </section>
+
+  <section class="slide" id="chaves" data-nome="Simulação: uma chave para cada aparelho">
+    <header class="cab"><span class="cod">// simulação · a chave vazou!</span><h2 class="tit enx">Uma chave para cada um</h2></header>
+    <div class="devs" id="kDevs"></div>
+    <div class="lado">
+      <p class="passos3">① Clique em <b>Vazar</b> em um aparelho (alguém descobriu a chave). ② Depois em <b>Trocar chave</b>. Só ele é afetado!</p>
+      <div class="msgc cx" id="kMsg">Cada aparelho tem a <b>sua própria chave</b>. Se fosse uma chave só para todos, um vazamento obrigaria trocar tudo.</div>
+      <p class="texto" style="font-size:19px">🔒 Dados de pessoas (ex.: câmera, localização) são protegidos pela <b>LGPD</b>: só colete o necessário e guarde com segurança.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Como a nuvem costuma cobrar?","o":["Pelo uso (mensagens, armazenamento)","Um valor fixo para sempre","Nunca cobra","Por cor do painel"],"c":0,"e":"Como a conta de luz: quanto mais usa, mais paga."},
+      {"p":"Mandar uma mensagem por segundo em vez de por minuto…","o":["Multiplica por 60 as mensagens (e o custo)","Não muda nada","Diminui o custo","Desliga a nuvem"],"c":0,"e":"Envie só o que precisa, no intervalo que faz sentido."},
+      {"p":"Por que cada aparelho deve ter sua própria chave?","o":["Se uma vazar, troco só aquela","Para ficar bonito","Porque é obrigatório usar 10 chaves","Para gastar mais"],"c":0,"e":"Isola o problema em um aparelho só."}]'></div>
+  </section>
+
+  <section class="slide liso" id="desafio" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Desafio:</span><span class="en destaque" style="--d:250;display:block">meu painel</span></h1>
+    <p class="texto en" style="left:96px;top:560px;width:1400px;--d:600">No <b>DevCode</b>, sem internet: ① crie uma lista em JavaScript com 10 temperaturas e seus horários. ② Mostre na tela a <b>última</b>, a <b>máxima</b> e a <b>média</b>. ③ Se a máxima passar de 30 °C, mostre um aviso vermelho. É o começo do seu próprio "painel de nuvem"! ⏱️ 25 min</p>
+  </section>
+
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">Nuvem = computador alugado</li>
+      <li class="enr" style="--d:420">Chave + campos + horário</li>
+      <li class="enr" style="--d:540">Urgente na borda, histórico na nuvem</li>
+      <li class="enr" style="--d:660">Próxima aula: <b>regras e lógica</b> 🧠</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="comum.js"></script>
+<script>
+/* CAPA */
+(() => { const c = $("#cvCapa"), g = c.getContext("2d"); let ps = [];
+  loop("capa", t => { g.clearRect(0, 0, 1600, 900); if (Math.random() < .2) ps.push({ x: 900 + Math.random() * 650, y: 900, v: 1.5 + Math.random() * 2.5, c: ["#0A8A94", "#C26A00", "#2D6CDF"][Math.floor(Math.random() * 3)] });
+    ps = ps.filter(p => (p.y -= p.v) > 230); ps.forEach(p => { g.fillStyle = p.c; g.globalAlpha = Math.min(1, (p.y - 230) / 200); g.fillRect(p.x, p.y, 10, 10); }); g.globalAlpha = 1;
+    g.fillStyle = "#fff"; g.strokeStyle = "#111214"; g.lineWidth = 6; const s = 1 + Math.sin(t / 900) * .02; g.save(); g.translate(1220, 190); g.scale(s, s); g.beginPath(); g.arc(-150, 20, 80, Math.PI * .5, Math.PI * 1.5); g.arc(-40, -50, 110, Math.PI, Math.PI * 1.9); g.arc(130, 10, 90, Math.PI * 1.4, Math.PI * .5); g.closePath(); g.fill(); g.stroke(); g.restore(); }); })();
+
+/* GANCHO */
+(() => { const r = $("#gR"); function upd() { const d = +r.value, leit = d * 1440, kb = leit * 16 / 1024, cap = 1500;
+  $("#gD").textContent = d + (d > 1 ? " dias" : " dia"); const p1 = Math.min(100, kb / cap * 100), p2 = Math.min(100, kb / 1e7 * 100) || .1;
+  $("#gT1").style.width = p1 + "%"; $("#gT1").style.background = p1 >= 100 ? "var(--perigo)" : p1 > 70 ? "var(--quente)" : "var(--ok)"; $("#gP1").textContent = Math.round(p1) + "%"; $("#gT2").style.width = Math.max(1, p2) + "%"; $("#gP2").textContent = p2 < 1 ? "< 1%" : Math.round(p2) + "%";
+  $("#gM1").innerHTML = p1 >= 100 ? "💥 <b>Lotou!</b> As leituras antigas se perdem." : `${leit.toLocaleString("pt-BR")} leituras guardadas na plaquinha…`; $("#gM2").innerHTML = `${leit.toLocaleString("pt-BR")} leituras e ainda sobra espaço. ☁️ Dá para ver de qualquer lugar.`; }
+  r.addEventListener("input", upd); upd(); })();
+
+/* VIAGEM */
+(() => { const p = [["🌡️ Sensor", "Mede 23 °C e entrega o valor para a placa."], ["📟 ESP32", "Lê o sensor e monta a mensagem: { \"temp\": 23 }."], ["📶 Wi‑Fi", "A placa usa o Wi‑Fi para sair de casa, como uma porta."], ["🌐 Internet", "A mensagem viaja por cabos e antenas até o servidor."], ["☁️ Plataforma", "Confere a chave, guarda com data e hora e verifica as regras."], ["📱 Painel", "O gráfico no celular atualiza: 23 °C, agora!"]]; let i = -1;
+  function vai() { i = Math.min(i + 1, p.length - 1); $$("#viagem .trilha .no").forEach((n, k) => n.classList.toggle("on", k === i)); $("#vL").style.width = i / (p.length - 1) * 100 + "%"; $("#vI").innerHTML = `<h3>${i + 1}. ${p[i][0]}</h3><p>${p[i][1]}</p>`; $("#vI").classList.remove("pop"); void $("#vI").offsetWidth; $("#vI").classList.add("pop"); bip(700 + i * 120, .06); if (i === p.length - 1) { $("#vN").disabled = true; confete($("#viagem")); } }
+  function rs() { i = -1; $("#vN").disabled = false; $$("#viagem .trilha .no").forEach(n => n.classList.remove("on")); $("#vL").style.width = 0; $("#vI").innerHTML = "<h3>Pronto para viajar?</h3><p>Clique em <b>Próxima parada</b> e acompanhe a temperatura 23 °C até o seu celular.</p>"; }
+  clique($("#vN"), vai); clique($("#vR"), rs); on("viagem", { entra: rs }); })();
+
+/* PLATAFORMA */
+$$("#plataforma .fc").forEach(f => clique(f, () => f.classList.toggle("vir")));
+
+/* gráfico simples */
+function grafico(cv, dados, opt = {}) { const g = cv.getContext("2d"), W = cv.width, H = cv.height, P = 40; g.clearRect(0, 0, W, H); g.strokeStyle = "#E6E6E1"; g.lineWidth = 1; g.font = "600 14px JetBrains Mono"; g.fillStyle = "#6B6F76";
+  const mn = opt.min ?? 10, mx = opt.max ?? 40; for (let v = mn; v <= mx; v += 10) { const y = H - P - (v - mn) / (mx - mn) * (H - 2 * P); g.beginPath(); g.moveTo(P, y); g.lineTo(W - 10, y); g.stroke(); g.fillText(v, 6, y + 5); }
+  if (!dados.length) return; const n = opt.n || 20, ds = dados.slice(-n), dx = (W - P - 20) / (n - 1);
+  g.strokeStyle = opt.cor || "#0A8A94"; g.lineWidth = 4; g.beginPath(); ds.forEach((d, k) => { const x = P + k * dx, y = H - P - (d.v - mn) / (mx - mn) * (H - 2 * P); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+  ds.forEach((d, k) => { const x = P + k * dx, y = H - P - (d.v - mn) / (mx - mn) * (H - 2 * P); g.fillStyle = d.atr ? "#C26A00" : (opt.cor || "#0A8A94"); g.beginPath(); g.arc(x, y, k === ds.length - 1 ? 8 : 5, 0, 7); g.fill(); if (d.h && (k % 4 === 0 || k === ds.length - 1)) { g.fillStyle = "#6B6F76"; g.fillText(d.h, x - 20, H - 12); } }); }
+const hora = (() => { let m = 14 * 60; return () => { m++; return String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }; })();
+
+/* CANAL */
+(() => { const dados = []; let auto, oc = false;
+  function url() { const k = $("#kK").value || "????", t = $("#kT").value, u = $("#kU").value; $("#kUrl").innerHTML = `https://canal.iot/update?<span class="k">api_key</span>=<span class="v">${k}</span>&amp;<span class="k">field1</span>=<span class="v">${t}</span>&amp;<span class="k">field2</span>=<span class="v">${u}</span>`; }
+  async function envia() { if (oc) return; oc = true; url(); const r = $("#kRes"); r.className = "resp"; r.textContent = "⏳ enviando…"; await espera(500);
+    if ($("#kK").value.trim().toUpperCase() !== "ABC123") { r.className = "resp er"; r.textContent = "❌ 401 · chave errada! O servidor não te conhece."; bip(200, .2, "square", .12); oc = false; return false; }
+    const v = Math.max(10, Math.min(40, +$("#kT").value)); dados.push({ v, h: hora() }); grafico($("#kG"), dados, { n: 15 }); r.className = "resp ok"; r.textContent = `✅ 200 · leitura nº ${dados.length} guardada`; bip(1300, .08); oc = false; return true; }
+  ["#kK", "#kT", "#kU"].forEach(s => $(s).addEventListener("input", url));
+  clique($("#kEnv"), envia);
+  clique($("#kAuto"), () => { if (auto) { clearInterval(auto); auto = null; $("#kAuto").textContent = "🤖 ESP32 automático"; return; } if ($("#kK").value.trim().toUpperCase() !== "ABC123") { $("#kRes").className = "resp er"; $("#kRes").textContent = "❌ Coloque a chave primeiro!"; return; } $("#kAuto").textContent = "⏹ Parar ESP32"; auto = setInterval(() => { $("#kT").value = (22 + Math.random() * 6).toFixed(1); $("#kU").value = Math.round(55 + Math.random() * 10); envia(); }, 1500); });
+  on("canal", { entra() { url(); grafico($("#kG"), dados, { n: 15 }); }, sai() { clearInterval(auto); auto = null; $("#kAuto").textContent = "🤖 ESP32 automático"; } }); url(); })();
+
+/* PAINEL */
+(() => { const dados = [], mochila = []; let net = true, tm, t = 24, max = 0;
+  function mostra() { grafico($("#pG"), dados, { n: 24 }); if (dados.length) { $("#pA").textContent = fmt(dados[dados.length - 1].v).slice(0, -1) + " °C"; $("#pM").textContent = fmt(max).slice(0, -1) + " °C"; } $("#pN").textContent = dados.length; $("#pB").style.width = Math.min(100, mochila.length * 10) + "%"; $("#pBt").textContent = mochila.length + " leituras na mochila"; }
+  function ciclo() { t += (Math.random() - .45) * 1.2; t = Math.max(18, Math.min(36, t)); const d = { v: +t.toFixed(1), h: hora() }; if (net) { dados.push(d); max = Math.max(max, d.v); } else { d.atr = true; mochila.push(d); bip(400, .04); } mostra(); }
+  clique($("#pNet"), async () => { net = !net; $("#pE").classList.toggle("off", !net); $("#pNet").textContent = net ? "✂️ Derrubar a internet" : "🔌 Voltar a internet";
+    if (net && mochila.length) { const n = mochila.length; while (mochila.length) { const d = mochila.shift(); dados.push(d); max = Math.max(max, d.v); mostra(); bip(1000 + mochila.length * 40, .04); await espera(120); } $("#pBt").textContent = `✅ ${n} leituras enviadas de uma vez!`; } });
+  on("painel", { entra() { clearInterval(tm); tm = setInterval(ciclo, 1000); mostra(); }, sai() { clearInterval(tm); } }); })();
+
+/* FREIO */
+(() => { let modo = "borda", oc = false; const bts = $$("#freio [data-m]"); bts.forEach(b => clique(b, () => { if (oc) return; modo = b.dataset.m; bts.forEach(x => x.classList.toggle("on", x === b)); }));
+  $("#fL").addEventListener("input", e => $("#fLv").textContent = e.target.value + " ms");
+  clique($("#fGo"), async () => { if (oc) return; oc = true; const car = $("#fC"); car.style.left = "40px"; $("#fB").style.opacity = 0; car.textContent = "🚗"; $("#fRes").textContent = "🚗 Andando…"; await espera(300);
+    const v = .9, bolaX = 1080, atraso = modo === "borda" ? 20 : +$("#fL").value; let x = 40, viu = null, freou = null, vel = v; const t0 = performance.now(); let ult = t0;
+    await new Promise(res => { function f(t) { const dt = Math.min(32, t - ult); ult = t; if (t - t0 > 600 && !viu) { viu = t; $("#fB").style.opacity = 1; } if (viu && !freou && t - viu > atraso) { freou = t; bip(900, .15); } if (freou) vel = Math.max(0, vel - .004 * dt); x = Math.min(bolaX - 70, x + vel * dt); car.style.left = x + "px"; if (vel <= 0 || x >= bolaX - 70) return res(); requestAnimationFrame(f); } requestAnimationFrame(f); });
+    const bateu = x >= bolaX - 70; if (bateu) { bip(150, .4, "sawtooth", .15); car.textContent = "💥"; }
+    $("#fRes").innerHTML = (bateu ? "💥 <b>Não deu tempo!</b> " : "✅ <b>Parou a tempo!</b> ") + (modo === "borda" ? "Decidindo no próprio carro, a resposta é quase imediata." : `Esperou ${atraso} ms a resposta da nuvem. ${bateu ? "Tente diminuir o atraso ou decidir no carro." : "Com internet rápida deu certo… mas e se ela piorar?"}`); oc = false; }); })();
+
+/* QUEM DECIDE */
+(() => { const tf = [["🚨", "Disparar o alarme quando a porta abre", "b"], ["📈", "Comparar a temperatura de um ano inteiro", "n"], ["🚗", "Frear o carro autônomo", "b"], ["🏭", "Juntar dados de 500 máquinas da fábrica", "n"], ["💡", "Acender a luz quando alguém passa", "b"], ["🤖", "Treinar uma inteligência artificial com milhões de fotos", "n"]]; let i = 0, pts = 0;
+  function mostra() { if (i >= tf.length) { $("#qT").innerHTML = `<span class="e">${pts === 6 ? "🏆" : "👏"}</span>Acertou ${pts} de 6! <div class="ctl"><button class="btn" id="qDe">↺ De novo</button></div>`; clique($("#qDe"), rs); if (pts === 6) confete($("#quemdecide")); return; }
+    $("#qT").innerHTML = `<span class="e">${tf[i][0]}</span>${tf[i][1]}<div class="ctl"><button class="btn" data-a="b">🧠 Borda</button><button class="btn" data-a="n">☁️ Nuvem</button></div>`; $("#qT").classList.remove("pop"); void $("#qT").offsetWidth; $("#qT").classList.add("pop");
+    $$("#qT [data-a]").forEach(b => clique(b, () => { const ok = b.dataset.a === tf[i][2]; if (ok) { pts++; bip(1300, .08); } else bip(200, .2, "square", .12); const c = document.createElement("span"); c.className = "chip" + (ok ? "" : " x"); c.textContent = tf[i][0] + " " + tf[i][1] + (ok ? " ✅" : " ❌"); $(tf[i][2] === "b" ? "#qB" : "#qN").appendChild(c); i++; mostra(); })); }
+  function rs() { i = 0; pts = 0; $$("#quemdecide .chip").forEach(c => c.remove()); mostra(); } on("quemdecide", { entra: rs }); rs(); })();
+
+/* CUSTO */
+(() => { const iv = [1, 10, 30, 60, 300, 900, 3600], LIM = 3e6;
+  function upd() { const d = +$("#cD").value, s = iv[+$("#cI").value]; $("#cDv").textContent = d; $("#cIv").textContent = s < 60 ? s + " s" : s / 60 + " min"; const m = Math.round(d * 30 * 24 * 3600 / s);
+    $("#cM").textContent = m.toLocaleString("pt-BR"); const p = m / LIM * 100; $("#cTq").style.width = Math.min(100, p) + "%"; $("#cTq").style.background = p > 100 ? "var(--perigo)" : p > 70 ? "var(--quente)" : "var(--ok)"; $("#cM").style.color = p > 100 ? "var(--perigo)" : "var(--ok)";
+    $("#cTx").innerHTML = p > 100 ? `💸 Passou ${Math.round(p / 100)}× do limite: vai pagar! Dica: mande com menos frequência.` : `✅ Cabe no plano grátis (${Math.max(1, Math.round(p))}% do limite).`; }
+  $("#cD").addEventListener("input", upd); $("#cI").addEventListener("input", upd); upd(); })();
+
+/* CHAVES */
+(() => { const dv = [["🌡️", "Sensor da sala"], ["🚪", "Porta da frente"], ["💡", "Luz da cozinha"], ["📹", "Câmera da garagem"]]; const gera = () => Math.random().toString(36).slice(2, 8).toUpperCase(); let st;
+  function draw() { $("#kDevs").innerHTML = dv.map((d, i) => `<div class="dv ${st[i].s}"><span class="e">${d[0]}</span><div>${d[1]}<code>chave: ${st[i].k}</code></div><span class="st">${st[i].s === "vaz" ? "⚠️" : "✅"}</span>${st[i].s === "vaz" ? `<button class="btn pri" data-t="${i}">🔄 Trocar chave</button>` : `<button class="btn" data-v="${i}">🕵️ Vazar</button>`}</div>`).join("");
+    $$("#kDevs [data-v]").forEach(b => clique(b, () => { st[+b.dataset.v].s = "vaz"; bip(200, .25, "square", .12); $("#kMsg").innerHTML = `⚠️ A chave de <b>${dv[+b.dataset.v][1]}</b> vazou! Os outros continuam seguros.`; draw(); }));
+    $$("#kDevs [data-t]").forEach(b => clique(b, () => { const i = +b.dataset.t; st[i] = { k: gera(), s: "" }; bip(1300, .1); $("#kMsg").innerHTML = `✅ Chave nova para <b>${dv[i][1]}</b>. A antiga não funciona mais. Ninguém mais precisou mudar nada.`; draw(); })); }
+  on("chaves", { entra() { st = dv.map(() => ({ k: gera(), s: "" })); draw(); } }); st = dv.map(() => ({ k: gera(), s: "" })); draw(); })();
+</script>
+</body>
+</html>
