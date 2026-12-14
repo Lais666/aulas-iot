@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 04 — Preparando a oficina (Ambiente de desenvolvimento)</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="comum.css">
+<style>
+  /* janela de código genérica */
+  .win { background: #fff; border: 2px solid var(--tinta); box-shadow: var(--sombra); overflow: hidden; display: flex; flex-direction: column; }
+  .win .barra { height: 40px; background: var(--papel2); border-bottom: 2px solid var(--tinta); display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 700 15px var(--mono); flex: none; }
+  .win .barra i { width: 12px; height: 12px; border-radius: 50%; background: #ccc; display: block; } .win .barra i:nth-child(1) { background: #FF5F57; } .win .barra i:nth-child(2) { background: #FEBC2E; } .win .barra i:nth-child(3) { background: #28C840; }
+  .win .barra span { margin-left: 10px; }
+
+  /* capa */
+  #capa .codigo { left: 900px; top: 180px; width: 620px; height: 560px; }
+  #capa .codigo pre { margin: 0; padding: 24px; font: 500 22px/1.6 var(--mono); color: var(--tinta2); white-space: pre; flex: 1; }
+
+  /* gancho: bloco de notas -> IDE */
+  #gancho .ed { left: 96px; top: 260px; width: 900px; height: 540px; }
+  #gancho .ed .barra { transition: background .6s, color .6s; }
+  #gancho .ed pre { margin: 0; padding: 26px 30px; font: 500 25px/1.7 "Courier New", monospace; color: #222; flex: 1; counter-reset: ln; transition: background .8s, color .8s, font .4s; position: relative; white-space: pre; }
+  #gancho .ed pre .l { display: block; position: relative; padding-left: 0; transition: padding .6s var(--ease); }
+  #gancho .ed pre .l::before { counter-increment: ln; content: counter(ln); position: absolute; left: -10px; width: 34px; text-align: right; color: #5C6370; opacity: 0; transition: opacity .6s .3s; }
+  #gancho .ed pre span { transition: color .6s; }
+  #gancho .ed.ide .barra { background: #21252B; color: #ABB2BF; border-color: #111; }
+  #gancho .ed.ide pre { background: #282C34; color: #ABB2BF; font-family: "JetBrains Mono", monospace; }
+  #gancho .ed.ide pre .l { padding-left: 50px; } #gancho .ed.ide pre .l::before { opacity: 1; }
+  #gancho .ed.ide .k { color: #C678DD; } #gancho .ed.ide .f { color: #61AFEF; } #gancho .ed.ide .n { color: #D19A66; } #gancho .ed.ide .c { color: #7F848E; font-style: italic; } #gancho .ed.ide .s { color: #E5C07B; }
+  #gancho .ed .erro { text-decoration: underline wavy transparent; text-underline-offset: 6px; transition: text-decoration-color .5s 1s; }
+  #gancho .ed.ide .erro { text-decoration-color: #FF5F57; }
+  #gancho .ed .tip { position: absolute; left: 470px; top: 228px; background: #3B1E21; color: #FFB4B4; border: 2px solid #FF5F57; padding: 10px 14px; font: 600 18px var(--mono); opacity: 0; translate: 0 10px; transition: .5s var(--ease) 1.5s; }
+  #gancho .ed.ide .tip { opacity: 1; translate: 0 0; }
+  #gancho .ed .auto { position: absolute; left: 330px; top: 410px; background: #21252B; border: 1px solid #555; font: 500 18px var(--mono); color: #ABB2BF; opacity: 0; transition: .5s var(--ease) 2.2s; }
+  #gancho .ed .auto div { padding: 6px 14px; } #gancho .ed .auto div:first-child { background: #2C4D7A; color: #fff; }
+  #gancho .ed.ide .auto { opacity: 1; }
+  #gancho .lado { left: 1050px; top: 280px; width: 454px; }
+  #gancho .lado .lista { margin-top: 24px; } #gancho .lado .lista li { font-size: 22px; opacity: .25; transition: opacity .5s; } #gancho.ligado .lado .lista li { opacity: 1; }
+  #gancho.ligado .lado .lista li:nth-child(2) { transition-delay: .5s; } #gancho.ligado .lado .lista li:nth-child(3) { transition-delay: 1.3s; } #gancho.ligado .lado .lista li:nth-child(4) { transition-delay: 2.2s; }
+
+  /* cozinha */
+  #cozinha .grade5 { left: 96px; right: 96px; top: 290px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  #cozinha .card { padding: 26px 22px; text-align: center; align-items: center; }
+  #cozinha .card .emo { font-size: 70px; } #cozinha .card h3 { font-size: 36px; } #cozinha .card .eh { font: 700 15px var(--mono); color: var(--cinza); letter-spacing: .12em; text-transform: uppercase; }
+  #cozinha .card p { font-size: 19px; }
+  #cozinha .seta { left: 96px; right: 96px; top: 700px; height: 6px; background: var(--linha); }
+  #cozinha .seta span { display: block; height: 100%; background: var(--acento); width: 0; transition: width .8s var(--ease); }
+
+  /* anatomia IDE */
+  #anatomia .ide { left: 96px; top: 260px; width: 960px; height: 560px; display: grid; grid-template-columns: 220px 1fr; grid-template-rows: 40px 54px 1fr 150px 30px; }
+  #anatomia .ide > div { position: relative; }
+  #anatomia .t1 { grid-column: 1 / 3; background: #21252B; color: #ABB2BF; font: 700 15px var(--mono); display: flex; align-items: center; padding: 0 14px; gap: 8px; }
+  #anatomia .t2 { grid-column: 1 / 3; background: #2C313A; display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+  #anatomia .t2 b { width: 38px; height: 38px; border-radius: 50%; background: #0A8A94; color: #fff; display: grid; place-items: center; font-size: 20px; }
+  #anatomia .t2 .sel { margin-left: 20px; background: #1E2228; color: #ABB2BF; font: 600 16px var(--mono); padding: 8px 14px; border: 1px solid #555; }
+  #anatomia .exp2 { background: #21252B; color: #ABB2BF; font: 500 16px/2 var(--mono); padding: 10px 14px; grid-row: 3 / 5; }
+  #anatomia .ed2 { background: #282C34; color: #ABB2BF; font: 500 17px/1.7 var(--mono); padding: 14px 20px; white-space: pre; }
+  #anatomia .ed2 .k { color: #C678DD; } #anatomia .ed2 .f { color: #61AFEF; } #anatomia .ed2 .n { color: #D19A66; }
+  #anatomia .term { background: #1B1F24; color: #98C379; font: 500 15px/1.6 var(--mono); padding: 10px 16px; border-top: 2px solid #3A3F4B; }
+  #anatomia .st { grid-column: 1 / 3; background: #0A8A94; color: #fff; font: 600 14px var(--mono); display: flex; align-items: center; padding: 0 14px; gap: 30px; }
+  .ponto { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: var(--quente); border: 4px solid #fff; cursor: pointer; z-index: 5; box-shadow: 0 0 0 0 rgba(194,106,0,.6); animation: pulso 1.8s infinite; }
+  .ponto.visto { background: var(--acento); animation: none; }
+  @keyframes pulso { 70% { box-shadow: 0 0 0 22px rgba(194,106,0,0); } 100% { box-shadow: 0 0 0 0 rgba(194,106,0,0); } }
+  #anatomia .info { left: 1100px; top: 270px; width: 404px; min-height: 320px; padding: 34px; }
+  #anatomia .info .emo { font-size: 64px; } #anatomia .info h3 { margin: 10px 0; font: 400 46px/1 var(--tit); text-transform: uppercase; }
+  #anatomia .info p { margin: 0; font: 500 22px/1.45 var(--txt); color: var(--tinta2); }
+  #anatomia .cont { left: 1100px; top: 640px; font: 700 18px var(--mono); letter-spacing: .15em; color: var(--cinza); }
+
+  /* upload */
+  #upload .win { left: 96px; top: 260px; width: 900px; height: 560px; }
+  #upload .tool { display: flex; gap: 12px; padding: 12px 14px; background: #2C313A; align-items: center; }
+  #upload .tool button { width: 50px; height: 50px; border-radius: 50%; border: 0; background: #0A8A94; color: #fff; font-size: 24px; cursor: pointer; transition: .2s; }
+  #upload .tool button:hover { scale: 1.1; } #upload .tool span { color: #ABB2BF; font: 600 16px var(--mono); margin-left: 10px; }
+  #upload .prog { height: 8px; background: #1B1F24; } #upload .prog span { display: block; height: 100%; width: 0; background: #28C840; transition: width .3s; }
+  #upload .log { flex: 1; border-left: 0; font-size: 17px; }
+  #upload .placa { left: 1060px; top: 270px; width: 444px; height: 340px; }
+  #upload .serial { left: 1060px; top: 630px; width: 444px; height: 190px; font-size: 16px; border-left-color: var(--quente); }
+  #upload .led { fill: #500; transition: fill .1s; } #upload .led.on { fill: #FF3B3B; filter: drop-shadow(0 0 16px #FF3B3B); }
+
+  /* tipos */
+  #tipos .grade3 .card { padding: 30px; } #tipos .card .emo { font-size: 70px; } #tipos .card ul { margin: 0; padding-left: 22px; font: 600 21px/1.6 var(--txt); }
+  #tipos .card .chip2 { display: inline-block; font: 700 14px var(--mono); letter-spacing: .12em; padding: 6px 10px; background: var(--acento2); color: var(--acento); margin-right: 6px; }
+  #tipos .card:hover { translate: 0 -8px; transition: .3s var(--ease); }
+
+  /* blocos */
+  #blocos .paleta { left: 96px; top: 260px; width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  .blk { position: relative; padding: 14px 18px 14px 22px; font: 700 20px var(--txt); color: #fff; border-radius: 8px; cursor: pointer; transition: .2s var(--ease); text-align: left; border: 0; }
+  .blk::before { content: ""; position: absolute; left: 24px; top: -1px; width: 30px; height: 8px; background: var(--papel); border-radius: 0 0 8px 8px; }
+  .blk::after { content: ""; position: absolute; left: 24px; bottom: -8px; width: 30px; height: 8px; background: inherit; border-radius: 0 0 8px 8px; z-index: 1; }
+  .blk:hover { translate: 4px 0; filter: brightness(1.1); }
+  .blk.luz { background: #C26A00; } .blk.apaga { background: #6B6F76; } .blk.esp { background: #0A8A94; } .blk.som { background: #8E44AD; }
+  #blocos .pilha { left: 440px; top: 260px; width: 420px; height: 520px; padding: 20px; background: #fff; border: 2px dashed var(--linha); }
+  #blocos .pilha .cab2 { background: #D7141D; color: #fff; font: 700 20px var(--txt); padding: 14px 18px; border-radius: 14px 14px 8px 8px; }
+  #blocos .pilha .stack { display: flex; flex-direction: column; gap: 2px; padding-left: 20px; border-left: 14px solid #D7141D; min-height: 60px; }
+  #blocos .pilha .stack .blk { animation: pop .4s var(--mola) both; }
+  #blocos .pilha .stack .blk.at { outline: 4px solid #FFD24A; outline-offset: 2px; }
+  #blocos .pilha .vazio { font: 500 18px var(--txt); color: var(--cinza); padding: 14px; }
+  #blocos .codigo { left: 900px; top: 260px; width: 360px; height: 520px; font-size: 17px; overflow: hidden; }
+  #blocos .codigo .nova { background: rgba(124,240,192,.18); animation: en .4s var(--ease) both; display: inline-block; }
+  #blocos .prev { left: 1290px; top: 260px; width: 214px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  #blocos .bled { width: 120px; height: 120px; border-radius: 50%; background: #ddd; border: 4px solid var(--tinta); transition: .1s; }
+  #blocos .bled.on { background: #FF3B3B; box-shadow: 0 0 60px 16px rgba(255,59,59,.6); }
+
+  /* qual IDE */
+  #qual .perg { left: 96px; top: 280px; width: 860px; padding: 40px; }
+  #qual .perg h3 { margin: 0 0 30px; font: 700 42px/1.25 var(--txt); }
+  #qual .perg .bts { display: flex; gap: 20px; } #qual .perg .btn { font-size: 26px; padding: 22px 40px; }
+  #qual .trilha { left: 1010px; top: 280px; width: 494px; display: flex; flex-direction: column; gap: 12px; }
+  #qual .trilha .chip { animation: enr .5s var(--ease) both; background: #fff; font-size: 16px; }
+  #qual .res { left: 96px; top: 280px; width: 860px; padding: 40px; display: none; }
+  #qual .res.at { display: block; animation: zoom .7s var(--ease) both; }
+  #qual .res .emo { font-size: 100px; } #qual .res h3 { margin: 10px 0; font: 400 80px/1 var(--tit); text-transform: uppercase; color: var(--acento); } #qual .res p { font: 500 26px/1.4 var(--txt); }
+
+  /* tabela */
+  #tabela table { left: 96px; top: 280px; width: 1408px; border-collapse: collapse; font: 600 24px var(--txt); background: #fff; box-shadow: var(--sombra); }
+  #tabela th, #tabela td { padding: 20px 18px; border-bottom: 1px solid var(--linha); text-align: center; }
+  #tabela th { font: 700 15px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cinza); background: var(--papel2); }
+  #tabela td:first-child { text-align: left; font: 400 34px var(--tit); text-transform: uppercase; }
+  #tabela td span { display: inline-block; font-size: 30px; }
+
+  /* config */
+  #config .passos2 { left: 96px; top: 270px; width: 520px; display: flex; flex-direction: column; gap: 12px; }
+  #config .passo { display: flex; gap: 16px; align-items: center; padding: 16px 18px; background: #fff; border: 2px solid var(--linha); cursor: pointer; font: 600 21px/1.3 var(--txt); transition: .3s var(--ease); text-align: left; }
+  #config .passo i { font-style: normal; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--tinta); display: grid; place-items: center; font: 700 18px var(--mono); flex: none; transition: .3s; }
+  #config .passo.feito { border-color: var(--ok); } #config .passo.feito i { background: var(--ok); border-color: var(--ok); color: #fff; }
+  #config .passo.at { border-color: var(--tinta); translate: 8px 0; }
+  #config .tela { left: 660px; top: 270px; width: 844px; height: 440px; }
+  #config .tela .corpo { flex: 1; padding: 30px; font: 500 21px/1.5 var(--txt); position: relative; }
+  #config .tela .campo { border: 2px solid var(--tinta); padding: 12px 14px; font: 500 16px var(--mono); background: var(--papel); margin-top: 10px; min-height: 48px; word-break: break-all; }
+  #config .tela .pb { height: 16px; background: var(--papel2); margin-top: 16px; } #config .tela .pb span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 1.6s var(--ease); }
+  #config .tela .menu { border: 2px solid var(--tinta); width: 420px; background: #fff; } #config .tela .menu div { padding: 10px 14px; border-bottom: 1px solid var(--linha); } #config .tela .menu div.hl { background: var(--acento); color: #fff; }
+  #config .anel { left: 660px; top: 730px; display: flex; align-items: center; gap: 20px; font: 600 24px var(--txt); }
+  #config .anel svg { width: 90px; height: 90px; } #config .anel circle.p { transition: stroke-dashoffset .6s var(--ease); }
+
+  /* detetive */
+  #detetive .err { left: 96px; top: 270px; width: 1408px; height: 160px; font-size: 24px; border-left-color: var(--perigo); color: #FF9AA2; }
+  #detetive .err small { display: block; color: #6B7570; font-size: 16px; margin-bottom: 8px; }
+  #detetive .ops { left: 96px; top: 460px; width: 1408px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  #detetive .ops .btn { text-transform: none; letter-spacing: 0; font: 600 22px/1.35 var(--txt); padding: 24px; text-align: left; min-height: 130px; }
+  #detetive .ops .btn.certo { background: #E2F4EA; border-color: var(--ok); color: var(--ok); } #detetive .ops .btn.errado { background: #FBE4E5; border-color: var(--perigo); color: var(--perigo); animation: treme .4s; }
+  #detetive .res { left: 96px; top: 640px; width: 1100px; font: 600 26px/1.35 var(--txt); }
+  #detetive .pt { right: 96px; top: 150px; font: 400 64px var(--tit); }
+  #detetive .lupa { right: 96px; top: 640px; }
+
+  /* devcode demo */
+  #devdemo .dv { left: 96px; top: 255px; width: 1100px; height: 580px; position: absolute; }
+  #devdemo .dv .corpo { flex: 1; position: relative; display: flex; }
+  #devdemo .cena { position: absolute; inset: 0; padding: 26px; opacity: 0; pointer-events: none; transition: opacity .4s; display: flex; gap: 20px; }
+  #devdemo .cena.at { opacity: 1; }
+  #devdemo .cat { width: 210px; display: flex; flex-direction: column; gap: 8px; }
+  #devdemo .cat div, #devdemo .tpl div { padding: 12px 14px; border: 2px solid var(--linha); font: 600 19px var(--txt); background: #fff; transition: .2s; }
+  #devdemo .hl { background: var(--acento) !important; color: #fff; border-color: var(--acento) !important; }
+  #devdemo .tpl { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+  #devdemo .tpl div { padding: 22px; font-size: 21px; }
+  #devdemo .nome { position: absolute; left: 260px; top: 160px; width: 520px; padding: 28px; background: #fff; border: 2px solid var(--tinta); box-shadow: var(--sombra); }
+  #devdemo .nome .campo { border: 2px solid var(--tinta); padding: 12px; font: 500 20px var(--mono); margin: 12px 0; min-height: 50px; }
+  #devdemo .exp3 { width: 220px; background: #F3F3EF; padding: 14px; font: 500 17px/2 var(--mono); }
+  #devdemo .cod3 { flex: 1; background: #fff; padding: 14px 20px; font: 500 20px/1.7 var(--mono); white-space: pre; color: #333; border: 1px solid var(--linha); }
+  #devdemo .run { position: absolute; right: 26px; top: 18px; width: 52px; height: 52px; border-radius: 50%; background: #28C840; color: #fff; display: grid; place-items: center; font-size: 24px; }
+  #devdemo .modal { position: absolute; left: 230px; top: 120px; width: 600px; background: #fff; border: 3px solid var(--tinta); padding: 26px; box-shadow: var(--sombra); }
+  #devdemo .modal h4 { margin: 0 0 14px; font: 700 24px var(--txt); } #devdemo .modal div { padding: 12px 14px; border: 2px solid var(--linha); margin-top: 8px; font: 600 19px var(--txt); }
+  #devdemo .pv { flex: 1; border: 2px solid var(--linha); background: #fff; display: grid; place-items: center; font: 700 54px var(--txt); color: var(--acento); }
+  #devdemo .cursor { position: absolute; left: 600px; top: 400px; width: 34px; height: 34px; z-index: 20; transition: left .9s var(--ease), top .9s var(--ease); pointer-events: none; }
+  #devdemo .cursor::after { content: ""; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--quente); opacity: 0; }
+  #devdemo .cursor.clica::after { animation: ripple .5s ease-out; }
+  @keyframes ripple { from { opacity: 1; scale: .3; } to { opacity: 0; scale: 1.8; } }
+  #devdemo .lado { left: 1240px; top: 270px; width: 264px; display: flex; flex-direction: column; gap: 14px; }
+  #devdemo .lado .lista li { font-size: 18px; padding: 10px 0 10px 28px; } #devdemo .lado .lista li::before { top: 22px; }
+  #devdemo .lado .lista li.at { color: var(--acento); font-weight: 800; }
+  #devdemo .tag2 { left: 96px; top: 845px; font: 600 14px var(--mono); color: var(--cinza); }
+
+  /* blink */
+  #blink .code { left: 96px; top: 270px; width: 860px; font-size: 22px; }
+  #blink .code .var { background: rgba(255,159,28,.25); padding: 0 4px; transition: .2s; }
+  #blink .lado { left: 1010px; top: 270px; width: 494px; display: flex; flex-direction: column; gap: 18px; align-items: center; }
+  #blink .bl { width: 200px; height: 200px; border-radius: 50%; background: #ddd; border: 6px solid var(--tinta); }
+  #blink .bl.on { background: #FF3B3B; box-shadow: 0 0 90px 24px rgba(255,59,59,.6); }
+  #blink .lado .grande { font-size: 80px; color: var(--quente); }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 04" data-tema="papel">
+<div id="stage">
+
+  <!-- CAPA -->
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <div class="codigo win zoom" style="--d:300"><div class="barra"><i></i><i></i><i></i><span>minha_oficina.ino</span></div><pre id="capaCod"></pre></div>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 04</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>PREPARANDO</span><span class="en destaque" style="--d:350">A OFICINA</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> IDEs: escolher, instalar e configurar" data-atraso="900"></div>
+  </section>
+
+  <!-- GANCHO -->
+  <section class="slide" id="gancho" data-nome="Bloco de notas x IDE">
+    <header class="cab"><span class="cod">// desafio · ache o erro</span><h2 class="tit enx">Tem um erro aqui. Onde?</h2></header>
+    <div class="ed win en" id="ed" style="--d:200"><div class="barra"><i></i><i></i><i></i><span id="edNome">pisca.txt — Bloco de notas</span></div>
+<pre><span class="l"><span class="k">void</span> <span class="f">setup</span>() {</span><span class="l">  <span class="f">pinMode</span>(<span class="n">2</span>, OUTPUT);</span><span class="l">}</span><span class="l"></span><span class="l"><span class="k">void</span> <span class="f">loop</span>() {</span><span class="l">  <span class="f erro">digitalWrite</span><span class="erro">(<span class="n">2</span>, HIGH)</span>   <span class="c">// liga</span></span><span class="l">  <span class="f">delay</span>(<span class="n">500</span>);</span><span class="l">  <span class="f">digitalWrite</span>(<span class="n">2</span>, LOW);</span><span class="l">  <span class="f">del</span></span><span class="l">}</span><div class="tip">✖ expected ';' — faltou o ponto e vírgula</div><div class="auto"><div>delay(ms)</div><div>delayMicroseconds(us)</div></div></pre></div>
+    <div class="lado">
+      <p class="texto">No bloco de notas tudo é igual: preto no branco. 😵</p>
+      <button class="btn pri" id="ligaIde" style="margin-top:24px">⚡ Ligar a IDE</button>
+      <ul class="lista"><li>🔢 números de linha</li><li>🎨 cores por tipo de palavra</li><li>〰️ erro sublinhado na hora</li><li>💡 sugestões automáticas</li></ul>
+    </div>
+  </section>
+
+  <!-- ROTEIRO -->
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="terminal"></div><h3>01 O que é IDE</h3><p>A cozinha do programador.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="pasta"></div><h3>02 Tipos</h3><p>Desktop, online e blocos.</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="alvo"></div><h3>03 Escolher</h3><p>A ferramenta certa.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="caneta"></div><h3>04 Configurar</h3><p>Deixar tudo pronto.</p></div>
+    </div>
+  </section>
+
+  <!-- BLOCO 01 -->
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">O que é<br><span class="destaque">IDE?</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><rect x="110" y="150" width="400" height="300" rx="16" fill="#282C34" stroke="#111214" stroke-width="6"/><rect x="110" y="150" width="400" height="36" rx="16" fill="#21252B"/><g stroke-width="14" stroke-linecap="round"><path d="M150 230h120" stroke="#C678DD"/><path d="M290 230h80" stroke="#61AFEF"/><path d="M180 280h160" stroke="#D19A66"/><path d="M180 330h100" stroke="#98C379"/><path d="M150 380h60" stroke="#C678DD"/></g></g></svg>
+  </section>
+
+  <!-- COZINHA -->
+  <section class="slide" id="cozinha" data-nome="A cozinha do programador">
+    <header class="cab"><span class="cod">// 01 · analogia</span><h2 class="tit enx">IDE = cozinha equipada</h2></header>
+    <div class="grade5">
+      <div class="card canto" data-s="1"><span class="emo">🔪</span><span class="eh">bancada</span><h3>Editor</h3><p>Onde você escreve a receita (o código).</p></div>
+      <div class="card canto" data-s="2"><span class="emo">🔥</span><span class="eh">fogão</span><h3>Compilador</h3><p>Transforma a receita em "comida" que a placa entende.</p></div>
+      <div class="card canto" data-s="3"><span class="emo">👅</span><span class="eh">provador</span><h3>Depurador</h3><p>Prova e acha o que está errado.</p></div>
+      <div class="card canto" data-s="4"><span class="emo">🛵</span><span class="eh">entregador</span><h3>Upload</h3><p>Leva o programa pelo cabo até a placa.</p></div>
+      <div class="card canto" data-s="5"><span class="emo">📞</span><span class="eh">telefone</span><h3>Monitor serial</h3><p>A placa "liga" de volta e conta o que está fazendo.</p></div>
+    </div>
+    <div class="seta"><span id="czBar"></span></div>
+    <p class="texto" data-s="6" style="left:96px;top:740px"><b class="destaque">IDE</b> = Ambiente de Desenvolvimento <b>Integrado</b>: tudo junto, num lugar só.</p>
+  </section>
+
+  <!-- ANATOMIA IDE -->
+  <section class="slide" id="anatomia" data-nome="Raio-X de uma IDE">
+    <header class="cab"><span class="cod">// 01 · explore · clique nos pontos</span><h2 class="tit enx">Raio‑X de uma IDE</h2></header>
+    <div class="ide win en" style="--d:150">
+      <div class="t1">● ● ● &nbsp; Arduino IDE — pisca.ino</div>
+      <div class="t2"><b>✔</b><b>→</b><span class="sel">ESP32 Dev Module · COM3 ▾</span></div>
+      <div class="exp2">📁 pisca<br>&nbsp;&nbsp;📄 pisca.ino<br>📁 bibliotecas<br>📁 exemplos</div>
+      <div class="ed2"><span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(<span class="n">2</span>, OUTPUT);
+  Serial.<span class="f">begin</span>(<span class="n">115200</span>);
+}
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="f">digitalWrite</span>(<span class="n">2</span>, HIGH);
+  Serial.<span class="f">println</span>(<span class="n">"aceso"</span>);</div>
+      <div class="term">Monitor serial (115200)<br>aceso<br>apagado<br>aceso</div>
+      <div class="st"><span>Linha 6, Coluna 3</span><span>UTF‑8</span><span>ESP32 em COM3</span></div>
+      <i class="ponto" data-p="0" style="left:520px;top:180px"></i>
+      <i class="ponto" data-p="1" style="left:40px;top:68px"></i>
+      <i class="ponto" data-p="2" style="left:90px;top:68px"></i>
+      <i class="ponto" data-p="3" style="left:340px;top:68px"></i>
+      <i class="ponto" data-p="4" style="left:110px;top:200px"></i>
+      <i class="ponto" data-p="5" style="left:600px;top:460px"></i>
+    </div>
+    <div class="info cx" id="anInfo"><span class="emo">🔍</span><h3>Clique num ponto</h3><p>Cada ponto laranja esconde uma parte da IDE.</p></div>
+    <div class="cont" id="anCont">0 / 6 descobertos</div>
+  </section>
+
+  <!-- UPLOAD -->
+  <section class="slide" id="upload" data-nome="Simulação: do código à placa">
+    <header class="cab"><span class="cod">// simulação · aperte os botões da IDE</span><h2 class="tit enx">Do código até a placa</h2></header>
+    <div class="win en" style="--d:150"><div class="barra"><i></i><i></i><i></i><span>pisca.ino</span></div>
+      <div class="tool"><button id="upV" title="Verificar">✔</button><button id="upU" title="Carregar">→</button><span id="upEst">Pronto. Aperte ✔ para verificar.</span></div>
+      <div class="prog"><span id="upP"></span></div>
+      <div class="log" id="upLog"></div>
+    </div>
+    <svg class="placa en" style="--d:300" viewBox="0 0 444 340"><rect x="60" y="40" width="324" height="240" rx="18" fill="#16323A" stroke="#111" stroke-width="5"/><rect x="190" y="90" width="150" height="120" fill="#B9BDC1"/><rect x="10" y="130" width="60" height="60" fill="#9EA3A8"/><path d="M-60 160 H10" stroke="#111" stroke-width="10"/><circle class="led" id="upLed" cx="120" cy="110" r="22"/><text x="120" y="160" fill="#fff" text-anchor="middle" font-family="JetBrains Mono" font-size="16">LED 2</text><text x="222" y="250" fill="#7CF0C0" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="22">ESP32</text></svg>
+    <div class="serial log" id="upSer"><div class="i">Monitor serial · 115200</div></div>
+  </section>
+
+  <!-- QUIZ 1 -->
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"IDE quer dizer…","o":["Internet De Equipamentos","Ambiente de Desenvolvimento Integrado","Instalador De Extensões","Interface de Energia"],"c":1,"e":"Editor, compilador, upload e monitor juntos num lugar só."},
+      {"p":"O compilador é como…","o":["A bancada","O fogão que transforma a receita em comida","O entregador","O garçom"],"c":1,"e":"Ele traduz o código para a linguagem da placa."},
+      {"p":"Para ver as mensagens que a placa manda, uso o…","o":["Monitor serial","Bloco de notas","Explorador de arquivos","Navegador"],"c":0,"e":"O \"telefone\" da placa: ela conta o que está fazendo."}]'></div>
+  </section>
+
+  <!-- BLOCO 02 -->
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">Tipos<br><span class="destaque">de IDE</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><rect x="90" y="200" width="180" height="130" rx="10" fill="#fff" stroke="#111214" stroke-width="6"/><rect x="150" y="330" width="60" height="30" fill="#111214"/><circle cx="430" cy="260" r="80" fill="#fff" stroke="#111214" stroke-width="6"/><path d="M350 260h160M430 180c-40 40-40 120 0 160M430 180c40 40 40 120 0 160" fill="none" stroke="#111214" stroke-width="5"/></g><g transform="translate(200,400)"><rect width="100" height="50" rx="8" fill="#C26A00"/><rect x="110" width="100" height="50" rx="8" fill="#0A8A94"/><rect x="55" y="56" width="100" height="50" rx="8" fill="#8E44AD"/></g></svg>
+  </section>
+
+  <!-- TIPOS -->
+  <section class="slide" id="tipos" data-nome="Três tipos de IDE">
+    <header class="cab"><span class="cod">// 02 · três famílias</span><h2 class="tit enx">Três tipos de IDE</h2></header>
+    <div class="grade3">
+      <div class="card canto pop" style="--d:150"><span class="emo">💻</span><h3>Desktop</h3><p>Instala no computador. Grava na placa de verdade.</p><ul><li>Arduino IDE</li><li>DevCode / VS Code</li><li>Thonny (Python)</li></ul><div><span class="chip2">sem internet ok</span><span class="chip2">placa real</span></div></div>
+      <div class="card canto pop" style="--d:300"><span class="emo">🌐</span><h3>Online</h3><p>Abre no navegador. Simula sem precisar de placa.</p><ul><li>Wokwi</li><li>Tinkercad Circuits</li><li>Arduino Cloud</li></ul><div><span class="chip2">nada a instalar</span><span class="chip2">simula</span></div></div>
+      <div class="card canto pop" style="--d:450"><span class="emo">🧩</span><h3>Por blocos</h3><p>Monta o programa encaixando peças coloridas.</p><ul><li>mBlock</li><li>MakeCode</li><li>Tinkercad (blocos)</li></ul><div><span class="chip2">zero digitação</span><span class="chip2">ótimo p/ começar</span></div></div>
+    </div>
+  </section>
+
+  <!-- BLOCOS -->
+  <section class="slide" id="blocos" data-nome="Simulação: programar com blocos">
+    <header class="cab"><span class="cod">// simulação · clique nos blocos</span><h2 class="tit enx">Blocos viram código</h2></header>
+    <div class="paleta">
+      <span class="rot">peças</span>
+      <button class="blk luz" data-b="luz">💡 acender LED</button>
+      <button class="blk apaga" data-b="apaga">⚫ apagar LED</button>
+      <button class="blk esp" data-b="esp">⏱️ esperar 0,5 s</button>
+      <button class="blk som" data-b="som">🔊 bipar</button>
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="btn pri" id="bRun">▶ Rodar</button><button class="btn" id="bLimpa">🗑</button></div>
+    </div>
+    <div class="pilha"><div class="cab2">🔁 repetir para sempre</div><div class="stack" id="bStack"><div class="vazio">clique nas peças para encaixar aqui ↓</div></div></div>
+    <pre class="code codigo" id="bCod"></pre>
+    <div class="prev"><span class="rot">placa</span><div class="bled" id="bLed"></div><p class="texto" style="font-size:18px;text-align:center">O mesmo programa, em <b>2 formas</b>.</p></div>
+  </section>
+
+  <!-- QUIZ 2 -->
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"O Wokwi é uma IDE do tipo…","o":["Desktop","Online (no navegador)","Por blocos","Impressa"],"c":1,"e":"Abre no navegador e simula a placa."},
+      {"p":"Qual a grande vantagem das IDEs por blocos?","o":["São mais rápidas","Não tem erro de digitação: ótimo para começar","Só funcionam no celular","Gravam vídeo"],"c":1,"e":"Você encaixa peças e o código é gerado sozinho."},
+      {"p":"Para gravar o programa numa placa de verdade, o mais comum é usar…","o":["Uma IDE desktop como a Arduino IDE","Um editor de fotos","Uma planilha","O bloco de notas"],"c":0,"e":"A IDE desktop compila e manda pelo cabo USB."}]'></div>
+  </section>
+
+  <!-- BLOCO 03 -->
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">Qual<br><span class="destaque">escolher?</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><path class="desenha" d="M310 120 V250 M310 250 L180 380 M310 250 L440 380 M180 380 V470 M440 380 V470" fill="none" stroke="#111214" stroke-width="10"/><g><circle cx="310" cy="120" r="30" fill="#C26A00"/><circle cx="310" cy="250" r="26" fill="#111214"/><circle cx="180" cy="480" r="36" fill="#0A8A94"/><circle cx="440" cy="480" r="36" fill="#0A8A94"/></g></svg>
+  </section>
+
+  <!-- QUAL IDE -->
+  <section class="slide" id="qual" data-nome="Qual IDE para mim?">
+    <header class="cab"><span class="cod">// teste · responda e descubra</span><h2 class="tit enx">Qual IDE para mim?</h2></header>
+    <div class="perg cx" id="qPerg"><span class="rot" id="qN">pergunta 1</span><h3 id="qTxt"></h3><div class="bts"><button class="btn pri" id="qSim">👍 Sim</button><button class="btn" id="qNao">👎 Não</button></div></div>
+    <div class="res cx canto" id="qRes"><span class="emo" id="qEmo"></span><h3 id="qNome"></h3><p id="qPor"></p><button class="btn" id="qDe">↺ Responder de novo</button></div>
+    <div class="trilha" id="qTrilha"><span class="rot">seu caminho</span></div>
+  </section>
+
+  <!-- TABELA -->
+  <section class="slide" id="tabela" data-nome="Comparando as ferramentas">
+    <header class="cab"><span class="cod">// 03 · lado a lado</span><h2 class="tit enx">As ferramentas da turma</h2></header>
+    <table>
+      <tr><th></th><th>grátis</th><th>precisa instalar</th><th>simula sem placa</th><th>grava placa real</th><th>páginas web</th></tr>
+      <tr><td>DevCode</td><td><span class="pop" style="--d:200">✅</span></td><td><span class="pop" style="--d:250">💻</span></td><td><span class="pop" style="--d:300">➖</span></td><td><span class="pop" style="--d:350">➖</span></td><td><span class="pop" style="--d:400">✅</span></td></tr>
+      <tr><td>Arduino IDE</td><td><span class="pop" style="--d:450">✅</span></td><td><span class="pop" style="--d:500">💻</span></td><td><span class="pop" style="--d:550">❌</span></td><td><span class="pop" style="--d:600">✅</span></td><td><span class="pop" style="--d:650">❌</span></td></tr>
+      <tr><td>Wokwi</td><td><span class="pop" style="--d:700">✅*</span></td><td><span class="pop" style="--d:750">🌐 não</span></td><td><span class="pop" style="--d:800">✅</span></td><td><span class="pop" style="--d:850">❌</span></td><td><span class="pop" style="--d:900">❌</span></td></tr>
+      <tr><td>Tinkercad</td><td><span class="pop" style="--d:950">✅</span></td><td><span class="pop" style="--d:1000">🌐 não</span></td><td><span class="pop" style="--d:1050">✅</span></td><td><span class="pop" style="--d:1100">❌</span></td><td><span class="pop" style="--d:1150">❌</span></td></tr>
+    </table>
+    <p class="texto en" style="left:96px;top:720px;font-size:21px;--d:1300">* Wokwi tem plano grátis para estudar. Nossa dupla da turma: <b class="destaque">DevCode</b> para telas e <b class="destaque">Wokwi</b> para a placa.</p>
+  </section>
+
+  <!-- QUIZ 3 -->
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Você não tem placa, mas quer testar um circuito com LED. Usa…","o":["Wokwi","Arduino IDE","Bloco de notas","Calculadora"],"c":0,"e":"Simula a placa e os componentes no navegador."},
+      {"p":"Para criar o painel web que controla a casa, a turma usa…","o":["Tinkercad","DevCode","Arduino IDE","Paint"],"c":1,"e":"DevCode: HTML, CSS e JavaScript com pré‑visualização."},
+      {"p":"Qual critério NÃO importa muito na escolha da IDE?","o":["Se ela simula","Se grava a placa","A cor do ícone","Se precisa instalar"],"c":2,"e":"Escolha pelo que a ferramenta faz, não pela aparência. 😄"}]'></div>
+  </section>
+
+  <!-- BLOCO 04 -->
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Mão na<br><span class="destaque">configuração</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g class="gira" style="transform-origin:310px 310px"><circle cx="310" cy="310" r="130" fill="none" stroke="#111214" stroke-width="50" stroke-dasharray="44 34"/></g><circle cx="310" cy="310" r="90" fill="#C26A00" stroke="#111214" stroke-width="8"/><circle cx="310" cy="310" r="30" fill="#F0F0EC"/></svg>
+  </section>
+
+  <!-- CONFIG -->
+  <section class="slide" id="config" data-nome="Configurar ESP32 na Arduino IDE">
+    <header class="cab"><span class="cod">// 04 · passo a passo · clique em cada passo</span><h2 class="tit enx">ESP32 na Arduino IDE</h2></header>
+    <div class="passos2" id="cfgP">
+      <button class="passo" data-c="0"><i>1</i>Instalar a Arduino IDE (arduino.cc)</button>
+      <button class="passo" data-c="1"><i>2</i>Preferências: colar o endereço das placas ESP32</button>
+      <button class="passo" data-c="2"><i>3</i>Gerenciador de placas: instalar "esp32"</button>
+      <button class="passo" data-c="3"><i>4</i>Escolher a placa: ESP32 Dev Module</button>
+      <button class="passo" data-c="4"><i>5</i>Escolher a porta (COM) do cabo USB</button>
+    </div>
+    <div class="tela win"><div class="barra"><i></i><i></i><i></i><span id="cfgTit">Arduino IDE</span></div><div class="corpo" id="cfgCorpo"><p class="texto">👈 Clique no passo 1 para começar.</p></div></div>
+    <div class="anel"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="#E6E6E1" stroke-width="10"/><circle class="p" id="cfgAnel" cx="45" cy="45" r="38" fill="none" stroke="#128A4A" stroke-width="10" stroke-dasharray="239" stroke-dashoffset="239" transform="rotate(-90 45 45)"/></svg><span id="cfgTxt">0 de 5 passos</span></div>
+  </section>
+
+  <!-- DETETIVE -->
+  <section class="slide" id="detetive" data-nome="Jogo: detetive de erros">
+    <header class="cab"><span class="cod">// jogo · você é o suporte técnico 🕵️</span><h2 class="tit enx">Detetive de erros</h2></header>
+    <div class="pt" id="dtPt">0/5</div>
+    <div class="err log" id="dtErr"></div>
+    <div class="ops" id="dtOps"></div>
+    <div class="res" id="dtRes"></div>
+    <button class="btn pri lupa" id="dtProx">Próximo caso →</button>
+  </section>
+
+  <!-- DEVCODE DEMO -->
+  <section class="slide" id="devdemo" data-nome="Configurando o DevCode">
+    <header class="cab"><span class="cod">// 04 · devcode · demonstração</span><h2 class="tit enx">Primeiro projeto no DevCode</h2></header>
+    <div class="dv win"><div class="barra"><i></i><i></i><i></i><span id="dvTit">DEV CODE — Tela inicial</span></div>
+      <div class="corpo" id="dvCorpo">
+        <div class="cena at" data-c="0"><div class="cat"><div>⭐ Recentes</div><div id="dvWeb">🌐 Web</div><div>🐍 Python</div><div>📱 Mobile</div></div><div class="tpl"><div id="dvHtml">📄 HTML, CSS e JavaScript</div><div>⚛️ React</div><div>📓 Notebook</div><div>🗄️ Banco de dados</div></div>
+          <div class="nome" id="dvNome" style="display:none"><b>Nome do projeto</b><div class="campo" id="dvCampo"></div><span class="btn pri" id="dvCriar" style="display:inline-block">Criar</span></div></div>
+        <div class="cena" data-c="1"><div class="exp3">📁 aula04<br>&nbsp;📄 index.html<br>&nbsp;📄 style.css<br>&nbsp;📄 script.js</div><div class="cod3" id="dvCod"></div><span class="run" id="dvRun">▶</span>
+          <div class="modal" id="dvModal" style="display:none"><h4>❓ Antes de rodar: o que vai aparecer na tela?</h4><div>Uma foto</div><div id="dvCerta">O texto "Olá, IoT!"</div><div>Nada</div></div></div>
+        <div class="cena" data-c="2"><div class="exp3">📁 aula04<br>&nbsp;📄 index.html<br>&nbsp;📄 style.css<br>&nbsp;📄 script.js</div><div class="cod3" id="dvCod2" style="flex:.8"></div><div class="pv">Olá, IoT! 👋</div></div>
+      </div>
+      <svg class="cursor" id="dvCur" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-7.5L20 11z" fill="#111214" stroke="#fff" stroke-width="1.5"/></svg>
+    </div>
+    <div class="lado"><button class="btn pri" id="dvPlay">▶ Ver demonstração</button><ul class="lista" id="dvPassos"><li>Web → HTML, CSS e JS</li><li>Dar nome ao projeto</li><li>Digitar no index.html</li><li>▶ Executar (F5)</li><li>Responder a pergunta</li><li>Ver o resultado</li></ul></div>
+    <div class="tag2">* demonstração ilustrativa do fluxo do DevCode</div>
+  </section>
+
+  <!-- BLINK -->
+  <section class="slide" id="blink" data-nome="O primeiro programa: Blink">
+    <header class="cab"><span class="cod">// prática · o "olá mundo" das placas</span><h2 class="tit enx">Blink: fazer o LED piscar</h2></header>
+<pre class="code en" style="--d:200"><span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(<span class="n">2</span>, OUTPUT);       <span class="c">// pino 2 = saída</span>
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="f">digitalWrite</span>(<span class="n">2</span>, HIGH);    <span class="c">// acende</span>
+  <span class="f">delay</span>(<span class="n var">500</span>);              <span class="c">// espera</span>
+  <span class="f">digitalWrite</span>(<span class="n">2</span>, LOW);     <span class="c">// apaga</span>
+  <span class="f">delay</span>(<span class="n var">500</span>);              <span class="c">// espera</span>
+}                               <span class="c">// e repete!</span></pre>
+    <div class="lado en" style="--d:350"><div class="bl" id="blL"></div><span class="rot">tempo do delay</span><div class="grande" id="blV">500 ms</div><input type="range" id="blR" min="50" max="2000" step="50" value="500" style="accent-color:var(--quente)"><p class="texto" style="font-size:20px;text-align:center">1000 ms = 1 segundo. Mude e veja o código e o LED mudarem juntos!</p></div>
+  </section>
+
+  <!-- QUIZ 4 -->
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"A porta COM da placa não aparece. O que testar primeiro?","o":["Trocar o cabo (pode ser só de carga) e ver o driver","Formatar o computador","Comprar outra placa","Mudar a cor do tema"],"c":0,"e":"Cabo só de carga e falta de driver (CP210x/CH340) são os vilões nº 1."},
+      {"p":"O erro \"expected ';'\" significa…","o":["Faltou um ponto e vírgula","A placa queimou","Falta internet","O LED está ao contrário"],"c":0,"e":"Quase toda linha de comando termina com ;"},
+      {"p":"No Blink, delay(1000) faz a placa…","o":["Esperar 1 segundo","Esperar 1 minuto","Desligar","Piscar 1000 vezes"],"c":0,"e":"O delay é em milissegundos: 1000 ms = 1 s."}]'></div>
+  </section>
+
+  <!-- DESAFIO -->
+  <section class="slide liso" id="desafio" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Oficina</span><span class="en destaque" style="--d:250;display:block">pronta? SOS!</span></h1>
+    <p class="texto en" style="left:96px;top:600px;width:1400px;--d:600">✅ DevCode abrindo um projeto HTML · ✅ conta no Wokwi · ✅ Blink rodando. Desafio: faça o LED piscar <b>SOS</b> em código Morse: <b>3 curtos, 3 longos, 3 curtos</b> (· · · — — — · · ·). ⏱️ 20 min</p>
+  </section>
+
+  <!-- FIM -->
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">IDE = cozinha completa do código</li>
+      <li class="enr" style="--d:420">Desktop · online · blocos</li>
+      <li class="enr" style="--d:540">Placa + porta certas = upload ok</li>
+      <li class="enr" style="--d:660">Próxima aula: <b>como as coisas falam</b> (HTTP e MQTT) 💬</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="comum.js"></script>
+<script>
+/* ---- CAPA: código digitando ---- */
+(() => { const txt = "void setup() {\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(2, HIGH);\n  delay(500);\n  digitalWrite(2, LOW);\n  delay(500);\n}"; let i = 0, tm;
+  const kw = s => s.replace(/(void|HIGH|LOW|OUTPUT)/g, '<span style="color:#C26A00">$1</span>').replace(/(setup|loop|pinMode|digitalWrite|delay)/g, '<span style="color:#0A8A94">$1</span>');
+  function passo() { i++; $("#capaCod").innerHTML = kw(txt.slice(0, i)) + '<span class="term-cursor"></span>'; tm = setTimeout(passo, i >= txt.length ? 2500 : 45); if (i >= txt.length) i = 0; }
+  on("capa", { entra() { clearTimeout(tm); i = 0; passo(); }, sai() { clearTimeout(tm); } }); passo(); })();
+
+/* ---- GANCHO ---- */
+clique($("#ligaIde"), () => { const on2 = !$("#ed").classList.contains("ide"); $("#ed").classList.toggle("ide", on2); $("#gancho").classList.toggle("ligado", on2); $("#edNome").textContent = on2 ? "pisca.ino — Arduino IDE" : "pisca.txt — Bloco de notas"; $("#ligaIde").textContent = on2 ? "↺ Voltar ao bloco de notas" : "⚡ Ligar a IDE"; });
+on("gancho", { entra() { $("#ed").classList.remove("ide"); $("#gancho").classList.remove("ligado"); $("#ligaIde").textContent = "⚡ Ligar a IDE"; } });
+
+/* ---- COZINHA: barra acompanha passos ---- */
+document.addEventListener("deck:passo", () => { const n = $$("#cozinha [data-s].on").length; $("#czBar").style.width = Math.min(5, n) / 5 * 100 + "%"; });
+on("cozinha", { entra() { setTimeout(() => { const n = $$("#cozinha [data-s].on").length; $("#czBar").style.width = Math.min(5, n) / 5 * 100 + "%"; }, 50); } });
+
+/* ---- ANATOMIA ---- */
+(() => { const partes = [["✍️", "Editor", "Onde você digita o código. Ele colore as palavras e mostra os erros."], ["✔", "Verificar", "Compila: confere se o código está certo e traduz para a placa."], ["→", "Carregar", "Manda o programa pelo cabo USB para dentro da placa (upload)."], ["🎯", "Placa e porta", "Diz QUAL placa você tem e em QUAL porta USB ela está. Se errar aqui, nada funciona!"], ["📁", "Explorador", "Os arquivos do projeto, como as pastas do computador."], ["📞", "Monitor serial", "Onde a placa escreve mensagens para você. Precisa da mesma velocidade (ex.: 115200)."]]; const vistos = new Set();
+  $$("#anatomia .ponto").forEach(p => clique(p, () => { const i = +p.dataset.p; vistos.add(i); p.classList.add("visto"); const inf = $("#anInfo"); inf.innerHTML = `<span class="emo">${partes[i][0]}</span><h3>${partes[i][1]}</h3><p>${partes[i][2]}</p>`; inf.classList.remove("pop"); void inf.offsetWidth; inf.classList.add("pop"); $("#anCont").textContent = `${vistos.size} / 6 descobertos` + (vistos.size === 6 ? " 🏆" : ""); if (vistos.size === 6) confete($("#anatomia")); })); })();
+
+/* ---- UPLOAD ---- */
+(() => { const log = $("#upLog"), ser = $("#upSer"); let ok = false, ocupado = false, blinkT, serT;
+  const L = (t, c) => addLog(log, t, c, 12);
+  async function verifica() { ocupado = true; $("#upEst").textContent = "Compilando…"; log.innerHTML = ""; L("Compilando o sketch…", "i"); for (let p = 0; p <= 100; p += 10) { $("#upP").style.width = p + "%"; await espera(90); }
+    L("O sketch usa 264.537 bytes (20%) do espaço."); L("Variáveis globais usam 22.072 bytes (6%)."); L("✔ Compilação concluída!", ""); $("#upEst").textContent = "Verificado ✔"; ok = true; ocupado = false; }
+  async function carrega() { if (ocupado) return; if (!ok) await verifica(); ocupado = true; clearInterval(blinkT); clearInterval(serT); $("#upLed").classList.remove("on"); $("#upEst").textContent = "Carregando…"; $("#upP").style.width = "0%";
+    L("Conectando....", "w"); await espera(700); L("Chip é ESP32 · porta COM3"); for (let p = 10; p <= 100; p += 15) { L(`Escrevendo… (${Math.min(p, 100)} %)`); $("#upP").style.width = Math.min(p, 100) + "%"; await espera(200); }
+    L("Escrita concluída. Reiniciando a placa…"); await espera(400); L("✔ Upload concluído! 🎉"); $("#upEst").textContent = "Na placa ✔"; let on2 = false;
+    blinkT = setInterval(() => { on2 = !on2; $("#upLed").classList.toggle("on", on2); addLog(ser, on2 ? "LED aceso 💡" : "LED apagado", on2 ? "w" : "", 6); }, 500); ocupado = false; }
+  clique($("#upV"), () => !ocupado && verifica()); clique($("#upU"), carrega);
+  on("upload", { entra() { clearInterval(blinkT); ok = false; log.innerHTML = ""; ser.innerHTML = '<div class="i">Monitor serial · 115200</div>'; $("#upP").style.width = "0"; $("#upLed").classList.remove("on"); $("#upEst").textContent = "Pronto. Aperte ✔ para verificar."; }, sai() { clearInterval(blinkT); } }); })();
+
+/* ---- BLOCOS ---- */
+(() => { const prog = []; const def = { luz: ["💡 acender LED", "digitalWrite(2, HIGH);"], apaga: ["⚫ apagar LED", "digitalWrite(2, LOW);"], esp: ["⏱️ esperar 0,5 s", "delay(500);"], som: ["🔊 bipar", "tone(4, 1000, 100);"] }; let run = false, runT;
+  function render(nova) { const st = $("#bStack"); st.innerHTML = prog.length ? prog.map((b, i) => `<div class="blk ${b}" data-i="${i}">${def[b][0]}</div>`).join("") : '<div class="vazio">clique nas peças para encaixar aqui ↓</div>';
+    $("#bCod").innerHTML = `<span class="k">void</span> <span class="f">setup</span>() {\n  <span class="f">pinMode</span>(<span class="n">2</span>, OUTPUT);\n}\n\n<span class="k">void</span> <span class="f">loop</span>() {\n` + prog.map((b, i) => `  <span class="${i === prog.length - 1 && nova ? "nova" : ""}">${def[b][1]}</span>`).join("\n") + (prog.length ? "\n" : "") + "}"; }
+  $$("#blocos .paleta .blk").forEach(b => clique(b, () => { if (prog.length >= 9) return; prog.push(b.dataset.b); render(true); }));
+  clique($("#bLimpa"), () => { para(); prog.length = 0; render(); });
+  function para() { run = false; clearTimeout(runT); $("#bLed").classList.remove("on"); $$("#bStack .blk").forEach(x => x.classList.remove("at")); $("#bRun").textContent = "▶ Rodar"; }
+  clique($("#bRun"), () => { if (run) return para(); if (!prog.length) return; run = true; $("#bRun").textContent = "⏹ Parar"; let i = 0;
+    (function passo() { if (!run) return; $$("#bStack .blk").forEach((x, k) => x.classList.toggle("at", k === i)); const b = prog[i]; if (b === "luz") $("#bLed").classList.add("on"); if (b === "apaga") $("#bLed").classList.remove("on"); if (b === "som") bip(1000, .1);
+      runT = setTimeout(() => { i = (i + 1) % prog.length; passo(); }, b === "esp" ? 500 : 200); })(); });
+  on("blocos", { sai: para }); render(); })();
+
+/* ---- QUAL IDE ---- */
+(() => { const arv = { q1: ["Você vai criar uma página ou painel na tela (site)?", "devcode", "q2"], q2: ["Você tem a placa na mão agora?", "q3", "wokwi"], q3: ["Você já se sente à vontade digitando código?", "arduino", "blocos"] };
+  const res = { devcode: ["🖥️", "DevCode", "HTML, CSS e JavaScript com resultado na hora. Perfeito para painéis e interfaces."], wokwi: ["🌐", "Wokwi", "Simula a placa, LEDs e sensores no navegador. Sem placa, sem problema!"], arduino: ["💻", "Arduino IDE", "Escreve, compila e grava direto na placa pelo cabo USB."], blocos: ["🧩", "mBlock / MakeCode", "Comece montando blocos. Depois você migra para o código escrito."] };
+  let at = "q1", n = 1;
+  function mostra() { if (res[at]) { const r = res[at]; $("#qPerg").style.display = "none"; $("#qRes").classList.add("at"); $("#qEmo").textContent = r[0]; $("#qNome").textContent = r[1]; $("#qPor").textContent = r[2]; confete($("#qual")); return; } $("#qPerg").style.display = ""; $("#qRes").classList.remove("at"); $("#qN").textContent = "pergunta " + n; $("#qTxt").textContent = arv[at][0]; $("#qPerg").classList.remove("pop"); void $("#qPerg").offsetWidth; $("#qPerg").classList.add("pop"); }
+  function resp(sim) { const c = document.createElement("span"); c.className = "chip"; c.textContent = (sim ? "👍 " : "👎 ") + arv[at][0].replace("?", ""); $("#qTrilha").appendChild(c); at = sim ? arv[at][1] : arv[at][2]; n++; mostra(); }
+  function reinicia() { at = "q1"; n = 1; $("#qTrilha").innerHTML = '<span class="rot">seu caminho</span>'; mostra(); }
+  clique($("#qSim"), () => resp(true)); clique($("#qNao"), () => resp(false)); clique($("#qDe"), reinicia); on("qual", { entra: reinicia }); reinicia(); })();
+
+/* ---- CONFIG ---- */
+(() => { const feitos = new Set(); const URL = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"; let tm = [];
+  const telas = [
+    ["arduino.cc › Software", `<p>Baixe a <b>Arduino IDE 2</b> para Windows e instale (Avançar, Avançar, Concluir). 🖱️</p><div class="pb"><span id="cpb"></span></div><p id="cfim" style="color:var(--ok);font-weight:700;opacity:0;transition:.4s">✔ Instalado!</p>`, () => { setTimeout(() => $("#cpb").style.width = "100%", 50); tm.push(setTimeout(() => $("#cfim").style.opacity = 1, 1700)); }],
+    ["Arquivo › Preferências", `<p>Em <b>"URLs adicionais de gerenciadores de placas"</b>, cole:</p><div class="campo" id="curl"></div><p style="font-size:17px;color:var(--cinza)">Aqui no computador da escola pode colar: é configuração, não código. 😉</p>`, () => { let i = 0; (function d() { $("#curl").textContent = URL.slice(0, i++); if (i <= URL.length) tm.push(setTimeout(d, 25)); })(); }],
+    ["Ferramentas › Placa › Gerenciador de placas", `<div class="campo">🔍 esp32</div><p><b>esp32</b> by Espressif Systems <span class="btn pri" style="display:inline-block;padding:8px 14px;font-size:15px">Instalar</span></p><div class="pb"><span id="cpb"></span></div><p id="cfim" style="color:var(--ok);font-weight:700;opacity:0;transition:.4s">✔ Placas ESP32 instaladas</p>`, () => { setTimeout(() => $("#cpb").style.width = "100%", 50); tm.push(setTimeout(() => $("#cfim").style.opacity = 1, 1700)); }],
+    ["Ferramentas › Placa › esp32", `<div class="menu"><div>ESP32C3 Dev Module</div><div class="hl">✔ ESP32 Dev Module</div><div>ESP32‑S3 Dev Module</div><div>ESP32 Wrover Module</div></div><p style="margin-top:14px">A maioria das placas da sala é <b>ESP32 Dev Module</b>.</p>`, null],
+    ["Ferramentas › Porta", `<div class="menu"><div>COM1</div><div class="hl">✔ COM3 (USB‑Serial)</div></div><p style="margin-top:14px">Não aparece? Troque o <b>cabo</b> (alguns só carregam) e instale o driver <b>CP210x</b> ou <b>CH340</b>.</p>`, null]];
+  $$("#config .passo").forEach(p => clique(p, () => { tm.forEach(clearTimeout); tm = []; const i = +p.dataset.c, t = telas[i]; $$("#config .passo").forEach(x => x.classList.toggle("at", x === p)); feitos.add(i); p.classList.add("feito"); $("#cfgTit").textContent = t[0]; const c = $("#cfgCorpo"); c.innerHTML = t[1]; c.classList.remove("en"); void c.offsetWidth; c.classList.add("en"); t[2] && t[2]();
+    $("#cfgAnel").style.strokeDashoffset = 239 - 239 * feitos.size / 5; $("#cfgTxt").textContent = feitos.size === 5 ? "Tudo pronto! 🚀" : `${feitos.size} de 5 passos`; if (feitos.size === 5 && i === 4) confete($("#config")); })); })();
+
+/* ---- DETETIVE ---- */
+(() => { const casos = [
+    ["Erro de compilação", "pisca.ino:7:3: error: expected ';' before 'delay'", ["Faltou o ponto e vírgula na linha de cima", "A placa está desligada", "Precisa de internet"], 0, "Isso! A linha 6 ficou sem ; no final."],
+    ["Erro de compilação", "'pinmode' was not declared in this scope", ["O LED queimou", "Erro de digitação: é pinMode, com M maiúsculo", "Falta instalar o Wokwi"], 1, "O computador diferencia maiúscula de minúscula!"],
+    ["Ferramentas › Porta", "Nenhuma porta encontrada (a lista está vazia)", ["Trocar o código", "Aumentar o delay", "Trocar o cabo (pode ser só de carga) e instalar o driver"], 2, "Cabo de dados + driver CP210x/CH340 resolvem quase sempre."],
+    ["Upload", "A fatal error occurred: Failed to connect to ESP32: Wrong boot mode detected", ["Segurar o botão BOOT da placa enquanto carrega", "Apagar o projeto", "Desligar o Wi‑Fi do computador"], 0, "Algumas placas pedem o BOOT apertado no começo do upload."],
+    ["Monitor serial", "⸮⸮⸮⸮x⸮⸮⸮⸮⸮ (letras estranhas)", ["A placa está com vírus", "Velocidade errada: ajustar o monitor para 115200", "Faltou ponto e vírgula"], 1, "Placa e monitor precisam \"falar na mesma velocidade\"."]];
+  let i = 0, pts = 0, trav = false;
+  function mostra() { const c = casos[i]; $("#dtErr").innerHTML = `<small>caso ${i + 1}/5 · ${c[0]}</small>${c[1]}`; $("#dtOps").innerHTML = c[2].map((o, j) => `<button class="btn" data-j="${j}">🔧 ${o}</button>`).join(""); $("#dtRes").textContent = ""; trav = false; $("#dtPt").textContent = `${pts}/5`; $("#dtProx").style.visibility = "hidden";
+    $$("#dtOps .btn").forEach(b => clique(b, () => { if (trav) return; trav = true; const ok = +b.dataset.j === c[3]; if (ok) { pts++; bip(1300, .12); } else bip(200, .2, "square", .15); b.classList.add(ok ? "certo" : "errado"); $$("#dtOps .btn")[c[3]].classList.add("certo"); $("#dtPt").textContent = `${pts}/5`; $("#dtRes").innerHTML = (ok ? "✅ " : "❌ ") + c[4]; $("#dtProx").style.visibility = "visible"; $("#dtProx").textContent = i < 4 ? "Próximo caso →" : "Ver resultado"; })); }
+  clique($("#dtProx"), () => { i++; if (i < casos.length) mostra(); else { $("#dtErr").innerHTML = `<small>fim do plantão</small>Casos resolvidos: ${pts}/5 ${pts === 5 ? "🏆" : "🕵️"}`; $("#dtOps").innerHTML = ""; $("#dtRes").textContent = ""; $("#dtProx").textContent = "↺ Jogar de novo"; if (pts === 5) confete($("#detetive")); i = -1; pts = 0; } });
+  on("detetive", { entra() { i = 0; pts = 0; $("#dtPt").textContent = "0/5"; mostra(); } }); mostra();
+})();
+
+/* ---- DEVCODE DEMO ---- */
+(() => { const cur = $("#dvCur"), dv = $(".dv"); let rodando = false, cancel = 0;
+  function pos(el) { const a = el.getBoundingClientRect(), b = dv.getBoundingClientRect(), k = b.width / dv.offsetWidth; return [(a.left - b.left + a.width / 2) / k, (a.top - b.top + a.height / 2) / k]; }
+  async function vai(el) { const [x, y] = pos(el); cur.style.left = x + "px"; cur.style.top = y + "px"; await espera(950); }
+  async function clica(el) { await vai(el); cur.classList.remove("clica"); void cur.offsetWidth; cur.classList.add("clica"); el.classList.add("hl"); await espera(450); }
+  const passo = i => $$("#dvPassos li").forEach((l, k) => l.classList.toggle("at", k === i));
+  const cena = i => $$("#devdemo .cena").forEach(c => c.classList.toggle("at", +c.dataset.c === i));
+  function reset() { cancel++; rodando = false; cena(0); passo(-1); $$("#devdemo .hl").forEach(x => x.classList.remove("hl")); $("#dvNome").style.display = "none"; $("#dvCampo").textContent = ""; $("#dvCod").textContent = ""; $("#dvModal").style.display = "none"; $("#dvTit").textContent = "DEV CODE — Tela inicial"; cur.style.left = "600px"; cur.style.top = "400px"; $("#dvPlay").textContent = "▶ Ver demonstração"; }
+  const codigo = '<!doctype html>\n<html lang="pt-BR">\n<body>\n  <h1>Olá, IoT!</h1>\n</body>\n</html>';
+  async function play() { reset(); const id = cancel; rodando = true; $("#dvPlay").textContent = "⏹ Parar"; const vivo = () => id === cancel;
+    passo(0); await clica($("#dvWeb")); if (!vivo()) return; await clica($("#dvHtml")); if (!vivo()) return;
+    passo(1); $("#dvNome").style.display = "block"; await vai($("#dvCampo")); for (const ch of "aula04") { if (!vivo()) return; $("#dvCampo").textContent += ch; await espera(120); } await clica($("#dvCriar")); if (!vivo()) return;
+    passo(2); cena(1); $("#dvTit").textContent = "DEV CODE — aula04 / index.html"; await vai($("#dvCod")); for (let i = 1; i <= codigo.length; i++) { if (!vivo()) return; $("#dvCod").textContent = codigo.slice(0, i); await espera(28); }
+    passo(3); await clica($("#dvRun")); if (!vivo()) return; passo(4); $("#dvModal").style.display = "block"; $("#dvModal").classList.remove("pop"); void $("#dvModal").offsetWidth; $("#dvModal").classList.add("pop"); await espera(600); await clica($("#dvCerta")); if (!vivo()) return; await espera(500);
+    passo(5); $("#dvCod2").textContent = codigo; cena(2); $("#dvTit").textContent = "DEV CODE — aula04 · pré‑visualização"; confete($("#devdemo")); rodando = false; $("#dvPlay").textContent = "↺ Ver de novo"; }
+  clique($("#dvPlay"), () => rodando ? reset() : play()); on("devdemo", { entra: reset, sai: reset }); })();
+
+/* ---- BLINK ---- */
+(() => { let tm, on2 = false; function ciclo() { clearTimeout(tm); on2 = !on2; $("#blL").classList.toggle("on", on2); tm = setTimeout(ciclo, +$("#blR").value); }
+  $("#blR").addEventListener("input", e => { const v = e.target.value; $("#blV").textContent = v + " ms"; $$("#blink .var").forEach(s => { s.textContent = v; s.animate([{ background: "rgba(255,159,28,.8)" }, { background: "rgba(255,159,28,.25)" }], { duration: 400 }); }); });
+  on("blink", { entra: ciclo, sai() { clearTimeout(tm); } }); })();
+</script>
+</body>
+</html>
