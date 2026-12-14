@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 10 — Projeto final: minha casa inteligente</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .ctl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ctl .btn { text-transform: none; letter-spacing: 0; font-size: 20px; white-space: nowrap; }
+  .wd { background: #fff; border: 2px solid var(--tinta); border-radius: 14px; padding: 14px 18px; }
+  .wd .rot { display: block; margin-bottom: 6px; }
+  .wd .val { font: 400 52px/1 var(--tit); }
+  .tg { width: 84px; height: 44px; border-radius: 22px; background: #ccc; position: relative; transition: .3s; cursor: pointer; display: inline-block; vertical-align: middle; flex: none; }
+  .tg::after { content: ""; position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #fff; transition: .3s var(--mola); }
+  .tg.on { background: var(--ok); } .tg.on::after { left: 44px; }
+  .chip2 { display: inline-block; padding: 10px 16px; border: 2px solid var(--tinta); background: #fff; font: 700 19px var(--txt); cursor: pointer; border-radius: 30px; transition: .2s; user-select: none; }
+  .chip2.on { background: var(--acento); border-color: var(--acento); color: #fff; }
+
+  #capa .casa { left: 900px; top: 150px; width: 620px; height: 620px; }
+  #capa .casa .pi { animation: pisca 1.6s infinite; transform-box: fill-box; transform-origin: center; }
+
+  /* gancho */
+  #gancho .tl { left: 96px; top: 280px; width: 1408px; display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; }
+  #gancho .tl .pc { height: 150px; border: 2px solid var(--tinta); background: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: .3s var(--ease); }
+  #gancho .tl .pc b { font: 400 40px var(--tit); } #gancho .tl .pc span { font-size: 40px; }
+  #gancho .tl .pc.on { background: var(--acento); color: #fff; border-color: var(--acento); translate: 0 -8px; }
+  #gancho .tl .pc.at { outline: 5px solid var(--quente); }
+  #gancho .exp { left: 96px; top: 620px; width: 1408px; padding: 26px 30px; font: 600 28px/1.4 var(--txt); min-height: 110px; }
+  #gancho .barra { left: 96px; top: 745px; width: 1408px; }
+  #gancho .barra .tr { height: 26px; background: var(--papel2); border: 2px solid var(--tinta); } #gancho .barra .tr i { display: block; height: 100%; width: 0; background: var(--ok); transition: .5s var(--ease); }
+
+  /* ponta */
+  #ponta .sens { left: 96px; top: 250px; width: 360px; display: flex; flex-direction: column; gap: 12px; }
+  #ponta .sens .wd { padding: 12px 16px; } #ponta .sens label { font: 700 18px var(--txt); display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+  #ponta .bro { left: 500px; top: 250px; width: 300px; height: 520px; background: var(--pcb); color: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  #ponta .bro h3 { margin: 0; font: 400 32px var(--tit); text-align: center; }
+  #ponta .bro .log { flex: 1; background: transparent; border: 0; padding: 0; font-size: 14px; line-height: 1.5; }
+  #ponta .reg { left: 840px; top: 250px; width: 260px; display: flex; flex-direction: column; gap: 10px; }
+  #ponta .reg .r { background: #fff; border: 2px solid var(--linha); padding: 10px 12px; font: 600 16px/1.35 var(--mono); transition: .3s; }
+  #ponta .reg .r.on { border-color: var(--quente); background: #FBEBD6; }
+  #ponta .pnl { left: 1140px; top: 250px; width: 364px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #ponta .pnl .wd { padding: 12px; } #ponta .pnl .val { font-size: 40px; }
+  #ponta .pnl .wd.al { background: #FBE4E5; border-color: var(--perigo); }
+  #ponta .pnl .lg { grid-column: span 2; display: flex; align-items: center; justify-content: space-between; }
+  #ponta .tags { position: absolute; font: 700 14px var(--mono); color: var(--cinza); letter-spacing: .15em; text-transform: uppercase; }
+  #ponta .passos3 { left: 96px; top: 790px; width: 1408px; font-size: 18px; padding: 10px 16px; }
+
+  /* plano */
+  #plano .esq { left: 96px; top: 250px; width: 780px; display: flex; flex-direction: column; gap: 14px; }
+  #plano .esq .grp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #plano .esq .grp .rot { width: 100%; }
+  #fim h1 { font-size: 120px; } #fim .lista { left: 980px; width: 524px; }
+  #plano .ficha { left: 920px; top: 250px; width: 584px; min-height: 480px; background: #FFFBEA; border: 2px solid var(--tinta); padding: 24px 28px; box-shadow: 10px 10px 0 var(--tinta); font: 500 20px/1.5 var(--txt); }
+  #plano .ficha h3 { margin: 0 0 10px; font: 400 40px var(--tit); text-transform: uppercase; }
+  #plano .ficha .lin { border-bottom: 1px dashed var(--linha); padding: 6px 0; } #plano .ficha .lin b { font: 700 14px var(--mono); letter-spacing: .15em; color: var(--acento); display: block; }
+  #plano .ficha .ok { color: var(--ok); font-weight: 700; } #plano .ficha .falta { color: var(--perigo); }
+
+  /* construtor */
+  #montar .pecas { left: 96px; top: 250px; width: 560px; display: flex; flex-direction: column; gap: 8px; }
+  #montar .pecas .grp { display: flex; flex-wrap: wrap; gap: 8px; }
+  #montar .pecas .chip2 { font-size: 17px; padding: 8px 12px; }
+  #montar .regras { left: 96px; top: 470px; width: 560px; display: flex; flex-direction: column; gap: 8px; }
+  #montar .rg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; background: #fff; border: 2px solid var(--linha); font: 700 18px var(--txt); transition: .3s; }
+  #montar .rg.on { border-color: var(--quente); background: #FBEBD6; }
+  #montar .rg select { font: 700 16px var(--txt); padding: 5px 6px; border: 2px solid var(--tinta); background: #fff; }
+  #montar .pnl { left: 700px; top: 250px; width: 804px; min-height: 400px; background: #F7F7F4; border: 2px solid var(--tinta); padding: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-content: start; }
+  #montar .pnl .vazio { grid-column: 1 / -1; font: 600 22px/1.4 var(--txt); color: var(--cinza); text-align: center; padding: 80px 20px; }
+  #montar .pnl .wd { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  #montar .pnl .wd .val { font-size: 38px; }
+  #montar .pnl .wd .rot { margin: 0; font-size: 12px; letter-spacing: .1em; }
+  #montar .pnl .at { align-items: center; text-align: center; cursor: pointer; }
+  #montar .pnl .at .ic { font-size: 46px; filter: grayscale(1); opacity: .35; transition: .3s; }
+  #montar .pnl .at.on .ic { filter: none; opacity: 1; } #montar .pnl .at.on { border-color: var(--ok); background: #E2F4EA; }
+  #montar .pnl .at.al.on { border-color: var(--perigo); background: #FBE4E5; animation: pisca .8s infinite; }
+  #montar .pnl .at b { font: 700 15px var(--txt); }
+  #montar .tst { left: 96px; top: 718px; width: 1408px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #montar .tst .tc { padding: 8px 12px; border: 2px solid var(--linha); background: #fff; font: 700 16px var(--txt); }
+  #montar .tst .tc.ok { border-color: var(--ok); background: #E2F4EA; } #montar .tst .tc.x { border-color: var(--perigo); background: #FBE4E5; } #montar .tst .tc.run { border-color: var(--quente); background: #FBEBD6; }
+  #montar .msgT { left: 96px; top: 784px; width: 1408px; font: 600 20px/1.4 var(--txt); padding: 12px 16px; }
+
+  /* revisão: jogo */
+  #gancho .pedido { left: 96px; top: 470px; width: 1408px; display: flex; gap: 20px; align-items: center; }
+  #gancho .pedido .em { font-size: 90px; } #gancho .pedido p { margin: 0; font: 700 32px/1.3 var(--txt); }
+  #gancho .tl .pc.x { animation: treme .4s; border-color: var(--perigo); }
+
+  /* testes */
+  #testes .casos { left: 96px; top: 250px; width: 520px; display: flex; flex-direction: column; gap: 12px; }
+  #testes .casos .btn { text-transform: none; letter-spacing: 0; text-align: left; font-size: 20px; display: flex; justify-content: space-between; }
+  #testes .casos .btn .st2 { font-size: 24px; }
+  #testes .disp { left: 660px; top: 250px; width: 440px; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+  #testes .disp .val { font-size: 90px; } #testes .disp .wifi { font: 700 22px var(--txt); }
+  #testes .disp.al { background: #FBE4E5; border-color: var(--perigo); }
+  #testes .code { left: 1140px; top: 250px; width: 364px; font-size: 16px; }
+  #testes .res { left: 660px; top: 600px; width: 844px; padding: 20px; font: 600 22px/1.4 var(--txt); min-height: 80px; }
+  #testes .conserto { left: 96px; top: 640px; width: 520px; }
+
+  /* checklist */
+  #checklist .itens { left: 96px; top: 250px; width: 900px; display: flex; flex-direction: column; gap: 10px; }
+  #checklist .it { display: flex; gap: 16px; align-items: center; padding: 14px 18px; background: #fff; border: 2px solid var(--linha); font: 600 22px var(--txt); cursor: pointer; transition: .2s; }
+  #checklist .it i { width: 36px; height: 36px; border: 3px solid var(--tinta); display: grid; place-items: center; font-style: normal; font-weight: 800; flex: none; }
+  #checklist .it.on { border-color: var(--ok); background: #E2F4EA; } #checklist .it.on i { background: var(--ok); border-color: var(--ok); color: #fff; }
+  #checklist .medal { left: 1060px; top: 250px; width: 444px; height: 520px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+  #checklist .medal .em { font-size: 140px; transition: .4s var(--mola); } #checklist .medal b { font: 400 90px var(--tit); }
+  #checklist .medal .tr { width: 100%; height: 22px; background: var(--papel2); border: 2px solid var(--tinta); } #checklist .medal .tr i { display: block; height: 100%; width: 0; background: var(--acento); transition: .4s; }
+
+  /* pitch */
+  #pitch .rel { left: 96px; top: 240px; width: 560px; height: 560px; }
+  #pitch .fases { left: 720px; top: 250px; width: 784px; display: flex; flex-direction: column; gap: 12px; }
+  #pitch .fs { display: grid; grid-template-columns: 70px 1fr 90px; gap: 14px; align-items: center; padding: 14px 18px; background: #fff; border: 2px solid var(--linha); transition: .3s; }
+  #pitch .fs .n { font: 400 44px var(--tit); color: var(--cinza); } #pitch .fs h3 { margin: 0; font: 700 24px var(--txt); } #pitch .fs p { margin: 2px 0 0; font: 500 18px var(--txt); color: var(--tinta2); } #pitch .fs .tm { font: 700 22px var(--mono); text-align: right; }
+  #pitch .fs.at { border-color: var(--quente); background: #FBEBD6; translate: 10px 0; } #pitch .fs.at .n { color: var(--quente); }
+  #pitch .fs.ok { opacity: .55; } #pitch .fs.ok .n { color: var(--ok); }
+  #pitch .ctl { left: 720px; top: 740px; }
+
+  /* feedback */
+  #feedback .esq { left: 96px; top: 250px; width: 760px; display: flex; flex-direction: column; gap: 12px; }
+  #feedback .esq .grp { display: flex; flex-wrap: wrap; gap: 8px; }
+  #feedback .cartao { left: 900px; top: 250px; width: 604px; padding: 26px 30px; background: #fff; border: 2px solid var(--tinta); box-shadow: 10px 10px 0 var(--acento); font: 500 22px/1.45 var(--txt); min-height: 300px; }
+  #feedback .cartao h3 { margin: 0 0 12px; font: 400 36px var(--tit); text-transform: uppercase; }
+  #feedback .rub { left: 900px; top: 610px; width: 604px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+  #feedback .rub label { font: 700 17px var(--txt); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #feedback .rub .est2 { cursor: pointer; font-size: 24px; letter-spacing: 2px; user-select: none; }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 10" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <svg class="casa zoom" style="--d:200" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua"><path d="M130 470 V280 L310 140 L490 280 V470Z" fill="#fff" stroke="#111214" stroke-width="8"/><rect x="270" y="370" width="80" height="100" fill="#C26A00" stroke="#111214" stroke-width="6"/><rect x="170" y="300" width="70" height="60" fill="#FFD24A" stroke="#111214" stroke-width="6" class="pi"/><rect x="380" y="300" width="70" height="60" fill="#BFE3F0" stroke="#111214" stroke-width="6"/><circle cx="400" cy="200" r="14" fill="#2BD27A" class="pi" style="animation-delay:-.6s"/><path d="M400 175 q22 -22 44 0 M392 160 q30 -34 60 0" fill="none" stroke="#0A8A94" stroke-width="6" stroke-linecap="round"/></g></svg>
+    <div class="olho en" style="--d:100">// IOT · AULA 10 · PROJETO FINAL</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>MINHA CASA</span><span class="en destaque" style="--d:350">INTELIGENTE</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> juntar tudo: sensor, mensagem, regra e painel" data-atraso="900"></div>
+  </section>
+
+  <section class="slide" id="gancho" data-nome="As peças do quebra-cabeça">
+    <header class="cab"><span class="cod">// revisão · clique nas 9 aulas</span><h2 class="tit enx">Você já tem todas as peças</h2></header>
+    <div class="tl" id="rTl"></div>
+    <div class="pedido cx" style="padding:20px 28px"><span class="em" id="rEm">📡</span><div><span class="rot">de qual aula é esta peça?</span><p id="rTx"></p></div></div>
+    <div class="exp passos3" id="rExp" style="top:640px;width:1408px;min-height:0;font-size:20px;padding:12px 18px">① Leia a peça. ② Clique na aula de onde ela veio. ③ Encaixe as 9 peças!</div>
+    <div class="barra"><span class="rot" id="rN">0/9 peças</span><div class="tr"><i id="rBar"></i></div></div>
+  </section>
+
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="repete"></div><h3>01 Juntar</h3><p>O dado de ponta a ponta.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="caneta"></div><h3>02 Planejar</h3><p>A ficha do projeto.</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="ok"></div><h3>03 Testar</h3><p>Quebrar antes do cliente.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="conversa"></div><h3>04 Mostrar</h3><p>Pitch e feedback.</p></div>
+    </div>
+  </section>
+
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">O dado de<br><span class="destaque">ponta a ponta</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g class="flutua" font-size="70" text-anchor="middle"><text x="140" y="250">🌡️</text><text x="310" y="200">📮</text><text x="480" y="250">⚙️</text><text x="400" y="450">📱</text><text x="220" y="450">💡</text></g><path d="M180 240 L270 200 M350 200 L440 240 M470 290 L420 390 M350 430 H270 M190 400 L150 290" stroke="#111214" stroke-width="6" stroke-dasharray="14 10" fill="none"/></svg>
+  </section>
+
+  <section class="slide" id="ponta" data-nome="Casa completa">
+    <header class="cab"><span class="cod">// simulação · a casa inteira funcionando</span><h2 class="tit enx">A casa completa</h2></header>
+    <span class="tags" style="left:96px;top:232px">① sensores</span><span class="tags" style="left:500px;top:232px">② broker (correio)</span><span class="tags" style="left:840px;top:232px">③ regras</span><span class="tags" style="left:1140px;top:232px">④ painel</span>
+    <div class="sens">
+      <div class="wd" id="pS1"><span class="rot">🌡️ temperatura <b id="pTv">24</b>°C</span><input type="range" id="pT" min="15" max="40" value="24"></div>
+      <div class="wd" id="pS2"><label>🚶 tem gente na sala <span class="tg" id="pM"></span></label></div>
+      <div class="wd" id="pS3"><label>🚪 porta aberta <span class="tg" id="pP"></span></label></div>
+      <div class="wd" id="pS4"><label>🌙 está escuro <span class="tg" id="pE"></span></label></div>
+    </div>
+    <div class="bro" id="pBro"><h3>📮 broker</h3><div class="log" id="pLog"></div></div>
+    <div class="reg">
+      <div class="r" id="pR1">SE temp &gt; 28<br>E gente<br>→ 🌀 ventilador</div>
+      <div class="r" id="pR2">SE escuro<br>E gente<br>→ 💡 luz</div>
+      <div class="r" id="pR3">SE porta aberta<br>→ 🚨 alerta</div>
+    </div>
+    <div class="pnl" id="pPnl">
+      <div class="wd"><span class="rot">🌡️ temp</span><span class="val" id="pDt">24°</span></div>
+      <div class="wd" id="pDa"><span class="rot">🚪 porta</span><span class="val" id="pDp" style="font-size:28px">fechada</span></div>
+      <div class="wd lg"><span class="rot" style="margin:0">🌀 ventilador</span><span class="tg" id="pDv"></span></div>
+      <div class="wd lg"><span class="rot" style="margin:0">💡 luz</span><span class="tg" id="pDl"></span></div>
+      <div class="wd lg" style="font:600 15px var(--txt);color:var(--cinza)">clique nas chaves do painel para mandar comandos ⤴</div>
+    </div>
+    <p class="passos3">① Mexa num sensor e veja a mensagem viajar até o broker. ② O broker entrega às regras e ao painel. ③ Clique numa chave do painel: o comando faz o caminho de volta!</p>
+  </section>
+
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Na casa completa, quem entrega as mensagens entre sensor, regra e painel?","o":["O broker (correio)","O CSS","O LED","A tomada"],"c":0,"e":"O broker recebe em um tópico e entrega para quem assinou."},
+      {"p":"Quando você clica no botão do painel para ligar a luz, a mensagem…","o":["Faz o caminho de volta até o dispositivo","Fica só na tela","Vai para o sensor de temperatura","Apaga o painel"],"c":0,"e":"Painel também PUBLICA: casa/sala/luz/cmd → dispositivo."},
+      {"p":"A regra \"SE porta aberta → alerta\" usa qual peça da Aula 8?","o":["SE … ENTÃO","Wi-Fi","LoRa","Gráfico de linha"],"c":0,"e":"Regras com SE/ENTÃO deixam o aparelho decidir sozinho."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">Planejar<br><span class="destaque">antes de codar</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FFF3C9"/><g class="flutua"><rect x="170" y="130" width="280" height="370" fill="#fff" stroke="#111214" stroke-width="8"/><path d="M210 210 h200 M210 270 h200 M210 330 h160 M210 390 h120" stroke="#111214" stroke-width="10" stroke-linecap="round"/><path d="M400 380 l30 30 l60 -70" stroke="#2BA36B" stroke-width="16" fill="none" stroke-linecap="round"/></g></svg>
+  </section>
+
+  <section class="slide" id="plano" data-nome="Ficha do projeto">
+    <header class="cab"><span class="cod">// simulação · monte a ficha da sua equipe</span><h2 class="tit enx">A ficha do projeto</h2></header>
+    <div class="esq">
+      <p class="passos3" style="font-size:18px;margin:0">① Escolha um <b>problema</b>. ② Marque sensores e atuadores. ③ Monte a regra. A ficha da direita vai se preenchendo.</p>
+      <div class="grp" id="fPb"><span class="rot">problema</span><span class="chip2" data-v="🪴 a planta morre porque esquecem de regar">🪴 planta</span><span class="chip2" data-v="🥵 o quarto fica quente demais à noite">🥵 calor</span><span class="chip2" data-v="🚪 ninguém sabe se a porta ficou aberta">🚪 porta</span><span class="chip2" data-v="💡 luzes ficam acesas sem ninguém">💡 luz</span><span class="chip2" data-v="👵 a vó mora só e cai às vezes">👵 vó</span></div>
+      <div class="grp" id="fSe"><span class="rot">sensores (entrada)</span><span class="chip2">🌡️ temperatura</span><span class="chip2">💧 umidade do solo</span><span class="chip2">🚶 presença</span><span class="chip2">🚪 porta (ímã)</span><span class="chip2">☀️ luz</span><span class="chip2">📳 movimento brusco</span></div>
+      <div class="grp" id="fAt"><span class="rot">atuadores (saída)</span><span class="chip2">🌀 ventilador</span><span class="chip2">🚿 bomba d'água</span><span class="chip2">💡 lâmpada</span><span class="chip2">🔔 buzzer</span><span class="chip2">📱 aviso no painel</span></div>
+      <div class="grp"><span class="rot">regra</span><span style="font:700 20px var(--txt)">SE</span><select id="fC" class="chip2"></select><span style="font:700 20px var(--txt)">ENTÃO</span><select id="fA" class="chip2"></select></div>
+    </div>
+    <div class="ficha" id="fFi"></div>
+  </section>
+
+  <section class="slide" id="montar" data-nome="Construtor da casa">
+    <header class="cab"><span class="cod">// simulador · construa o projeto da sua equipe</span><h2 class="tit enx">Construa sua casa</h2></header>
+    <div class="pecas">
+      <span class="rot">① escolha as peças</span>
+      <div class="grp" id="cSe"></div>
+      <div class="grp" id="cAt"></div>
+    </div>
+    <div class="regras" id="cRg"><span class="rot">② monte as regras</span></div>
+    <div class="pnl" id="cPn"></div>
+    <div class="tst"><button class="btn pri" id="cGo" style="text-transform:none;letter-spacing:0">③ 🧪 Testar meu projeto</button><span class="tc" data-t="0">peças</span><span class="tc" data-t="1">regra liga</span><span class="tc" data-t="2">regra desliga</span><span class="tc" data-t="3">sensor quebrado</span><span class="tc" data-t="4">controle manual</span></div>
+    <div class="msgT cx" id="cMsg">Escolha sensores e atuadores. Eles aparecem sozinhos no painel à direita. Depois mexa nos sensores do painel!</div>
+  </section>
+
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Qual é o PRIMEIRO passo de um projeto IoT?","o":["Entender o problema de alguém","Comprar sensores","Escolher a cor do painel","Escrever o código"],"c":0,"e":"Sem problema claro, a solução vira enfeite."},
+      {"p":"Um sensor de umidade do solo é…","o":["Entrada (sente)","Saída (age)","Broker","Painel"],"c":0,"e":"Sensores sentem (entrada). Atuadores agem (saída)."},
+      {"p":"Para a vó que mora só, o melhor atuador é…","o":["Aviso no painel/celular de alguém","Ventilador","Bomba d’água","Lâmpada colorida"],"c":0,"e":"O objetivo é avisar uma pessoa a tempo."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">Quebre antes<br><span class="destaque">do cliente</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBE4E5"/><g class="flutua"><circle cx="280" cy="280" r="120" fill="#fff" stroke="#111214" stroke-width="12"/><path d="M365 365 L480 480" stroke="#111214" stroke-width="30" stroke-linecap="round"/><text x="280" y="320" text-anchor="middle" font-size="110">🐞</text></g></svg>
+  </section>
+
+  <section class="slide" id="testes" data-nome="Bancada de testes">
+    <header class="cab"><span class="cod">// simulação · rode cada teste</span><h2 class="tit enx">Bancada de testes</h2></header>
+    <div class="casos" id="kCs">
+      <button class="btn" data-k="0"><span>✅ Caso normal: 25 °C</span><span class="st2">·</span></button>
+      <button class="btn" data-k="1"><span>📏 No limite: exatamente 30 °C</span><span class="st2">·</span></button>
+      <button class="btn" data-k="2"><span>💀 Sensor quebrado: lê "NaN"</span><span class="st2">·</span></button>
+      <button class="btn" data-k="3"><span>📵 Sem conexão por 1 minuto</span><span class="st2">·</span></button>
+    </div>
+    <div class="conserto"><label class="chk" id="kFx" style="display:flex;gap:14px;align-items:center;font:700 22px var(--txt);cursor:pointer;padding:14px 18px;background:#fff;border:2px solid var(--tinta)"><span class="tg"></span>🔧 Aplicar os consertos no código</label><p class="passos3" style="margin-top:12px;font-size:18px">① Rode os 4 testes. ② Veja quais quebram ❌. ③ Ligue os consertos e rode de novo.</p></div>
+    <div class="wd disp" id="kD"><span class="rot">🌡️ painel</span><span class="val" id="kV">--</span><span class="wifi" id="kW"></span></div>
+    <pre class="code" id="kCod"></pre>
+    <div class="res cx" id="kRes">Escolha um teste à esquerda.</div>
+  </section>
+
+  <section class="slide" id="checklist" data-nome="Checklist de qualidade">
+    <header class="cab"><span class="cod">// checklist · marque o que seu painel já tem</span><h2 class="tit enx">Pronto para mostrar?</h2></header>
+    <div class="itens" id="qIt">
+      <div class="it"><i></i>Resolve o problema escrito na ficha</div>
+      <div class="it"><i></i>Os números têm unidade (°C, %)</div>
+      <div class="it"><i></i>Mostra a hora da última leitura</div>
+      <div class="it"><i></i>Cores com significado + palavra escrita</div>
+      <div class="it"><i></i>Botão mostra se está ligado ou desligado</div>
+      <div class="it"><i></i>Passou nos 4 testes (normal, limite, quebrado, sem rede)</div>
+      <div class="it"><i></i>Funciona na tela do celular</div>
+      <div class="it"><i></i>Um colega usou sem precisar de ajuda</div>
+    </div>
+    <div class="cx medal"><span class="em" id="qEm">🥚</span><b id="qN">0/8</b><div class="tr"><i id="qBar"></i></div><p id="qTx" style="font:600 22px var(--txt);margin:0">Ainda chocando…</p></div>
+  </section>
+
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Testar com exatamente 30 °C numa regra \"temp > 30\" serve para…","o":["Checar o limite: 30 liga ou não?","Nada, é igual ao normal","Quebrar o sensor","Testar o Wi-Fi"],"c":0,"e":"Bugs adoram morar nos limites: > e >= dão resultados diferentes."},
+      {"p":"O sensor quebrou e mandou NaN. O painel bom deve…","o":["Mostrar \"sensor sem leitura\" em vez de número maluco","Mostrar NaN°C","Ligar o alarme de incêndio","Travar"],"c":0,"e":"Tratar o erro deixa claro o que aconteceu."},
+      {"p":"Sem internet, um bom painel…","o":["Avisa \"sem conexão desde 10:42\"","Continua fingindo que está tudo atualizado","Some","Apaga os dados"],"c":0,"e":"A hora da última leitura mostra se o dado é velho."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Mostrar<br><span class="destaque">e ouvir</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#EFE3F5"/><g class="flutua"><rect x="250" y="150" width="120" height="200" rx="60" fill="#111214"/><path d="M200 290 q0 130 110 130 q110 0 110 -130" fill="none" stroke="#111214" stroke-width="14"/><path d="M310 420 v70 M240 490 h140" stroke="#111214" stroke-width="14" stroke-linecap="round"/></g><text x="470" y="210" font-size="70">⭐</text><text x="90" y="230" font-size="60">⭐</text><text x="460" y="470" font-size="60">💭</text></svg>
+  </section>
+
+  <section class="slide" id="pitch" data-nome="Cronômetro do pitch">
+    <header class="cab"><span class="cod">// ferramenta · use na hora de apresentar</span><h2 class="tit enx">Pitch de 3 minutos</h2></header>
+    <svg class="rel" viewBox="0 0 560 560"><circle cx="280" cy="280" r="240" fill="#fff" stroke="#E2E2DC" stroke-width="40"/><circle id="zArc" cx="280" cy="280" r="240" fill="none" stroke="#0A8A94" stroke-width="40" stroke-dasharray="1508" stroke-dashoffset="1508" transform="rotate(-90 280 280)"/><text id="zT" x="280" y="300" text-anchor="middle" font-family="Anton" font-size="140" fill="#111214">3:00</text><text id="zF" x="280" y="370" text-anchor="middle" font-family="Inter" font-weight="700" font-size="28" fill="#6B6F76">pronto?</text></svg>
+    <div class="fases" id="zFs">
+      <div class="fs"><span class="n">1</span><div><h3>😟 O problema</h3><p>Quem sofre? O que acontece hoje?</p></div><span class="tm">0:30</span></div>
+      <div class="fs"><span class="n">2</span><div><h3>💡 A solução</h3><p>Sensores, regras e painel em 1 frase.</p></div><span class="tm">0:40</span></div>
+      <div class="fs"><span class="n">3</span><div><h3>🎬 A demo</h3><p>Mostre funcionando no simulador.</p></div><span class="tm">1:20</span></div>
+      <div class="fs"><span class="n">4</span><div><h3>🎓 O que aprendemos</h3><p>Um erro que vocês consertaram.</p></div><span class="tm">0:30</span></div>
+    </div>
+    <div class="ctl"><button class="btn pri" id="zGo">▶ Começar</button><button class="btn" id="zRe">↺ Zerar</button><button class="btn" id="zX">⏩ Modo treino (10x)</button></div>
+  </section>
+
+  <section class="slide" id="feedback" data-nome="2 estrelas e 1 desejo">
+    <header class="cab"><span class="cod">// ferramenta · feedback entre colegas</span><h2 class="tit enx">2 estrelas e 1 desejo</h2></header>
+    <div class="esq">
+      <p class="passos3" style="font-size:18px;margin:0">① Escolha <b>2 estrelas</b> (o que ficou bom). ② Escolha <b>1 desejo</b> (o que pode melhorar). ③ Dê as notas da rubrica. Fale sobre o <b>projeto</b>, nunca sobre a pessoa.</p>
+      <span class="rot">⭐ estrelas (escolha 2)</span>
+      <div class="grp" id="eSt"><span class="chip2">o problema é real e claro</span><span class="chip2">o painel é fácil de entender</span><span class="chip2">a demo funcionou de primeira</span><span class="chip2">as cores ajudam a ler</span><span class="chip2">explicaram bem os testes</span><span class="chip2">a equipe dividiu bem a fala</span></div>
+      <span class="rot">💭 desejo (escolha 1)</span>
+      <div class="grp" id="eDe"><span class="chip2">colocar unidade nos números</span><span class="chip2">mostrar a hora da última leitura</span><span class="chip2">testar o sensor quebrado</span><span class="chip2">falar mais devagar</span><span class="chip2">mostrar a demo antes</span></div>
+    </div>
+    <div class="cartao" id="eCa"></div>
+    <div class="rub" id="eRb"></div>
+  </section>
+
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Qual parte do pitch deve ganhar mais tempo?","o":["A demo funcionando","A introdução da equipe","Ler o código linha a linha","Os agradecimentos"],"c":0,"e":"Mostrar funcionando convence mais que falar."},
+      {"p":"Qual destes é um bom DESEJO?","o":["Mostrar a hora da última leitura","Ficou feio","Você fala mal","Não gostei"],"c":0,"e":"Desejo bom é concreto e sobre o projeto: dá para fazer."},
+      {"p":"Recebeu uma crítica no feedback. O melhor é…","o":["Anotar e perguntar como melhorar","Discutir até ganhar","Ignorar","Apagar o projeto"],"c":0,"e":"Feedback é presente: vira a versão 2 do projeto."}]'></div>
+  </section>
+
+  <section class="slide liso" id="desafio" data-nome="Projeto final" data-sem-hud>
+    <h1 class="mega"><span class="en">Projeto final:</span><span class="en destaque" style="--d:250;display:block">sua casa</span></h1>
+    <p class="texto en" style="left:96px;top:560px;width:1400px;--d:600">Em <b>equipes de 2 ou 3</b>, tudo nos <b>simuladores destes slides</b>: ① preencham a <b>ficha</b> ② montem a casa no <b>Construtor</b> com 2 sensores, 2 atuadores e 2 regras ③ passem nos <b>5 testes</b> e no checklist ④ apresentem com o <b>cronômetro do pitch</b> ⑤ deem <b>2 estrelas e 1 desejo</b> no simulador de feedback.</p>
+  </section>
+
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Vocês</span><br><span class="en destaque" style="--d:200" data-digita="conseguiram!" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">Sensores sentem, atuadores agem 🌡️💡</li>
+      <li class="enr" style="--d:420">Mensagens viajam por HTTP, MQTT e rádios 📮</li>
+      <li class="enr" style="--d:540">Regras decidem, a nuvem guarda ⚙️☁️</li>
+      <li class="enr" style="--d:660">Painéis mostram e controlam 📱 — e vocês construíram um! 🏆</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="comum.js"></script>
+<script>
+/* GANCHO: jogo da revisão */
+(() => { const A = [["📡", "Coisas que conversam: objeto + sensor + internet."], ["🔌", "O corpo: placa, microcontrolador e energia."], ["🌡️", "Sensores sentem, atuadores agem."], ["🛠️", "A oficina: IDE para escrever e enviar código."], ["📮", "HTTP pergunta, MQTT entrega por tópicos."], ["📶", "Rádios: Wi-Fi, BLE, Zigbee, LoRa, NB-IoT."], ["☁️", "A nuvem guarda e mostra os dados."], ["⚙️", "Regras: SE … ENTÃO, E, OU, NÃO."], ["📱", "Painéis: HTML, CSS e JavaScript."]]; let ordem = [], k = 0, trav = false;
+  $("#rTl").innerHTML = A.map((a, i) => `<div class="pc" data-i="${i}"><b>${String(i + 1).padStart(2, "0")}</b><span>❔</span></div>`).join("");
+  function mostra() { trav = false; if (k >= 9) { $("#rEm").textContent = "🏠"; $("#rTx").innerHTML = "Todas as peças encaixadas! Hoje vocês juntam tudo numa casa inteligente."; confete($("#gancho")); return; } const i = ordem[k]; $("#rEm").textContent = A[i][0]; $("#rTx").textContent = A[i][1]; }
+  function novo() { ordem = [...A.keys()].sort(() => Math.random() - .5); k = 0; $$("#rTl .pc").forEach(p => { p.classList.remove("on", "at", "x"); $("span", p).textContent = "❔"; }); $("#rN").textContent = "0/9 peças"; $("#rBar").style.width = 0; $("#rExp").innerHTML = "① Leia a peça. ② Clique na aula de onde ela veio. ③ Encaixe as 9 peças!"; mostra(); }
+  $$("#rTl .pc").forEach(p => clique(p, () => { if (trav || k >= 9) return; const i = +p.dataset.i, cert = ordem[k];
+    if (i === cert) { trav = true; p.classList.add("on"); $("span", p).textContent = A[i][0]; k++; $("#rN").textContent = `${k}/9 peças`; $("#rBar").style.width = k / 9 * 100 + "%"; $("#rExp").innerHTML = `✅ Isso! Aula ${String(i + 1).padStart(2, "0")}.`; bip(700 + k * 70, .08); setTimeout(mostra, 700); }
+    else { p.classList.remove("x"); void p.offsetWidth; p.classList.add("x"); $("#rExp").innerHTML = `❌ Não foi na Aula ${String(i + 1).padStart(2, "0")}. Tente outra!`; bip(220, .15, "square", .1); } }));
+  on("gancho", { entra: novo }); novo(); })();
+
+/* PONTA: casa completa com broker simulado */
+(() => { const S = { t: 24, m: false, p: false, e: false, ven: false, luz: false };
+  const broker = { subs: {}, assina(top, fn) { (this.subs[top] = this.subs[top] || []).push(fn); }, publica(top, val) { addLog($("#pLog"), `${top} → ${val}`, top.endsWith("cmd") ? "i" : top.includes("alerta") ? "e" : "", 18); (this.subs[top] || []).forEach(fn => fn(val)); } };
+  const bro = $("#pBro");
+  async function sensor(el, top, val) { await voa(el, bro, top.split("/").pop() + "=" + val, "", 700); broker.publica(top, val); }
+  function regras() { const r1 = S.t > 28 && S.m, r2 = S.e && S.m, r3 = S.p;
+    $("#pR1").classList.toggle("on", r1); $("#pR2").classList.toggle("on", r2); $("#pR3").classList.toggle("on", r3);
+    if (r1 !== S.ven) cmd("casa/sala/ventilador/cmd", r1, $("#pR1")); if (r2 !== S.luz) cmd("casa/sala/luz/cmd", r2, $("#pR2")); }
+  async function cmd(top, val, de) { await voa(de, bro, (val ? "ligar" : "desligar"), "q", 600); broker.publica(top, val ? "ON" : "OFF"); }
+  broker.assina("casa/sala/temp", v => { S.t = +v; $("#pDt").textContent = v + "°"; regras(); });
+  broker.assina("casa/sala/presenca", v => { S.m = v === "1"; regras(); });
+  broker.assina("casa/sala/escuro", v => { S.e = v === "1"; regras(); });
+  broker.assina("casa/porta", v => { S.p = v === "1"; $("#pDp").textContent = S.p ? "ABERTA" : "fechada"; $("#pDa").classList.toggle("al", S.p); if (S.p) { broker.publica("casa/alerta", "porta aberta!"); bip(300, .25, "square", .12); } regras(); });
+  broker.assina("casa/sala/ventilador/cmd", v => { S.ven = v === "ON"; $("#pDv").classList.toggle("on", S.ven); bip(S.ven ? 1100 : 500, .05); });
+  broker.assina("casa/sala/luz/cmd", v => { S.luz = v === "ON"; $("#pDl").classList.toggle("on", S.luz); bip(S.luz ? 1100 : 500, .05); });
+  let tt; $("#pT").addEventListener("input", () => { $("#pTv").textContent = $("#pT").value; clearTimeout(tt); tt = setTimeout(() => sensor($("#pS1"), "casa/sala/temp", $("#pT").value), 250); });
+  [["#pM", "#pS2", "casa/sala/presenca"], ["#pP", "#pS3", "casa/porta"], ["#pE", "#pS4", "casa/sala/escuro"]].forEach(([t, s, top]) => clique($(s), e => { e.preventDefault(); const on2 = $(t).classList.toggle("on"); sensor($(s), top, on2 ? "1" : "0"); }));
+  clique($("#pDv"), async () => { await voa($("#pDv"), bro, "manual", "k", 600); broker.publica("casa/sala/ventilador/cmd", S.ven ? "OFF" : "ON"); });
+  clique($("#pDl"), async () => { await voa($("#pDl"), bro, "manual", "k", 600); broker.publica("casa/sala/luz/cmd", S.luz ? "OFF" : "ON"); });
+  on("ponta", { entra() { $("#pLog").innerHTML = ""; addLog($("#pLog"), "broker pronto ✔", "i"); } }); })();
+
+/* PLANO: ficha */
+(() => { const sel = { pb: null, se: new Set(), at: new Set() };
+  function opts() { const c = [...sel.se], a = [...sel.at]; const fc = $("#fC"), fa = $("#fA"), vc = fc.value, va = fa.value;
+    fc.innerHTML = c.length ? c.map(x => `<option>${x}</option>`).join("") : "<option>(escolha um sensor)</option>"; fa.innerHTML = a.length ? a.map(x => `<option>${x}</option>`).join("") : "<option>(escolha um atuador)</option>"; if (c.includes(vc)) fc.value = vc; if (a.includes(va)) fa.value = va; }
+  function ficha() { const L = (r, v) => `<div class="lin"><b>${r}</b>${v || '<span class="falta">— falta —</span>'}</div>`; const ok = sel.pb && sel.se.size && sel.at.size;
+    $("#fFi").innerHTML = `<h3>📋 Ficha do projeto</h3>` + L("PROBLEMA", sel.pb) + L("SENSORES", [...sel.se].join(", ")) + L("ATUADORES", [...sel.at].join(", ")) + L("REGRA", ok ? `SE ${$("#fC").value} indicar problema ENTÃO ${$("#fA").value}` : "") + L("PAINEL", ok ? `cartão de ${[...sel.se][0]} com unidade, alerta colorido e botão para ${[...sel.at][0]}` : "") + (ok ? `<p class="ok">✅ Ficha completa! Agora é construir.</p>` : ""); }
+  function upd() { opts(); ficha(); }
+  $$("#fPb .chip2").forEach(c => clique(c, () => { $$("#fPb .chip2").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel.pb = c.dataset.v; bip(900, .05); upd(); }));
+  [["#fSe", "se"], ["#fAt", "at"]].forEach(([g, k]) => $$(g + " .chip2").forEach(c => clique(c, () => { const on2 = c.classList.toggle("on"); on2 ? sel[k].add(c.textContent) : sel[k].delete(c.textContent); bip(on2 ? 1000 : 600, .04); upd(); })));
+  ["#fC", "#fA"].forEach(s => $(s).addEventListener("change", ficha)); upd(); })();
+
+/* CONSTRUTOR */
+(() => { const SE = { temp: { n: "temperatura", i: "🌡️", u: "°C", min: 10, max: 40, d: 24, vs: [15, 20, 25, 28, 30, 35, 45] }, umid: { n: "umidade do solo", i: "💧", u: "%", min: 0, max: 100, d: 60, vs: [10, 20, 30, 40, 60, 80, 110] }, pres: { n: "presença", i: "🚶", b: 1 }, porta: { n: "porta aberta", i: "🚪", b: 1 }, esc: { n: "escuro", i: "🌙", b: 1 } };
+  const AT = { ven: { n: "ventilador", i: "🌀" }, bomba: { n: "bomba d'água", i: "🚿" }, luz: { n: "lâmpada", i: "💡" }, buz: { n: "alarme", i: "🔔", al: 1 } };
+  const st = { se: new Set(), at: new Set(), v: {}, man: {}, quebra: null, rg: [{ s: "", o: ">", x: "", a: "" }, { s: "", o: ">", x: "", a: "" }] }; let testando = false;
+  $("#cSe").innerHTML = Object.entries(SE).map(([k, x]) => `<span class="chip2" data-k="${k}">${x.i} ${x.n}</span>`).join("");
+  $("#cAt").innerHTML = Object.entries(AT).map(([k, x]) => `<span class="chip2" data-k="${k}" style="border-style:dashed">${x.i} ${x.n}</span>`).join("");
+  const val = k => st.quebra === k ? NaN : st.v[k] ?? (SE[k].b ? 0 : SE[k].d);
+  function cond(r) { if (!st.se.has(r.s) || !st.at.has(r.a)) return false; const v = val(r.s); if (Number.isNaN(v)) return false; const S = SE[r.s]; if (S.b) return r.o === "sim" ? v === 1 : v === 0; return r.o === ">" ? v > +r.x : v < +r.x; }
+  function atOn(a) { const rs = st.rg.filter(r => r.a === a && st.se.has(r.s)); return rs.length ? rs.some(cond) : !!st.man[a]; }
+  function regras() { const se = [...st.se], at = [...st.at];
+    $("#cRg").innerHTML = `<span class="rot">② monte as regras</span>` + st.rg.map((r, i) => { const S = SE[r.s]; const ops = !S ? "" : S.b ? `<select data-f="o"><option value="sim" ${r.o === "sim" ? "selected" : ""}>= sim</option><option value="nao" ${r.o === "nao" ? "selected" : ""}>= não</option></select>` : `<select data-f="o"><option value="&gt;" ${r.o === ">" ? "selected" : ""}>&gt; maior</option><option value="&lt;" ${r.o === "<" ? "selected" : ""}>&lt; menor</option></select><select data-f="x">${S.vs.map(v => `<option ${+r.x === v ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+      return `<div class="rg" data-i="${i}">SE <select data-f="s"><option value="">sensor…</option>${se.map(k => `<option value="${k}" ${r.s === k ? "selected" : ""}>${SE[k].i} ${SE[k].n}</option>`).join("")}</select>${ops} → <select data-f="a"><option value="">atuador…</option>${at.map(k => `<option value="${k}" ${r.a === k ? "selected" : ""}>${AT[k].i} ${AT[k].n}</option>`).join("")}</select></div>`; }).join("");
+    $$("#cRg select").forEach(sel => { ["click", "pointerdown", "keydown", "mousedown"].forEach(t => sel.addEventListener(t, e => e.stopPropagation())); sel.addEventListener("change", () => { const r = st.rg[+sel.closest(".rg").dataset.i]; r[sel.dataset.f] = sel.value; if (sel.dataset.f === "s") { const S = SE[r.s]; r.o = S && S.b ? "sim" : ">"; r.x = S && !S.b ? String(S.vs[3]) : ""; } bip(900, .04); regras(); painel(); }); }); }
+  function painel() { const se = [...st.se], at = [...st.at];
+    if (!se.length && !at.length) { $("#cPn").innerHTML = `<div class="vazio">🏗️ Painel vazio.<br>Clique nas peças à esquerda!</div>`; return; }
+    $("#cPn").innerHTML = se.map(k => { const S = SE[k], v = val(k); return `<div class="wd" data-k="${k}"><span class="rot">${S.i} ${S.n}</span>${S.b ? `<span class="val" style="font-size:28px">${Number.isNaN(v) ? "sem leitura" : v ? "SIM" : "não"}</span><span class="tg ${v === 1 ? "on" : ""}"></span>` : `<span class="val" ${Number.isNaN(v) ? 'style="font-size:24px"' : ""}>${Number.isNaN(v) ? "sem leitura" : v + S.u}</span><input type="range" min="${S.min}" max="${S.max}" value="${Number.isNaN(v) ? S.d : v}">`}</div>`; }).join("")
+      + at.map(k => { const A = AT[k], o = atOn(k); return `<div class="wd at ${A.al ? "al" : ""} ${o ? "on" : ""}" data-a="${k}"><span class="ic">${A.i}</span><b>${A.n}: ${o ? "LIGADO" : "desligado"}</b></div>`; }).join("");
+    $$("#cPn [data-k]").forEach(w => { const k = w.dataset.k, rg = $("input", w), tg = $(".tg", w);
+      if (rg) { ["click", "pointerdown", "keydown", "mousedown", "touchstart"].forEach(t => rg.addEventListener(t, e => e.stopPropagation())); rg.addEventListener("input", () => { st.v[k] = +rg.value; st.quebra = null; $(".val", w).textContent = rg.value + SE[k].u; atualizaAt(); }); }
+      if (tg) clique(tg, () => { if (testando) return; st.v[k] = val(k) === 1 ? 0 : 1; st.quebra = null; bip(1000, .04); painel(); }); });
+    $$("#cPn [data-a]").forEach(w => clique(w, () => { if (testando) return; const k = w.dataset.a; if (st.rg.some(r => r.a === k && st.se.has(r.s))) { $("#cMsg").innerHTML = `🤖 O ${AT[k].n} é controlado pela <b>regra</b>. Mexa no sensor para ele mudar.`; bip(300, .1, "square", .08); return; } st.man[k] = !st.man[k]; bip(st.man[k] ? 1100 : 500, .06); painel(); })); regrasCor(); }
+  function atualizaAt() { $$("#cPn [data-a]").forEach(w => { const k = w.dataset.a, o = atOn(k); if (o !== w.classList.contains("on")) { bip(o ? 1100 : 500, .05); w.classList.toggle("on", o); $("b", w).textContent = `${AT[k].n}: ${o ? "LIGADO" : "desligado"}`; } }); regrasCor(); }
+  function regrasCor() { $$("#cRg .rg").forEach(d => d.classList.toggle("on", cond(st.rg[+d.dataset.i]))); }
+  [["#cSe", "se"], ["#cAt", "at"]].forEach(([g, t]) => $$(g + " .chip2").forEach(c => clique(c, () => { if (testando) return; const k = c.dataset.k, on2 = c.classList.toggle("on"); on2 ? st[t].add(k) : st[t].delete(k); bip(on2 ? 1000 : 600, .05); limpaT(); regras(); painel(); })));
+  function limpaT() { $$("#montar .tc").forEach(t => t.className = "tc"); }
+  const T = (i, c) => $(`#montar .tc[data-t="${i}"]`).className = "tc " + c;
+  clique($("#cGo"), async () => { if (testando) return; testando = true; limpaT(); const W = ms => espera(ms); const msg = h => $("#cMsg").innerHTML = h; let ok = 0;
+    const R = st.rg.find(r => st.se.has(r.s) && st.at.has(r.a)); const sv = { ...st.v };
+    T(0, "run"); msg("🧪 Teste 1: o projeto tem pelo menos 1 sensor e 1 atuador?"); await W(900);
+    const t0 = st.se.size && st.at.size; T(0, t0 ? "ok" : "x"); ok += !!t0; if (!t0) { msg("❌ Faltam peças: escolha pelo menos <b>1 sensor</b> e <b>1 atuador</b>."); testando = false; return; }
+    if (!R) { [1, 2, 3].forEach(i => T(i, "x")); msg("❌ Nenhuma regra completa. Em ② escolha <b>sensor</b>, condição e <b>atuador</b>."); testando = false; return; }
+    const S = SE[R.s]; const liga = S.b ? (R.o === "sim" ? 1 : 0) : R.o === ">" ? +R.x + 1 : +R.x - 1, desl = S.b ? 1 - liga : R.o === ">" ? +R.x - 1 : +R.x + 1;
+    T(1, "run"); msg(`🧪 Teste 2: colocando ${S.i} ${S.n} em <b>${S.b ? (liga ? "SIM" : "não") : liga + S.u}</b>… o ${AT[R.a].n} liga?`); st.quebra = null; st.v[R.s] = liga; painel(); await W(1400);
+    const fora = !S.b && (liga < S.min || liga > S.max); const t1 = atOn(R.a) && !fora; T(1, t1 ? "ok" : "x"); ok += t1; if (fora) msg(`❌ O sensor só vai de ${S.min} a ${S.max}${S.u}: a regra <b>nunca</b> vai ligar! Troque o valor.`); await W(fora ? 2200 : 600);
+    T(2, "run"); msg(`🧪 Teste 3: agora em <b>${S.b ? (desl ? "SIM" : "não") : desl + S.u}</b>… o ${AT[R.a].n} desliga?`); st.v[R.s] = desl; painel(); await W(1400);
+    const t2 = !atOn(R.a); T(2, t2 ? "ok" : "x"); ok += t2; await W(500);
+    T(3, "run"); msg(`🧪 Teste 4: o sensor quebrou! O painel mostra "sem leitura" e não liga nada sozinho?`); st.quebra = R.s; painel(); await W(1600);
+    const t3 = !atOn(R.a); T(3, t3 ? "ok" : "x"); ok += t3; st.quebra = null;
+    T(4, "run"); const livre = [...st.at].find(a => !st.rg.some(r => r.a === a && st.se.has(r.s)));
+    if (livre) { msg(`🧪 Teste 5: clicando no ${AT[livre].n} do painel (controle manual)…`); const era = !!st.man[livre]; st.man[livre] = !era; painel(); await W(1200); const t4 = atOn(livre) !== era; st.man[livre] = era; T(4, t4 ? "ok" : "x"); ok += t4; }
+    else { T(4, "x"); msg("❌ Teste 5: nenhum atuador sobrou para <b>controle manual</b>. Escolha mais um atuador sem regra (ex.: 💡 lâmpada)."); await W(2200); }
+    st.v = sv; painel(); testando = false;
+    msg(ok === 5 ? "🏆 <b>5 de 5!</b> Seu projeto passou em todos os testes. Bora para o pitch!" : `Resultado: <b>${ok}/5</b>. Ajuste o que ficou ❌ e teste de novo.`); bip(ok === 5 ? 1400 : 400, .2); if (ok === 5) confete($("#montar")); });
+  on("montar", { entra() { if (!testando) { regras(); painel(); } } }); regras(); painel(); })();
+
+/* TESTES */
+(() => { let fix = false; const R = [null, null, null, null];
+  function cod() { $("#kCod").innerHTML = fix ? `<span class="k">const</span> t = <span class="f">ler</span>();\n<span class="c">// 🔧 conserto 1</span>\n<span class="k">if</span> (isNaN(t)) {\n  el.textContent = <span class="s">"sem leitura"</span>;\n} <span class="k">else</span> {\n  el.textContent = t + <span class="s">"°C"</span>;\n}\n<span class="c">// 🔧 conserto 2</span>\n<span class="k">if</span> (t &gt;= <span class="n">30</span>) alerta();\n<span class="c">// 🔧 conserto 3</span>\n<span class="k">if</span> (semRede)\n  aviso(<span class="s">"desde "</span> + hora);`
+    : `<span class="k">const</span> t = <span class="f">ler</span>();\nel.textContent = t + <span class="s">"°C"</span>;\n\n<span class="c">// combinado: 30 já é</span>\n<span class="c">// quente demais</span>\n<span class="k">if</span> (t &gt; <span class="n">30</span>) alerta();\n\n<span class="c">// e se cair a rede?</span>`; }
+  function roda(k) { const D = $("#kD"); D.classList.remove("al"); $("#kW").textContent = "📶 conectado"; let ok, msg;
+    if (k === 0) { $("#kV").textContent = "25°C"; ok = true; msg = "25 °C: mostra o número e não dá alerta. Passou! ✅"; }
+    if (k === 1) { $("#kV").textContent = "30°C"; ok = fix; if (fix) D.classList.add("al"); msg = fix ? "Com <b>&gt;=</b>, 30 °C já dispara o alerta, como combinado. ✅" : "O combinado era alertar <b>a partir de</b> 30, mas <code>t &gt; 30</code> não alerta no 30. ❌"; }
+    if (k === 2) { $("#kV").textContent = fix ? "sem leitura" : "NaN°C"; $("#kV").style.fontSize = fix ? "46px" : ""; ok = fix; msg = fix ? "Mostra \"sem leitura\": todo mundo entende. ✅" : "Aparece <b>NaN°C</b> na tela. Ninguém entende! ❌"; }
+    if (k === 3) { $("#kV").textContent = "25°C"; $("#kW").textContent = fix ? "📵 sem conexão desde 10:42" : "📶 conectado (mentira!)"; ok = fix; msg = fix ? "O painel avisa que o dado é velho. ✅" : "A rede caiu, mas o painel finge que está tudo atualizado. ❌"; }
+    if (k !== 2) $("#kV").style.fontSize = ""; R[k] = ok; $$("#kCs .btn")[k].querySelector(".st2").textContent = ok ? "✅" : "❌"; $("#kRes").innerHTML = msg + (R.every(x => x) ? "<br>🏆 <b>4 de 4!</b> Projeto testado." : ""); bip(ok ? 1200 : 220, .12, ok ? "sine" : "square", .12); if (R.every(x => x)) confete($("#testes")); }
+  $$("#kCs .btn").forEach(b => clique(b, () => roda(+b.dataset.k)));
+  clique($("#kFx"), e => { e.preventDefault(); fix = !fix; $("#kFx .tg").classList.toggle("on", fix); R.fill(null); $$("#kCs .st2").forEach(s => s.textContent = "·"); cod(); $("#kRes").innerHTML = fix ? "🔧 Consertos aplicados. Rode os testes de novo!" : "Código original. Rode os testes."; });
+  on("testes", { entra() { fix = false; $("#kFx .tg").classList.remove("on"); R.fill(null); $$("#kCs .st2").forEach(s => s.textContent = "·"); $("#kV").textContent = "--"; $("#kW").textContent = ""; $("#kD").classList.remove("al"); $("#kRes").innerHTML = "Escolha um teste à esquerda."; cod(); } }); cod(); })();
+
+/* CHECKLIST */
+(() => { const M = [["🥚", "Ainda chocando…"], ["🐣", "Nasceu! Continue."], ["🐥", "Crescendo bem."], ["🐔", "Quase pronto!"], ["🏆", "Pronto para apresentar!"]];
+  function upd() { const n = $$("#qIt .it.on").length; $("#qN").textContent = `${n}/8`; $("#qBar").style.width = n / 8 * 100 + "%"; const m = M[Math.min(4, Math.floor(n / 2))]; if ($("#qEm").textContent !== m[0]) { $("#qEm").textContent = m[0]; $("#qEm").classList.remove("pisca"); void $("#qEm").offsetWidth; $("#qEm").classList.add("pisca"); } $("#qTx").textContent = m[1]; if (n === 8) confete($("#checklist")); }
+  $$("#qIt .it").forEach(i => clique(i, () => { const on2 = i.classList.toggle("on"); $("i", i).textContent = on2 ? "✓" : ""; bip(on2 ? 900 + $$("#qIt .it.on").length * 60 : 500, .05); upd(); }));
+  on("checklist", { entra() { $$("#qIt .it").forEach(i => { i.classList.remove("on"); $("i", i).textContent = ""; }); upd(); } }); })();
+
+/* PITCH */
+(() => { const F = [30, 40, 80, 30], TOT = 180; let t = 0, tm = null, vel = 1;
+  const fm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function draw() { const rest = Math.max(0, TOT - t); $("#zT").textContent = fm(Math.ceil(rest)); $("#zArc").setAttribute("stroke-dashoffset", 1508 * (1 - t / TOT)); let acc = 0, at = -1;
+    $$("#zFs .fs").forEach((f, i) => { const ini = acc; acc += F[i]; f.classList.toggle("ok", t >= acc); f.classList.toggle("at", t >= ini && t < acc && (tm || t > 0)); if (t >= ini && t < acc) at = i; });
+    $("#zF").textContent = t >= TOT ? "tempo! 👏" : at >= 0 && (tm || t > 0) ? ["problema", "solução", "demo", "aprendizado"][at] : "pronto?"; $("#zArc").setAttribute("stroke", rest <= 20 ? "#D7141D" : "#0A8A94"); }
+  function para() { clearInterval(tm); tm = null; $("#zGo").textContent = "▶ Continuar"; }
+  let fase = 0; clique($("#zGo"), () => { if (tm) { para(); return; } if (t >= TOT) t = 0; $("#zGo").textContent = "⏸ Pausar"; tm = setInterval(() => { t += .25 * vel; let acc = 0, f = 0; for (; f < 4 && t >= (acc += F[f]); f++); if (f !== fase) { fase = f; bip(f < 4 ? 900 : 1400, .2); } if (t >= TOT) { t = TOT; para(); $("#zGo").textContent = "▶ De novo"; confete($("#pitch")); } draw(); }, 250); draw(); });
+  clique($("#zRe"), () => { para(); t = 0; fase = 0; $("#zGo").textContent = "▶ Começar"; draw(); });
+  clique($("#zX"), () => { vel = vel === 1 ? 10 : 1; $("#zX").classList.toggle("on", vel > 1); });
+  on("pitch", { sai: para, entra() { para(); t = 0; fase = 0; vel = 1; $("#zX").classList.remove("on"); $("#zGo").textContent = "▶ Começar"; draw(); } }); draw(); })();
+
+/* FEEDBACK */
+(() => { const C = ["🎯 Resolve o problema", "👀 Painel claro", "🧪 Testes", "🎤 Apresentação"], nota = [0, 0, 0, 0];
+  function card() { const s = $$("#eSt .chip2.on").map(c => c.textContent), d = $$("#eDe .chip2.on").map(c => c.textContent);
+    $("#eCa").innerHTML = `<h3>Feedback para a equipe</h3>` + [0, 1].map(i => `<p style="margin:6px 0">⭐ ${s[i] ? `Gostei: <b>${s[i]}</b>.` : '<span style="color:#aaa">escolha uma estrela…</span>'}</p>`).join("") + `<p style="margin:6px 0">💭 ${d[0] ? `Eu desejo: <b>${d[0]}</b>.` : '<span style="color:#aaa">escolha um desejo…</span>'}</p>` + (s.length === 2 && d.length ? `<p style="margin:12px 0 0;color:var(--ok);font-weight:700">✅ Feedback gentil, concreto e útil!</p>` : ""); }
+  function rub() { $("#eRb").innerHTML = C.map((c, i) => `<label>${c}<span class="est2" data-i="${i}">${[1, 2, 3].map(k => k <= nota[i] ? "★" : "☆").join("")}</span></label>`).join(""); $$("#eRb .est2").forEach(e => clique(e, ev => { const i = +e.dataset.i, r = e.getBoundingClientRect(); nota[i] = Math.min(3, Math.max(1, Math.ceil((ev.clientX - r.left) / r.width * 3))); bip(800 + nota[i] * 150, .05); rub(); })); }
+  $$("#eSt .chip2").forEach(c => clique(c, () => { if (!c.classList.contains("on") && $$("#eSt .chip2.on").length >= 2) { bip(200, .1, "square", .1); return; } c.classList.toggle("on"); bip(1000, .04); card(); }));
+  $$("#eDe .chip2").forEach(c => clique(c, () => { $$("#eDe .chip2").forEach(x => x !== c && x.classList.remove("on")); c.classList.toggle("on"); bip(1000, .04); card(); }));
+  on("feedback", { entra() { $$("#feedback .chip2").forEach(c => c.classList.remove("on")); nota.fill(0); card(); rub(); } }); card(); rub(); })();
+</script>
+</body>
+</html>
