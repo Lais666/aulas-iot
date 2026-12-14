@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 01 — O que é Internet das Coisas?</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<style>
+  body { --acento: #0A8A94; --acento2: #DDF2F3; --quente: #C26A00; --perigo: #D7141D; }
+  .btn { border: 2px solid var(--tinta); background: var(--branco); font: 700 20px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 16px 22px; cursor: pointer; transition: .25s var(--ease); }
+  .btn:hover { background: var(--tinta); color: var(--papel); translate: 0 -3px; }
+  .btn.pri { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .btn.on { background: var(--tinta); color: var(--papel); }
+  .rot { font: 700 15px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--cinza); }
+  .grande { font: 400 64px/1 var(--tit); text-transform: uppercase; }
+  .log { background: #0E1113; color: #C3E88D; font: 500 19px/1.6 var(--mono); padding: 22px 26px; overflow: hidden; border-left: 6px solid var(--acento); }
+  .log div { animation: en .5s var(--ease) both; }
+  .log .w { color: #FFB86B; } .log .e { color: #FF7A90; }
+  .foto img { object-fit: contain; background: var(--papel); }
+
+  /* capa */
+  #capa .bg { inset: 0; } #capa .bg img { width: 100%; height: 100%; object-fit: cover; animation: kb 20s ease-out both; }
+  #capa .veu { inset: 0; background: linear-gradient(90deg, rgba(240,240,236,.97) 0 38%, rgba(240,240,236,0) 70%); }
+  #capa .olho { left: 96px; top: 250px; font: 700 20px/1 var(--mono); letter-spacing: .3em; color: var(--acento); }
+  #capa h1 { left: 88px; top: 300px; font-size: 150px; } #capa h1 span { display: block; }
+  #capa .term { left: 96px; top: 760px; font: 500 22px/1 var(--mono); color: var(--tinta2); }
+
+  /* gancho: casa que acorda */
+  #gancho .relogio { left: 96px; top: 300px; width: 520px; }
+  #gancho .relogio > b { display: block; font: 400 190px/1 var(--tit); }
+  #gancho .relogio .btn { margin-top: 30px; }
+  #gancho .itens { left: 680px; top: 290px; width: 824px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .disp { display: flex; gap: 18px; align-items: center; padding: 22px; transition: .5s var(--ease); }
+  .disp .icw { width: 54px; height: 54px; color: var(--cinza); flex: none; transition: .5s; }
+  .disp h3 { margin: 0; font: 700 22px/1.2 var(--txt); } .disp p { margin: 4px 0 0; font: 500 17px/1.3 var(--mono); color: var(--cinza); }
+  .disp.lig { background: var(--acento2); border-color: var(--acento); scale: 1.03; } .disp.lig .icw { color: var(--acento); } .disp.lig p { color: var(--acento); }
+
+  /* roteiro */
+  #roteiro .grade4 .card > b { font: 400 90px/1 var(--tit); color: var(--acento); }
+
+  /* equação */
+  #equacao .eq { left: 96px; right: 96px; top: 340px; display: flex; align-items: center; justify-content: space-between; }
+  #equacao .pc { width: 300px; text-align: center; padding: 30px 10px; }
+  #equacao .pc .icw { width: 110px; height: 110px; margin: 0 auto 16px; color: var(--acento); }
+  #equacao .pc h3 { margin: 0; font: 400 46px/1 var(--tit); text-transform: uppercase; }
+  #equacao .pc p { margin: 8px 0 0; font: 500 20px/1.3 var(--txt); color: var(--cinza); }
+  #equacao .op { font: 400 110px/1 var(--tit); color: var(--quente); }
+  #equacao .frase { left: 96px; right: 96px; top: 720px; text-align: center; font: 600 34px/1.3 var(--txt); }
+
+  /* robô */
+  #robo .foto { left: 96px; top: 280px; width: 700px; height: 525px; }
+  #robo .lista { left: 860px; top: 290px; width: 644px; } #robo .lista b { color: var(--acento); }
+
+  /* termostato */
+  #termostato .painel { left: 96px; top: 290px; width: 620px; padding: 40px; }
+  #termostato .temp { font: 400 170px/1 var(--tit); transition: color .4s; }
+  #termostato input[type=range] { width: 100%; accent-color: var(--quente); height: 30px; margin: 20px 0; }
+  #termostato .ar { left: 780px; top: 290px; width: 724px; height: 240px; display: flex; align-items: center; gap: 30px; padding: 30px 40px; }
+  #termostato .ar .icw { width: 120px; height: 120px; color: var(--cinza); transition: .4s; }
+  #termostato .ar.lig { background: #E3F6F7; } #termostato .ar.lig .icw { color: var(--acento); animation: gira 3s linear infinite; }
+  #termostato .log { left: 780px; top: 560px; width: 724px; height: 250px; }
+
+  /* linha do tempo */
+  #historia .linha { left: 96px; right: 96px; top: 520px; height: 6px; background: var(--tinta); transform-origin: left; animation: risca 1.4s var(--ease) both .2s; }
+  #historia .ev { width: 250px; top: 330px; }
+  #historia .ev > b { display: block; font: 400 72px/1 var(--tit); color: var(--acento); }
+  #historia .ev p { font: 500 20px/1.35 var(--txt); color: var(--tinta2); margin: 210px 0 0; }
+  #historia .ev::after { content: ""; position: absolute; left: 4px; top: 180px; width: 22px; height: 22px; border-radius: 50%; background: var(--quente); border: 4px solid var(--papel); box-shadow: 0 0 0 3px var(--quente); }
+
+  /* números */
+  #numeros .grade3 .card > b { font: 400 120px/1 var(--tit); color: var(--acento); }
+
+  /* quiz */
+  .quiz { left: 96px; right: 96px; top: 280px; }
+  .quiz .placar { position: absolute; right: 0; top: -150px; font: 400 64px/1 var(--tit); } .quiz .placar small { font-size: 32px; color: var(--cinza); }
+  .q { display: none; } .q.at { display: block; animation: en .6s var(--ease) both; }
+  .q h3 { margin: 0 0 26px; font: 700 40px/1.2 var(--txt); }
+  .q .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .q .op { text-align: left; padding: 24px 28px; border: 2px solid var(--linha); background: var(--branco); font: 600 26px/1.3 var(--txt); cursor: pointer; transition: .25s var(--ease); display: flex; gap: 18px; align-items: center; }
+  .q .op i { font: 700 22px/1 var(--mono); font-style: normal; width: 44px; height: 44px; display: grid; place-items: center; background: var(--papel2); flex: none; }
+  .q .op:hover { border-color: var(--tinta); translate: 0 -3px; }
+  .q .op.certo { background: #E2F4EA; border-color: var(--ok); animation: pop .5s var(--mola); } .q .op.certo i { background: var(--ok); color: #fff; }
+  .q .op.errado { background: #FBE4E5; border-color: var(--perigo); animation: treme .4s; } .q .op.errado i { background: var(--perigo); color: #fff; }
+  .q.resp .op { pointer-events: none; }
+  .q .exp { margin-top: 24px; font: 500 24px/1.4 var(--txt); padding: 18px 24px; background: var(--acento2); border-left: 6px solid var(--acento); visibility: hidden; }
+  .q.resp .exp { visibility: visible; animation: en .5s var(--ease) both; }
+  .q .prox { margin-top: 20px; visibility: hidden; } .q.resp .prox { visibility: visible; }
+  .quiz .fim { display: none; text-align: center; padding-top: 60px; } .quiz .fim.at { display: block; animation: zoom .8s var(--ease) both; }
+  .quiz .fim > b { font: 400 200px/1 var(--tit); color: var(--acento); display: block; }
+  .quiz .fim p { font: 600 34px/1.3 var(--txt); }
+  @keyframes treme { 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+  .confete { position: absolute; width: 14px; height: 20px; z-index: 30; pointer-events: none; animation: cai 1.6s cubic-bezier(.2,.6,.4,1) forwards; }
+  @keyframes cai { to { translate: var(--x) 900px; rotate: var(--r); opacity: 0; } }
+
+  /* separadores de bloco */
+  .bloco .num2 { left: 96px; top: 200px; font: 400 360px/.8 var(--tit); color: transparent; -webkit-text-stroke: 3px var(--acento); }
+  .bloco h2 { left: 96px; top: 540px; margin: 0; font: 400 120px/.95 var(--tit); text-transform: uppercase; }
+  .bloco .foto { left: 900px; top: 160px; width: 620px; height: 620px; }
+
+  /* casa */
+  #casa .foto { left: 96px; top: 280px; width: 640px; height: 480px; }
+  #casa .cenas { left: 800px; top: 280px; width: 704px; display: flex; gap: 12px; flex-wrap: wrap; }
+  #casa .disps { left: 800px; top: 370px; width: 704px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  #casa .disp { padding: 16px; cursor: pointer; } #casa .disp .icw { width: 44px; height: 44px; }
+  #casa .msg { left: 800px; top: 760px; width: 704px; font: 600 24px/1.3 var(--txt); color: var(--acento); }
+
+  /* relógio de pulso */
+  #pulso .foto { left: 96px; top: 280px; width: 560px; height: 420px; }
+  #pulso .watch { left: 720px; top: 270px; width: 440px; height: 520px; border-radius: 90px; background: #111214; padding: 50px 40px; color: #fff; box-shadow: var(--sombra); }
+  #pulso .watch canvas { width: 360px; height: 150px; display: block; }
+  #pulso .bpm { font: 400 130px/1 var(--tit); } #pulso .bpm small { font-size: 34px; color: #FF7A90; }
+  #pulso .alerta { font: 700 20px/1.3 var(--mono); color: #FF7A90; min-height: 54px; }
+  #pulso .ctl { left: 1220px; top: 290px; width: 284px; display: flex; flex-direction: column; gap: 16px; }
+  #pulso .ctl p { font: 500 21px/1.4 var(--txt); color: var(--tinta2); margin: 10px 0 0; }
+
+  /* é IoT ou não */
+  #jogo .carta { left: 500px; top: 290px; width: 600px; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+  #jogo .carta .icw { width: 100px; height: 100px; color: var(--acento); }
+  #jogo .carta h3 { margin: 0; font: 700 38px/1.2 var(--txt); padding: 0 30px; }
+  #jogo .bts { left: 500px; top: 660px; width: 600px; display: flex; gap: 20px; } #jogo .bts .btn { flex: 1; font-size: 26px; padding: 22px; }
+  #jogo .res { left: 96px; right: 96px; top: 790px; text-align: center; font: 600 26px/1.3 var(--txt); }
+  #jogo .pt { left: 1220px; top: 300px; text-align: center; } #jogo .pt > b { font: 400 140px/1 var(--tit); color: var(--acento); display: block; }
+
+  /* IoT x IIoT */
+  #compara .col { top: 290px; width: 680px; padding: 36px; }
+  #compara .col h3 { margin: 0 0 18px; font: 400 64px/1 var(--tit); } #compara .lista li { font-size: 23px; padding: 12px 0 12px 30px; } #compara .lista li::before { top: 25px; }
+
+  /* fábrica */
+  #fabrica .grafico { left: 96px; top: 280px; width: 900px; height: 400px; padding: 20px; }
+  #fabrica canvas { width: 860px; height: 360px; display: block; }
+  #fabrica .lado { left: 1050px; top: 280px; width: 454px; display: flex; flex-direction: column; gap: 16px; }
+  #fabrica .status { padding: 24px; font: 700 26px/1.3 var(--txt); } #fabrica .status.ruim { background: #FBE4E5; border-color: var(--perigo); color: var(--perigo); animation: treme .4s 2; } #fabrica .status.bom { background: #E2F4EA; color: var(--ok); }
+  #fabrica .legenda { left: 96px; top: 710px; width: 900px; font: 500 22px/1.4 var(--txt); color: var(--tinta2); }
+
+  /* agro */
+  #agro .foto { left: 96px; top: 280px; width: 640px; height: 480px; }
+  #agro .solo { left: 800px; top: 280px; width: 704px; padding: 32px; }
+  #agro .barra { height: 46px; background: var(--papel2); position: relative; margin: 14px 0 24px; overflow: hidden; }
+  #agro .barra span { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #C26A00, #0A8A94); transition: width .4s; }
+  #agro .gotas { left: 800px; top: 620px; width: 704px; }
+
+  /* cidade e segurança */
+  #cidade .foto { left: 96px; top: 280px; width: 620px; height: 465px; }
+  #cidade .grade2 { left: 770px; top: 280px; right: 96px; gap: 20px; } #cidade .card { padding: 24px; } #cidade .card h3 { font-size: 34px; }
+  #mirai .alerta { left: 96px; top: 280px; width: 760px; padding: 40px; background: #111214; color: #fff; }
+  #mirai .alerta > b { font: 400 120px/1 var(--tit); color: #FF7A90; display: block; }
+  #mirai .alerta p { font: 500 26px/1.4 var(--txt); margin: 16px 0 0; color: #D7D9D2; }
+  #mirai .lista { left: 920px; top: 290px; width: 584px; }
+  .camera { width: 120px; height: 90px; }
+
+  /* devcode */
+  #devcode .code { left: 96px; top: 280px; width: 900px; font-size: 17px; }
+  #devcode .prev { left: 1040px; top: 280px; width: 464px; height: 450px; padding: 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  #devcode .lamp { width: 160px; height: 160px; border-radius: 50%; background: #ccc; transition: .4s; }
+  #devcode .lamp.on { background: #FFD24A; box-shadow: 0 0 80px 30px rgba(255,210,74,.7); }
+  #devcode .passos { left: 96px; top: 760px; right: 96px; font: 600 24px/1.3 var(--txt); }
+
+
+  /* capa: rede de partículas */
+  #capa canvas.rede { left: 0; top: 0; width: 1600px; height: 900px; pointer-events: none; }
+  /* viagem da mensagem */
+  #viagem svg.mapa { left: 96px; top: 270px; width: 1408px; height: 420px; overflow: visible; }
+  #viagem .no rect { fill: var(--branco); stroke: var(--tinta); stroke-width: 3; transition: .4s; }
+  #viagem .no.at rect { fill: var(--acento2); stroke: var(--acento); stroke-width: 5; }
+  #viagem .no text { font: 700 22px var(--txt); text-anchor: middle; fill: var(--tinta); }
+  #viagem .no .em { font-size: 54px; }
+  #viagem .no small, #viagem .no .sub { font: 500 16px var(--mono); fill: var(--cinza); }
+  #viagem .cabo { fill: none; stroke: var(--linha); stroke-width: 6; stroke-dasharray: 12 10; }
+  #viagem .pacote { fill: var(--quente); }
+  #viagem .bts { left: 96px; top: 720px; display: flex; gap: 16px; }
+  #viagem .tempo { left: 900px; top: 718px; width: 604px; font: 600 26px/1.3 var(--txt); color: var(--acento); }
+  /* simulação mirai */
+  #zumbi .rede { left: 96px; top: 270px; width: 900px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 12px; }
+  #zumbi .cam { aspect-ratio: 1; background: var(--branco); border: 2px solid var(--tinta); display: grid; place-items: center; font-size: 34px; transition: .35s var(--mola); position: relative; }
+  #zumbi .cam.inf { background: #2A0D10; border-color: var(--perigo); scale: 1.08; animation: treme .3s; }
+  #zumbi .cam.prot { background: #E2F4EA; border-color: var(--ok); }
+  #zumbi .lado { left: 1050px; top: 270px; width: 454px; display: flex; flex-direction: column; gap: 16px; }
+  #zumbi .site { padding: 24px; text-align: center; font: 700 26px/1.3 var(--txt); transition: .4s; }
+  #zumbi .site.caiu { background: #FBE4E5; border-color: var(--perigo); color: var(--perigo); animation: treme .4s 3; }
+  #zumbi .cont { font: 400 90px/1 var(--tit); color: var(--perigo); }
+  #zumbi .raio { position: absolute; height: 3px; background: var(--perigo); transform-origin: left; pointer-events: none; animation: dispara .6s ease-out forwards; z-index: 5; }
+  @keyframes dispara { from { scale: 0 1; opacity: 1; } to { scale: 1 1; opacity: 0; } }
+  #pergunta h1 { left: 96px; top: 280px; width: 1400px; font-size: 140px; }
+  #fim h1 { left: 96px; top: 280px; }
+  #fim .lista { left: 900px; top: 300px; width: 604px; }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 01" data-tema="papel">
+<div id="stage">
+
+  <!-- 1 CAPA -->
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <div class="bg"><img src="img/capa.svg" alt=""></div><div class="veu"></div><canvas class="rede" id="rede" width="1600" height="900"></canvas>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 01</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>COISAS QUE</span><span class="en destaque" style="--d:350">CONVERSAM</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> o que é IoT e onde ela já está na sua vida" data-atraso="900"></div>
+  </section>
+
+  <!-- 2 GANCHO -->
+  <section class="slide" id="gancho" data-nome="Sua casa acordou">
+    <header class="cab"><span class="cod">// simulação · 06:30</span><h2 class="tit enx">Sua casa acordou antes de você</h2></header>
+    <div class="relogio en" style="--d:200"><span class="rot">horário</span><b id="hora">06:29</b><button class="btn pri" id="acordar">▶ Despertar</button><p class="texto" style="margin-top:24px">Ninguém tocou em nada.<br>As <b>coisas</b> conversaram sozinhas.</p></div>
+    <div class="itens">
+      <div class="disp cx" data-t="0"><div class="icw" data-ic="relogio"></div><div><h3>Despertador</h3><p>aguardando…</p></div></div>
+      <div class="disp cx" data-t="1"><div class="icw" data-ic="lampada"></div><div><h3>Luz do quarto</h3><p>apagada</p></div></div>
+      <div class="disp cx" data-t="2"><div class="icw" data-ic="raio"></div><div><h3>Cafeteira</h3><p>desligada</p></div></div>
+      <div class="disp cx" data-t="3"><div class="icw" data-ic="nuvem"></div><div><h3>Previsão do tempo</h3><p>sem dados</p></div></div>
+      <div class="disp cx" data-t="4"><div class="icw" data-ic="celular"></div><div><h3>Celular</h3><p>silencioso</p></div></div>
+      <div class="disp cx" data-t="5"><div class="icw" data-ic="olho"></div><div><h3>Câmera da porta</h3><p>vigiando</p></div></div>
+    </div>
+  </section>
+
+  <!-- 3 ROTEIRO -->
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><b>01</b><h3>O que é IoT?</h3><p>A ideia em 1 minuto.</p></div>
+      <div class="card canto pop" style="--d:220"><b>02</b><h3>Em casa e em você</h3><p>Residencial e pessoal.</p></div>
+      <div class="card canto pop" style="--d:340"><b>03</b><h3>Na indústria</h3><p>IoT x IIoT.</p></div>
+      <div class="card canto pop" style="--d:460"><b>04</b><h3>No mundo</h3><p>Cidades, carros e riscos.</p></div>
+    </div>
+    <p class="texto en" style="left:96px;top:720px;--d:700">Cada bloco termina com um <b class="destaque">quiz valendo pontos</b>. Fique atento! 👀</p>
+  </section>
+
+  <!-- 4 BLOCO 01 -->
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">O que é <span class="destaque">IoT?</span></h2>
+    <figure class="foto zoom" style="--d:300;margin:0"><img src="img/sentidos.svg" alt=""></figure>
+  </section>
+
+  <!-- 5 EQUAÇÃO -->
+  <section class="slide" id="equacao" data-nome="A receita">
+    <header class="cab"><span class="cod">// 01 · a receita</span><h2 class="tit enx">IoT em uma conta</h2></header>
+    <div class="eq">
+      <div class="pc card canto" data-s="1"><div class="icw" data-ic="caneta"></div><h3>Coisa</h3><p>lâmpada, geladeira, vaca, trator…</p></div>
+      <div class="op" data-s="2">+</div>
+      <div class="pc card canto" data-s="2"><div class="icw" data-ic="olho"></div><h3>Sensor</h3><p>o "olho" que mede o mundo</p></div>
+      <div class="op" data-s="3">+</div>
+      <div class="pc card canto" data-s="3"><div class="icw" data-ic="nuvem"></div><h3>Internet</h3><p>para contar o que viu</p></div>
+    </div>
+    <p class="frase" data-s="4">= <b class="destaque">Internet das Coisas</b>: objetos comuns que <u>sentem</u>, <u>conversam</u> e <u>agem</u> sozinhos.</p>
+  </section>
+
+  <!-- 6 ROBÔ -->
+  <section class="slide" id="robo" data-nome="Como um corpo">
+    <header class="cab"><span class="cod">// 01 · analogia</span><h2 class="tit enx">Todo dispositivo IoT é um "corpo"</h2></header>
+    <figure class="foto zoom" style="--d:200;margin:0"><img src="img/sentidos.svg" alt=""><span class="tag">sente · pensa · age · avisa</span></figure>
+    <ul class="lista">
+      <li data-s="1"><b>Sensores</b> = os sentidos 👀 (temperatura, luz, movimento)</li>
+      <li data-s="2"><b>Processador</b> = o cérebro 🧠 (decide o que fazer)</li>
+      <li data-s="3"><b>Atuadores</b> = os músculos 💪 (liga motor, abre porta)</li>
+      <li data-s="4"><b>Conectividade</b> = a boca e o ouvido 📡 (Wi‑Fi, Bluetooth)</li>
+    </ul>
+  </section>
+
+  <!-- 7 TERMOSTATO -->
+  <section class="slide" id="termostato" data-nome="Simulação: ar-condicionado">
+    <header class="cab"><span class="cod">// simulação · sente → pensa → age</span><h2 class="tit enx">Você é o sol ☀️ — arraste!</h2></header>
+    <div class="painel cx en" style="--d:200"><span class="rot">sensor de temperatura</span><div class="temp" id="tval">24°C</div>
+      <input type="range" id="trange" min="15" max="40" value="24">
+      <p class="texto">Regra do cérebro: <b>SE</b> passar de <b class="destaque">28°C</b>, <b>ENTÃO</b> liga o ar.</p></div>
+    <div class="ar cx en" id="ar" style="--d:350"><div class="icw" data-ic="repete"></div><div><span class="rot">atuador</span><div class="grande" id="arTxt">Ar desligado</div></div></div>
+    <div class="log en" id="tlog" style="--d:500"><div>&gt; sistema pronto. aguardando sensor…</div></div>
+  </section>
+
+
+  <!-- VIAGEM DA MENSAGEM -->
+  <section class="slide" id="viagem" data-nome="Simulação: a viagem da mensagem">
+    <header class="cab"><span class="cod">// simulação · aperte a campainha</span><h2 class="tit enx">A viagem de uma mensagem</h2></header>
+    <svg class="mapa" viewBox="0 0 1408 420">
+      <path class="cabo" id="cabo" d="M130 210 C 300 60, 400 60, 480 210 S 700 360, 800 210 S 1100 60, 1270 210"/>
+      <g class="no" data-n="0" transform="translate(130,210)"><rect x="-110" y="-80" width="220" height="160" rx="18"/><text class="em" y="-6">🔔</text><text y="40">Campainha</text><text class="sub" y="64">sensor de toque</text></g>
+      <g class="no" data-n="1" transform="translate(480,210)"><rect x="-110" y="-80" width="220" height="160" rx="18"/><text class="em" y="-6">📶</text><text y="40">Roteador Wi‑Fi</text><text class="sub" y="64">a "porta" da casa</text></g>
+      <g class="no" data-n="2" transform="translate(800,210)"><rect x="-110" y="-80" width="220" height="160" rx="18"/><text class="em" y="-6">☁️</text><text y="40">Nuvem</text><text class="sub" y="64">o "correio central"</text></g>
+      <g class="no" data-n="3" transform="translate(1270,210)"><rect x="-110" y="-80" width="220" height="160" rx="18"/><text class="em" y="-6">📱</text><text y="40">Seu celular</text><text class="sub" y="64">em qualquer lugar</text></g>
+      <circle class="pacote" id="pacote" r="16" cx="130" cy="210" opacity="0"/>
+    </svg>
+    <div class="bts"><button class="btn pri" id="vTocar">🔔 Tocar campainha</button><button class="btn" id="vLento">🐢 Câmera lenta</button></div>
+    <div class="tempo" id="vMsg">A mensagem viaja quase na velocidade da luz ⚡</div>
+  </section>
+
+  <!-- 8 HISTÓRIA -->
+  <section class="slide" id="historia" data-nome="Uma história curiosa">
+    <header class="cab"><span class="cod">// 01 · história</span><h2 class="tit enx">Começou com um refrigerante</h2></header>
+    <div class="linha"></div>
+    <div class="ev" style="left:96px" data-s="1"><b>1982</b><p>Alunos da Carnegie Mellon ligam uma <b>máquina de Coca‑Cola</b> na rede para saber se tinha lata gelada.</p></div>
+    <div class="ev" style="left:436px" data-s="2"><b>1990</b><p>Uma <b>torradeira</b> é ligada e desligada pela internet numa feira.</p></div>
+    <div class="ev" style="left:776px" data-s="3"><b>1999</b><p>Kevin Ashton cria o nome <b>"Internet das Coisas"</b>.</p></div>
+    <div class="ev" style="left:1116px;width:390px" data-s="4"><b>HOJE</b><p>Cerca de <b>21 bilhões</b> de coisas conectadas — mais que o dobro de pessoas na Terra.</p></div>
+  </section>
+
+  <!-- 9 NÚMEROS -->
+  <section class="slide" id="numeros" data-nome="Em números">
+    <header class="cab"><span class="cod">// 01 · tamanho</span><h2 class="tit enx">Isso é grande. Muito grande.</h2></header>
+    <div class="grade3">
+      <div class="card canto pop" style="--d:100"><b data-conta="21">0<small> bi</small></b><p>dispositivos IoT conectados no mundo (2025)</p></div>
+      <div class="card canto pop" style="--d:250"><b data-conta="8">0<small> bi</small></b><p>pessoas no planeta. As coisas já ganharam!</p></div>
+      <div class="card canto pop" style="--d:400"><b data-conta="38">0<small> bi</small></b><p>dispositivos previstos para 2030</p></div>
+    </div>
+    <p class="texto en" style="left:96px;top:740px;--d:700">Fonte: IoT Analytics, State of IoT 2026. Números arredondados.</p>
+  </section>
+
+  <!-- 10 QUIZ 1 -->
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"O que transforma um objeto comum em IoT?","o":["Ser caro","Ter sensor + internet","Ter tela colorida","Ser feito de metal"],"c":1,"e":"Coisa + sensor + internet. Não precisa de tela nem ser caro!"},
+      {"p":"No \"corpo\" do dispositivo, o atuador é…","o":["O olho","O cérebro","O músculo","A boca"],"c":2,"e":"Atuador é quem AGE: liga motor, acende luz, abre porta."},
+      {"p":"Qual foi um dos primeiros objetos ligados à rede?","o":["Uma geladeira","Uma máquina de refrigerante","Um carro","Um celular"],"c":1,"e":"1982: máquina de Coca‑Cola na Carnegie Mellon!"}]'></div>
+  </section>
+
+  <!-- 11 BLOCO 02 -->
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">Em casa<br><span class="destaque">e em você</span></h2>
+    <figure class="foto zoom" style="--d:300;margin:0"><img src="img/casa.svg" alt=""></figure>
+  </section>
+
+  <!-- 12 CASA -->
+  <section class="slide" id="casa" data-nome="Casa inteligente">
+    <header class="cab"><span class="cod">// 02 · residencial · clique!</span><h2 class="tit enx">Controle a casa</h2></header>
+    <figure class="foto zoom" style="--d:200;margin:0"><img src="img/casa.svg" alt=""><span class="tag">automação residencial</span></figure>
+    <div class="cenas en" style="--d:300"><button class="btn" data-cena="sair">🚪 Saí de casa</button><button class="btn" data-cena="cinema">🍿 Modo cinema</button><button class="btn" data-cena="dormir">🌙 Dormir</button></div>
+    <div class="disps en" style="--d:400">
+      <div class="disp cx" data-d="luz"><div class="icw" data-ic="lampada"></div><div><h3>Luzes</h3><p>apagadas</p></div></div>
+      <div class="disp cx" data-d="porta"><div class="icw" data-ic="selo"></div><div><h3>Fechadura</h3><p>aberta</p></div></div>
+      <div class="disp cx" data-d="tv"><div class="icw" data-ic="quadro"></div><div><h3>TV</h3><p>desligada</p></div></div>
+      <div class="disp cx" data-d="alarme"><div class="icw" data-ic="olho"></div><div><h3>Alarme</h3><p>desarmado</p></div></div>
+    </div>
+    <div class="msg" id="casaMsg">Clique num aparelho ou numa cena ☝️</div>
+  </section>
+
+  <!-- 13 PULSO -->
+  <section class="slide" id="pulso" data-nome="IoT pessoal">
+    <header class="cab"><span class="cod">// 02 · pessoal · wearables</span><h2 class="tit enx">O computador no seu pulso</h2></header>
+    <figure class="foto zoom" style="--d:200;margin:0"><img src="img/pessoal.svg" alt=""></figure>
+    <div class="watch en" style="--d:300"><span class="rot" style="color:#8A908B">batimentos</span><div class="bpm"><span id="bpm">72</span><small> bpm ♥</small></div><canvas id="ecg" width="720" height="300"></canvas><div class="alerta" id="alerta"></div></div>
+    <div class="ctl en" style="--d:450"><button class="btn" data-ritmo="72">🛋️ Descansando</button><button class="btn" data-ritmo="125">🏃 Correndo</button><button class="btn" data-ritmo="175">⚠️ Algo errado</button><p>O relógio <b>sente</b>, <b>pensa</b> e <b>avisa</b> — até liga para a emergência.</p></div>
+  </section>
+
+  <!-- 14 JOGO -->
+  <section class="slide" id="jogo" data-nome="É IoT ou não?">
+    <header class="cab"><span class="cod">// jogo rápido</span><h2 class="tit enx">É IoT ou não é?</h2></header>
+    <div class="carta canto"><div class="icw" id="jIc" data-ic="lampada"></div><h3 id="jTxt"></h3></div>
+    <div class="bts"><button class="btn" id="jSim" style="border-color:var(--ok)">✔ É IoT</button><button class="btn" id="jNao" style="border-color:var(--perigo)">✘ Não é</button></div>
+    <div class="pt"><span class="rot">acertos</span><b id="jPt">0</b><span class="rot" id="jN">1/6</span></div>
+    <div class="res" id="jRes"></div>
+    <div hidden id="icBank"><span data-ic="pasta"></span><span data-ic="repete"></span><span data-ic="alvo"></span><span data-ic="codigo"></span><span data-ic="lampada"></span><span data-ic="olho"></span></div>
+  </section>
+
+  <!-- 15 QUIZ 2 -->
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"\"Modo cinema\" que apaga luzes e liga a TV é um exemplo de…","o":["IoT industrial","Automação residencial","Rede social","Jogo"],"c":1,"e":"Várias coisas da casa agindo juntas = automação residencial."},
+      {"p":"Um smartwatch que mede batimentos é IoT…","o":["Pessoal","Industrial","Agrícola","Nenhuma"],"c":0,"e":"Wearables (vestíveis) são a IoT pessoal."},
+      {"p":"Uma lanterna comum de pilha é IoT?","o":["Sim","Não"],"c":1,"e":"Sem sensor e sem internet, é só uma lanterna. 🔦"}]'></div>
+  </section>
+
+  <!-- 16 BLOCO 03 -->
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">Na <span class="destaque">indústria</span></h2>
+    <figure class="foto zoom" style="--d:300;margin:0"><img src="img/industria.svg" alt=""></figure>
+  </section>
+
+  <!-- 17 COMPARA -->
+  <section class="slide" id="compara" data-nome="IoT x IIoT">
+    <header class="cab"><span class="cod">// 03 · comparação</span><h2 class="tit enx">IoT x IIoT</h2></header>
+    <div class="col cx" style="left:96px" data-s="1"><h3>IoT <small style="font-size:28px;color:var(--cinza)">(do dia a dia)</small></h3><ul class="lista"><li>Conforto e praticidade</li><li>Se falhar: a luz não acende 😅</li><li>Casa, relógio, carro</li></ul></div>
+    <div class="col cx" style="left:824px;border-color:var(--quente)" data-s="2"><h3 style="color:var(--quente)">IIoT <small style="font-size:28px;color:var(--cinza)">(Industrial)</small></h3><ul class="lista"><li>Produção, economia e segurança</li><li>Se falhar: a fábrica para 💸</li><li>Máquinas, fazendas, energia</li></ul></div>
+    <p class="texto" data-s="3" style="left:96px;top:740px">O "I" a mais é de <b class="destaque">Industrial</b> — a base da <b>Indústria 4.0</b>.</p>
+  </section>
+
+  <!-- 18 FÁBRICA -->
+  <section class="slide" id="fabrica" data-nome="Simulação: a máquina vai quebrar?">
+    <header class="cab"><span class="cod">// simulação · manutenção preditiva</span><h2 class="tit enx">A máquina vai quebrar?</h2></header>
+    <div class="grafico cx en" style="--d:200"><canvas id="vib" width="1720" height="720"></canvas></div>
+    <div class="lado en" style="--d:350">
+      <div class="status cx" id="fStatus">✅ Motor funcionando</div>
+      <button class="btn pri" id="fIni">▶ Ligar a fábrica</button>
+      <button class="btn" id="fPara">🔧 Parar para manutenção</button>
+      <p class="texto" style="font-size:21px">Linha vermelha = limite de vibração. O sensor avisa <b>antes</b> de quebrar.</p>
+    </div>
+    <p class="legenda" id="fLeg">Sensor de vibração no motor → envia dados a cada segundo.</p>
+  </section>
+
+  <!-- 19 AGRO -->
+  <section class="slide" id="agro" data-nome="IoT no campo">
+    <header class="cab"><span class="cod">// 03 · agro brasileiro</span><h2 class="tit enx">A plantação que pede água</h2></header>
+    <figure class="foto zoom" style="--d:200;margin:0"><img src="img/industria.svg" alt=""></figure>
+    <div class="solo cx en" style="--d:300"><span class="rot">umidade do solo</span><div class="grande"><span id="umi">60</span>%</div><div class="barra"><span id="umiB" style="width:60%"></span></div>
+      <div style="display:flex;gap:12px"><button class="btn" id="sol">☀️ Dia de sol</button><button class="btn" id="chuva">🌧️ Chuva</button></div></div>
+    <div class="gotas log" id="agLog" style="height:180px"><div>&gt; irrigação: DESLIGADA (solo ok)</div></div>
+  </section>
+
+  <!-- 20 QUIZ 3 -->
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"O que significa o segundo \"I\" de IIoT?","o":["Internet","Inteligente","Industrial","Importante"],"c":2,"e":"IIoT = Industrial Internet of Things."},
+      {"p":"Manutenção preditiva é…","o":["Consertar depois que quebra","Prever a falha antes que aconteça","Trocar a máquina todo ano","Desligar a fábrica"],"c":1,"e":"Sensores mostram sinais de problema ANTES da quebra."},
+      {"p":"No campo, um sensor de umidade serve para…","o":["Ligar a irrigação na hora certa","Contar vacas","Tirar fotos","Chamar o veterinário"],"c":0,"e":"Água só quando precisa: economia e plantação feliz. 🌱"}]'></div>
+  </section>
+
+  <!-- 21 BLOCO 04 -->
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">No <span class="destaque">mundo</span></h2>
+    <figure class="foto zoom" style="--d:300;margin:0"><img src="img/cidade.svg" alt=""></figure>
+  </section>
+
+  <!-- 22 CIDADE -->
+  <section class="slide" id="cidade" data-nome="Cidades inteligentes">
+    <header class="cab"><span class="cod">// 04 · aplicações</span><h2 class="tit enx">A cidade também é uma "coisa"</h2></header>
+    <figure class="foto zoom" style="--d:200;margin:0"><img src="img/cidade.svg" alt=""></figure>
+    <div class="grade2">
+      <div class="card canto" data-s="1"><div class="icw" data-ic="relogio"></div><h3>Semáforo esperto</h3><p>Fica verde mais tempo onde tem trânsito.</p></div>
+      <div class="card canto" data-s="2"><div class="icw" data-ic="alvo"></div><h3>Lixeira que avisa</h3><p>O caminhão só passa quando está cheia.</p></div>
+      <div class="card canto" data-s="3"><div class="icw" data-ic="foguete"></div><h3>Carro conectado</h3><p>Chama socorro sozinho num acidente.</p></div>
+      <div class="card canto" data-s="4"><div class="icw" data-ic="lampada"></div><h3>Poste econômico</h3><p>Acende mais forte só quando passa gente.</p></div>
+    </div>
+  </section>
+
+  <!-- 23 MIRAI -->
+  <section class="slide" id="mirai" data-nome="O lado sombrio">
+    <header class="cab"><span class="cod">// 04 · cuidado!</span><h2 class="tit enx">Quando as coisas atacam</h2></header>
+    <div class="alerta en glitch" style="--d:200"><b data-scr>MIRAI · 2016</b><p>Hackers invadiram <b>centenas de milhares de câmeras e roteadores</b> com senha de fábrica ("admin/admin") e derrubaram sites gigantes por horas.</p></div>
+    <ul class="lista">
+      <li data-s="1">Troque a <b>senha de fábrica</b> 🔑</li>
+      <li data-s="2">Atualize o aparelho 🔄</li>
+      <li data-s="3">Só compre de marca confiável ✅</li>
+      <li data-s="4">Conectado = pode ser invadido ⚠️</li>
+    </ul>
+  </section>
+
+
+  <!-- SIMULAÇÃO MIRAI -->
+  <section class="slide" id="zumbi" data-nome="Simulação: exército zumbi">
+    <header class="cab"><span class="cod">// simulação · você é o hacker 😈</span><h2 class="tit enx">O exército de câmeras zumbis</h2></header>
+    <div class="rede" id="zRede"></div>
+    <div class="lado">
+      <div class="cx" style="padding:20px 24px"><span class="rot">câmeras invadidas</span><div class="cont" id="zN">0</div></div>
+      <div class="site cx" id="zSite">🌐 Site famoso: no ar ✅</div>
+      <button class="btn" id="zInv" style="border-color:var(--perigo)">😈 Testar "admin/admin"</button>
+      <button class="btn pri" id="zProt">🔐 Repetir com senhas trocadas</button>
+    </div>
+  </section>
+
+  <!-- 24 QUIZ 4 -->
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Por que a botnet Mirai conseguiu invadir tantas câmeras?","o":["Eram muito caras","Usavam senha de fábrica","Não tinham internet","Eram de brinquedo"],"c":1,"e":"Senha padrão nunca trocada = porta aberta."},
+      {"p":"Uma lixeira que avisa quando está cheia é exemplo de…","o":["Cidade inteligente","IoT pessoal","Jogo","Rede social"],"c":0,"e":"Smart city: a cidade usando sensores para economizar."},
+      {"p":"Qual a melhor primeira atitude ao instalar uma câmera Wi‑Fi?","o":["Postar o vídeo","Trocar a senha padrão","Desligar o roteador","Nada"],"c":1,"e":"Senha forte e única logo no primeiro dia! 🔐"}]'></div>
+  </section>
+
+  <!-- 25 DEVCODE -->
+  <section class="slide" id="devcode" data-nome="Mão na massa no DevCode">
+    <header class="cab"><span class="cod">// mão na massa · devcode</span><h2 class="tit enx">Sua 1ª lâmpada "inteligente"</h2></header>
+<pre class="code en" style="--d:200"><span class="c">&lt;!-- index.html — DIGITE no DevCode --&gt;</span>
+&lt;<span class="k">div</span> id=<span class="s">"lampada"</span> style=<span class="s">"width:100px;height:100px;background:gray"</span>&gt;&lt;/<span class="k">div</span>&gt;
+&lt;<span class="k">button</span> onclick=<span class="s">"apertar()"</span>&gt;Liga/Desliga&lt;/<span class="k">button</span>&gt;
+
+&lt;<span class="k">script</span>&gt;
+  <span class="k">let</span> ligada = <span class="n">false</span>         <span class="c">// estado da coisa</span>
+  <span class="k">function</span> <span class="f">apertar</span>() {
+    ligada = !ligada                <span class="c">// inverte</span>
+    <span class="k">const</span> l = document.<span class="f">getElementById</span>(<span class="s">"lampada"</span>)
+    l.style.background =
+      ligada ? <span class="s">"gold"</span> : <span class="s">"gray"</span>     <span class="c">// age!</span>
+  }
+&lt;/<span class="k">script</span>&gt;</pre>
+    <div class="prev cx en" style="--d:400"><span class="rot">resultado ao vivo</span><div class="lamp" id="lamp"></div><button class="btn pri" id="lampBt">Liga / Desliga</button></div>
+    <p class="passos en" style="--d:600">1. <b>DevCode</b> → projeto <b>HTML, CSS e JS</b> → 2. Abra o <code>index.html</code> → 3. <b>Digite</b> (aqui não tem colar! 😉) → 4. <b>▶ Executar (F5)</b> e responda a pergunta 🎉</p>
+  </section>
+
+  <!-- 26 PERGUNTA -->
+  <section class="slide liso" id="pergunta" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Olhe ao redor:</span><span class="en destaque" style="--d:250;display:block">o que aqui virar IoT?</span></h1>
+    <p class="texto en" style="left:96px;top:700px;width:1300px;--d:600">Desafio: escolha 1 objeto da sala e escreva seu <b>sensor</b>, seu <b>atuador</b> e a <b>regra</b> "SE… ENTÃO…". ⏱️ 10 minutos.</p>
+  </section>
+
+  <!-- 27 FIM -->
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">IoT = coisa + sensor + internet</li>
+      <li class="enr" style="--d:420">Sente → pensa → age → avisa</li>
+      <li class="enr" style="--d:540">Casa, pessoa, indústria, cidade</li>
+      <li class="enr" style="--d:660">Próxima aula: o <b>hardware</b> 🔌</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const parar = e => e.stopPropagation();
+// impede que cliques/teclas nos controles avancem o slide
+$$("button, input").forEach(b => { ["click", "pointerdown", "pointerup", "touchstart", "mousedown"].forEach(t => b.addEventListener(t, parar)); b.addEventListener("keydown", parar); });
+function addLog(el, txt, cls = "") { const d = document.createElement("div"); d.className = cls; d.textContent = "> " + txt; el.appendChild(d); while (el.children.length > 7) el.firstChild.remove(); }
+function confete(slide) { const c = ["#0A8A94", "#C26A00", "#D7141D", "#111214", "#FFD24A"]; for (let i = 0; i < 60; i++) { const s = document.createElement("i"); s.className = "confete"; s.style.cssText = `left:${200 + Math.random() * 1200}px;top:${-40 - Math.random() * 200}px;background:${c[i % 5]};--x:${(Math.random() - .5) * 400}px;--r:${Math.random() * 720}deg;animation-delay:${Math.random() * .4}s`; slide.appendChild(s); setTimeout(() => s.remove(), 2200); } }
+
+/* ---- QUIZ genérico ---- */
+$$("[data-quiz]").forEach(qz => {
+  const qs = JSON.parse(qz.dataset.quiz); let pts = 0;
+  qz.innerHTML = `<div class="placar"><span>0</span><small>/${qs.length} acertos</small></div>` + qs.map((q, i) => `<div class="q${i ? "" : " at"}"><h3>${i + 1}. ${q.p}</h3><div class="ops">${q.o.map((o, j) => `<button class="op" data-j="${j}"><i>${"ABCD"[j]}</i>${o}</button>`).join("")}</div><div class="exp">💡 ${q.e}</div><button class="btn pri prox">${i < qs.length - 1 ? "Próxima →" : "Ver resultado"}</button></div>`).join("") + `<div class="fim"><b>0/${qs.length}</b><p></p></div>`;
+  $$(".q", qz).forEach((qe, i) => {
+    $$(".op", qe).forEach(b => b.onclick = e => { e.stopPropagation(); if (qe.classList.contains("resp")) return; qe.classList.add("resp"); const ok = +b.dataset.j === qs[i].c; b.classList.add(ok ? "certo" : "errado"); $$(".op", qe)[qs[i].c].classList.add("certo"); if (ok) { pts++; $(".placar span", qz).textContent = pts; } });
+    $(".prox", qe).onclick = e => { e.stopPropagation(); qe.classList.remove("at"); const n = $$(".q", qz)[i + 1]; if (n) n.classList.add("at"); else { const f = $(".fim", qz); f.classList.add("at"); $("b", f).textContent = `${pts}/${qs.length}`; $("p", f).textContent = pts === qs.length ? "Gabaritou! 🏆 Você manda bem." : pts ? "Boa! Revise o que errou e segue o jogo. 💪" : "Errar faz parte. Vamos revisar juntos! 🤝"; if (pts === qs.length) confete(qz.closest(".slide")); } };
+  });
+});
+
+/* ---- GANCHO: casa acorda ---- */
+const acoes = [["tocando música calma 🎵", 600], ["acendendo devagar…", 1300], ["passando café ☕", 2100], ["vai chover: leve guarda-chuva ☔", 2900], ["agenda: aula de IoT às 8h", 3600], ["ninguém na porta ✔", 4300]];
+let tGancho = [];
+$("#acordar").onclick = e => { e.stopPropagation(); tGancho.forEach(clearTimeout); $$("#gancho .disp").forEach(d => { d.classList.remove("lig"); }); $("#hora").textContent = "06:30";
+  $$("#gancho .disp").forEach((d, i) => tGancho.push(setTimeout(() => { d.classList.add("lig"); $("p", d).textContent = acoes[i][0]; }, acoes[i][1]))); };
+Deck.on("gancho", { entra() { $("#hora").textContent = "06:29"; $$("#gancho .disp").forEach(d => d.classList.remove("lig")); } });
+
+/* ---- TERMOSTATO ---- */
+let arLig = false;
+$("#trange").oninput = e => { const t = +e.target.value; $("#tval").textContent = t + "°C"; $("#tval").style.color = t > 28 ? "var(--perigo)" : t < 18 ? "var(--frio)" : "var(--tinta)";
+  const log = $("#tlog"); const deve = t > 28;
+  if (deve !== arLig) { arLig = deve; $("#ar").classList.toggle("lig", deve); $("#arTxt").textContent = deve ? "Ar LIGADO ❄️" : "Ar desligado"; addLog(log, `sensor leu ${t}°C → ${deve ? "acima de 28 → LIGAR AR" : "ok → DESLIGAR AR"}`, deve ? "w" : ""); addLog(log, `celular avisado: "ar ${deve ? "ligado" : "desligado"}" 📱`); }
+};
+
+/* ---- CASA ---- */
+const estados = { luz: ["apagadas", "acesas 💡"], porta: ["aberta", "trancada 🔒"], tv: ["desligada", "ligada 📺"], alarme: ["desarmado", "ARMADO 🚨"] };
+const casa = { luz: 0, porta: 0, tv: 0, alarme: 0 };
+function pinta() { $$("#casa .disp").forEach(d => { const k = d.dataset.d; d.classList.toggle("lig", !!casa[k]); $("p", d).textContent = estados[k][casa[k]]; }); }
+$$("#casa .disp").forEach(d => d.onclick = e => { e.stopPropagation(); casa[d.dataset.d] ^= 1; pinta(); $("#casaMsg").textContent = `Você mandou um comando pela internet → ${$("h3", d).textContent} ${estados[d.dataset.d][casa[d.dataset.d]]}`; });
+const cenas = { sair: [{ luz: 0, porta: 1, tv: 0, alarme: 1 }, "Saiu de casa: tudo desligado, porta trancada e alarme armado. 🔐"], cinema: [{ luz: 0, porta: 1, tv: 1, alarme: 0 }, "Modo cinema: luzes apagam e a TV liga. 🍿"], dormir: [{ luz: 0, porta: 1, tv: 0, alarme: 1 }, "Boa noite: 1 toque e 4 aparelhos obedecem. 🌙"] };
+$$("#casa [data-cena]").forEach(b => b.onclick = e => { e.stopPropagation(); const [s, m] = cenas[b.dataset.cena]; Object.keys(s).forEach((k, i) => setTimeout(() => { casa[k] = s[k]; pinta(); }, i * 250)); $("#casaMsg").textContent = m; });
+
+/* ---- PULSO / ECG ---- */
+let bpmAlvo = 72, bpm = 72, fase = 0, ecgRAF; const cv = $("#ecg"), cx = cv.getContext("2d"); let pts = new Array(240).fill(150);
+function ecg() { bpm += (bpmAlvo - bpm) * .02; $("#bpm").textContent = Math.round(bpm);
+  fase += bpm / 60 / 60; const p = fase % 1; let y = 150; if (p < .04) y = 150 - 20 * Math.sin(p / .04 * Math.PI); else if (p > .1 && p < .12) y = 175; else if (p >= .12 && p < .15) y = 40; else if (p >= .15 && p < .18) y = 200; else if (p > .3 && p < .4) y = 150 - 30 * Math.sin((p - .3) / .1 * Math.PI);
+  pts.push(y); pts.shift(); cx.clearRect(0, 0, 720, 300); cx.lineWidth = 6; cx.strokeStyle = bpm > 150 ? "#FF7A90" : "#7CF0C0"; cx.beginPath(); pts.forEach((v, i) => i ? cx.lineTo(i * 3, v) : cx.moveTo(0, v)); cx.stroke();
+  $("#alerta").textContent = bpm > 150 ? "⚠ ALERTA! enviando aviso para a família e o médico…" : bpm > 110 ? "🏃 treino detectado: +1 meta de exercício" : "";
+  ecgRAF = requestAnimationFrame(ecg); }
+$$("[data-ritmo]").forEach(b => b.onclick = e => { e.stopPropagation(); bpmAlvo = +b.dataset.ritmo; });
+Deck.on("pulso", { entra() { cancelAnimationFrame(ecgRAF); ecg(); }, sai() { cancelAnimationFrame(ecgRAF); } });
+
+/* ---- JOGO É IoT? ---- */
+const cartas = [["Geladeira que avisa no celular que o leite acabou", 1, "pasta", "Sente (o leite) e avisa pela internet."], ["Liquidificador comum", 0, "repete", "Sem sensor nem internet. Só gira. 😄"], ["Coleira que mostra onde o cachorro está no mapa", 1, "alvo", "GPS + internet = IoT pet!"], ["Calculadora de bolso", 0, "codigo", "Calcula, mas não se conecta a nada."], ["Lâmpada que você liga falando com a Alexa", 1, "lampada", "Recebe comando pela rede e age."], ["Brinco de identificação do boi com sensor de temperatura", 1, "olho", "IoT no agro: monitora a saúde do gado."]];
+let ji = 0, jp = 0, jTrav = false;
+function jMostra() { const c = cartas[ji]; $("#jTxt").textContent = c[0]; $("#jN").textContent = `${ji + 1}/${cartas.length}`; $("#jRes").textContent = ""; jTrav = false; $("#jIc").innerHTML = $(`#icBank [data-ic="${c[2]}"]`).innerHTML; $(".carta").classList.remove("pop"); void $(".carta").offsetWidth; $(".carta").classList.add("pop"); }
+function jResp(v) { if (jTrav) return; jTrav = true; const c = cartas[ji], ok = v === c[1]; if (ok) jp++; $("#jPt").textContent = jp; $("#jRes").innerHTML = (ok ? "✅ <b>Acertou!</b> " : "❌ <b>Ops!</b> ") + c[3]; $("#jRes").style.color = ok ? "var(--ok)" : "var(--perigo)";
+  setTimeout(() => { ji++; if (ji < cartas.length) jMostra(); else { $("#jTxt").textContent = `Fim! ${jp}/${cartas.length} 🎯`; if (jp === cartas.length) confete($("#jogo")); } }, 1900); }
+$("#jSim").onclick = e => { e.stopPropagation(); jResp(1); }; $("#jNao").onclick = e => { e.stopPropagation(); jResp(0); };
+Deck.on("jogo", { entra() { ji = 0; jp = 0; $("#jPt").textContent = 0; jMostra(); } });
+
+/* ---- FÁBRICA ---- */
+const vc = $("#vib"), vx = vc.getContext("2d"); let vib = [], fT, desg = 0, quebrou = false;
+function desenhaVib() { vx.clearRect(0, 0, 1720, 720); vx.strokeStyle = "#D6D6D0"; vx.lineWidth = 2; for (let y = 0; y < 720; y += 120) { vx.beginPath(); vx.moveTo(0, y); vx.lineTo(1720, y); vx.stroke(); }
+  vx.setLineDash([20, 14]); vx.strokeStyle = "#D7141D"; vx.lineWidth = 5; vx.beginPath(); vx.moveTo(0, 200); vx.lineTo(1720, 200); vx.stroke(); vx.setLineDash([]);
+  vx.fillStyle = "#D7141D"; vx.font = "700 34px JetBrains Mono"; vx.fillText("LIMITE", 20, 185);
+  vx.strokeStyle = "#0A8A94"; vx.lineWidth = 6; vx.beginPath(); vib.forEach((v, i) => { const x = i * 1720 / 80, y = 680 - v * 6; i ? vx.lineTo(x, y) : vx.moveTo(x, y); }); vx.stroke(); }
+function passo() { desg += .9 + Math.random() * .6; const v = 15 + desg * .9 + Math.random() * 8; vib.push(v); if (vib.length > 80) vib.shift(); desenhaVib();
+  const st = $("#fStatus");
+  if (v > 80 && !quebrou) { quebrou = true; clearInterval(fT); st.className = "status cx ruim"; st.textContent = "💥 QUEBROU! Fábrica parada por 3 dias. Prejuízo enorme."; $("#fLeg").textContent = "Moral: o sensor avisou… mas ninguém ouviu."; }
+  else if (v > 60 && !quebrou) { st.className = "status cx ruim"; st.textContent = "⚠️ Vibração alta! Pare para manutenção!"; } }
+$("#fIni").onclick = e => { e.stopPropagation(); clearInterval(fT); vib = []; desg = 0; quebrou = false; $("#fStatus").className = "status cx"; $("#fStatus").textContent = "✅ Motor funcionando"; $("#fLeg").textContent = "Sensor de vibração no motor → envia dados a cada segundo."; fT = setInterval(passo, 250); };
+$("#fPara").onclick = e => { e.stopPropagation(); if (quebrou || !fT) return; clearInterval(fT); const v = vib.at(-1) || 0; const st = $("#fStatus");
+  if (v > 45) { st.className = "status cx bom"; st.textContent = "🔧 Peça trocada a tempo! Parada de 1 hora. Economia garantida."; $("#fLeg").textContent = "Isso é MANUTENÇÃO PREDITIVA: agir antes do problema."; confete($("#fabrica")); } else { st.className = "status cx"; st.textContent = "🤔 Parou cedo demais: a máquina estava ótima. Dinheiro perdido."; } };
+Deck.on("fabrica", { entra() { vib = []; desenhaVib(); }, sai() { clearInterval(fT); } });
+
+/* ---- AGRO ---- */
+let umi = 60;
+function setUmi(n) { umi = Math.max(5, Math.min(100, n)); $("#umi").textContent = umi; $("#umiB").style.width = umi + "%"; }
+let agT;
+$("#sol").onclick = e => { e.stopPropagation(); clearInterval(agT); addLog($("#agLog"), "sol forte… solo secando", "w"); agT = setInterval(() => { setUmi(umi - 4); if (umi < 30) { clearInterval(agT); addLog($("#agLog"), `umidade ${umi}% < 30% → LIGAR IRRIGAÇÃO 💧`, "e"); agT = setInterval(() => { setUmi(umi + 5); if (umi >= 60) { clearInterval(agT); addLog($("#agLog"), "umidade ok → desligar irrigação. água economizada ✔"); } }, 200); } }, 200); };
+$("#chuva").onclick = e => { e.stopPropagation(); clearInterval(agT); setUmi(95); addLog($("#agLog"), "choveu! umidade 95% → irrigação continua DESLIGADA 🌧️"); };
+
+
+/* ---- CAPA: rede de partículas ---- */
+(() => { const c = $("#rede"), x = c.getContext("2d"); const P = Array.from({ length: 46 }, () => ({ x: 700 + Math.random() * 900, y: Math.random() * 900, vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .6 })); let raf;
+  function f() { x.clearRect(0, 0, 1600, 900); P.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 650 || p.x > 1600) p.vx *= -1; if (p.y < 0 || p.y > 900) p.vy *= -1; });
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const d = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y); if (d < 170) { x.strokeStyle = `rgba(10,138,148,${(1 - d / 170) * .5})`; x.lineWidth = 2; x.beginPath(); x.moveTo(P[i].x, P[i].y); x.lineTo(P[j].x, P[j].y); x.stroke(); } }
+    P.forEach((p, i) => { x.fillStyle = i % 5 ? "#0A8A94" : "#C26A00"; x.beginPath(); x.arc(p.x, p.y, i % 5 ? 4 : 7, 0, 7); x.fill(); }); raf = requestAnimationFrame(f); }
+  Deck.on("capa", { entra() { cancelAnimationFrame(raf); f(); }, sai() { cancelAnimationFrame(raf); } }); f(); })();
+
+/* ---- VIAGEM DA MENSAGEM ---- */
+(() => { const cabo = $("#cabo"), pac = $("#pacote"), L = cabo.getTotalLength(); const marcos = [0, .29, .58, 1]; let anim;
+  const txt = ["🔔 Alguém tocou! O sensor percebeu o toque.", "📶 O roteador recebe e manda para a internet.", "☁️ A nuvem descobre de quem é a casa…", "📱 PLIM! \"Tem alguém na sua porta\" — em menos de 1 segundo!"];
+  function viaja(dur) { cancelAnimationFrame(anim); $$("#viagem .no").forEach(n => n.classList.remove("at")); pac.setAttribute("opacity", 1); const t0 = performance.now(); let ult = -1;
+    (function q(t) { const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, pt = cabo.getPointAtLength(e * L); pac.setAttribute("cx", pt.x); pac.setAttribute("cy", pt.y); pac.setAttribute("r", 14 + Math.sin(t / 80) * 4);
+      marcos.forEach((m, i) => { if (e >= m - .001 && i > ult) { ult = i; $$("#viagem .no")[i].classList.add("at"); $("#vMsg").textContent = txt[i]; } });
+      if (k < 1) anim = requestAnimationFrame(q); else pac.setAttribute("opacity", 0); })(t0); }
+  $("#vTocar").onclick = e => { e.stopPropagation(); viaja(1600); }; $("#vLento").onclick = e => { e.stopPropagation(); viaja(7000); }; })();
+
+/* ---- SIMULAÇÃO MIRAI ---- */
+(() => { const rede = $("#zRede"); let tm = [];
+  function monta() { tm.forEach(clearTimeout); tm = []; rede.innerHTML = Array.from({ length: 40 }, () => '<div class="cam">📷</div>').join(""); $("#zN").textContent = 0; $("#zSite").className = "site cx"; $("#zSite").textContent = "🌐 Site famoso: no ar ✅"; }
+  function raio(cam) { const sl = $("#zumbi"), r1 = cam.getBoundingClientRect(), r2 = $("#zSite").getBoundingClientRect(), rs = sl.getBoundingClientRect(), k = rs.width / 1600; const x1 = (r1.left + r1.width / 2 - rs.left) / k, y1 = (r1.top + r1.height / 2 - rs.top) / k, x2 = (r2.left - rs.left) / k, y2 = (r2.top + r2.height / 2 - rs.top) / k; const d = document.createElement("i"); d.className = "raio"; d.style.cssText = `left:${x1}px;top:${y1}px;width:${Math.hypot(x2 - x1, y2 - y1)}px;rotate:${Math.atan2(y2 - y1, x2 - x1)}rad`; sl.appendChild(d); setTimeout(() => d.remove(), 700); }
+  function ataca(protegido) { monta(); const cams = $$(".cam", rede); const ordem = cams.map((c, i) => i).sort(() => Math.random() - .5); let n = 0;
+    ordem.forEach((i, k) => tm.push(setTimeout(() => { const c = cams[i]; const fraca = !protegido || Math.random() < .08; if (fraca) { c.classList.add("inf"); c.textContent = "🧟"; n++; $("#zN").textContent = n; raio(c); } else { c.classList.add("prot"); c.textContent = "🔒"; }
+      if (k === ordem.length - 1) { const s = $("#zSite"); if (n > 20) { s.className = "site cx caiu"; s.textContent = "💥 Site FORA DO AR! (DDoS)"; } else { s.className = "site cx"; s.textContent = `✅ Site continua no ar! Só ${n} câmeras caíram.`; confete($("#zumbi")); } } }, 60 + k * 45)));
+  }
+  $("#zInv").onclick = e => { e.stopPropagation(); ataca(false); }; $("#zProt").onclick = e => { e.stopPropagation(); ataca(true); };
+  Deck.on("zumbi", { entra: monta, sai() { tm.forEach(clearTimeout); } }); monta(); })();
+
+/* ---- DEVCODE preview ---- */
+$("#lampBt").onclick = e => { e.stopPropagation(); $("#lamp").classList.toggle("on"); };
+</script>
+</body>
+</html>
