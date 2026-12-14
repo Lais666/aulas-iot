@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 09 — Telas que controlam coisas: HTML, CSS e JS</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .ctl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ctl .btn { text-transform: none; letter-spacing: 0; font-size: 20px; white-space: nowrap; }
+  .wd { background: #fff; border: 2px solid var(--tinta); border-radius: 14px; padding: 18px 22px; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .wd .rot { display: block; margin-bottom: 8px; }
+  .wd .val { font: 400 64px/1 var(--tit); }
+  .tg { width: 84px; height: 44px; border-radius: 22px; background: #ccc; position: relative; transition: .3s; cursor: pointer; display: inline-block; vertical-align: middle; }
+  .tg::after { content: ""; position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #fff; transition: .3s var(--mola); }
+  .tg.on { background: var(--ok); } .tg.on::after { left: 44px; }
+  .chk { display: flex; gap: 14px; align-items: center; font: 700 24px var(--txt); cursor: pointer; padding: 14px 18px; background: #fff; border: 2px solid var(--tinta); }
+
+  #capa .flu { position: absolute; z-index: 1; }
+
+  /* gancho */
+  #gancho .log { left: 96px; top: 260px; width: 700px; height: 470px; font-size: 18px; }
+  #gancho .pn { left: 850px; top: 260px; width: 654px; height: 470px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; transition: .6s var(--ease); }
+  #gancho .pn.cru { filter: grayscale(1) blur(6px); opacity: .25; }
+  #gancho .pn .wd.al { background: #FBE4E5; border-color: var(--perigo); }
+  #gancho .ctl { left: 96px; top: 760px; }
+
+  /* trio */
+  #trio .lig { left: 96px; top: 270px; width: 520px; display: flex; flex-direction: column; gap: 14px; }
+  #trio .lig .chk small { display: block; font: 500 17px var(--txt); color: var(--cinza); }
+  #trio .palco { left: 680px; top: 270px; width: 824px; height: 470px; background: #fff; border: 2px dashed var(--linha); display: grid; place-items: center; }
+  #trio .card0 { font-family: "Times New Roman", serif; font-size: 18px; color: #000; }
+  #trio .card0 h3, #trio .card0 p { margin: 6px 0; } #trio .card0 button { font: inherit; }
+  #trio .palco.css .card0 { font-family: var(--txt); width: 420px; padding: 26px 30px; border-radius: 18px; background: #fff; box-shadow: 0 14px 34px rgba(0,0,0,.15); border-top: 10px solid var(--acento); }
+  #trio .palco.css .card0 h3 { font: 700 16px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--cinza); }
+  #trio .palco.css .card0 p { font: 400 96px/1 var(--tit); color: var(--tinta); }
+  #trio .palco.css .card0 button { font: 700 20px var(--txt); padding: 12px 20px; border-radius: 10px; border: 0; background: var(--acento); color: #fff; cursor: pointer; }
+  #trio .palco.css .card0.on button { background: var(--ok); }
+  #trio .anal { left: 96px; top: 770px; width: 1408px; font: 600 24px/1.4 var(--txt); }
+
+  /* tags */
+  #tags .paleta { left: 96px; top: 260px; width: 380px; display: flex; flex-direction: column; gap: 10px; }
+  #tags .paleta .btn { text-transform: none; letter-spacing: 0; text-align: left; font-size: 19px; padding: 12px 16px; }
+  #tags .paleta .btn b { font-family: var(--mono); color: var(--acento); }
+  #tags .code { left: 510px; top: 260px; width: 500px; height: 520px; font-size: 18px; overflow: hidden; }
+  #tags .prev { left: 1040px; top: 260px; width: 464px; height: 520px; background: #fff; border: 2px solid var(--tinta); padding: 20px; overflow: hidden; font-family: "Times New Roman", serif; }
+  #tags .prev > * { animation: en .4s var(--ease) both; }
+  #tags .prevt { left: 1040px; top: 230px; }
+
+  /* roupa */
+  #roupa .ctrls { left: 96px; top: 260px; width: 560px; display: flex; flex-direction: column; gap: 14px; }
+  #roupa .ctrls label { display: grid; grid-template-columns: 190px 1fr 70px; gap: 10px; align-items: center; font: 700 19px var(--txt); }
+  #roupa .ctrls label b { font: 700 18px var(--mono); text-align: right; }
+  #roupa .cores { display: flex; gap: 10px; } #roupa .cores i { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 4px solid #fff; outline: 2px solid var(--linha); }
+  #roupa .cores i.on { outline: 4px solid var(--tinta); }
+  #roupa .vitr { left: 700px; top: 260px; width: 804px; height: 300px; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #f4f4f1 0 20px, #ecece8 20px 40px); }
+  #roupa .vitr .cd { padding: 22px 30px; background: #fff; text-align: center; transition: .25s; }
+  #roupa .vitr .cd .n { font-family: var(--tit); display: block; line-height: 1; }
+  #roupa .code { left: 700px; top: 590px; width: 804px; font-size: 20px; }
+
+  /* cores */
+  #cores .lado { left: 96px; top: 260px; width: 560px; display: flex; flex-direction: column; gap: 16px; }
+  #cores .sem { left: 700px; top: 260px; width: 380px; height: 520px; display: flex; flex-direction: column; gap: 18px; align-items: center; justify-content: center; background: #1B1E22; border-radius: 30px; }
+  #cores .sem i { width: 130px; height: 130px; border-radius: 50%; background: #333; transition: .3s; }
+  #cores .sem i.v.on { background: #2BD27A; box-shadow: 0 0 60px #2BD27A; } #cores .sem i.a.on { background: #FFC233; box-shadow: 0 0 60px #FFC233; } #cores .sem i.r.on { background: #FF3B3B; box-shadow: 0 0 60px #FF3B3B; }
+  #cores .wd { left: 1120px; top: 260px; width: 384px; transition: .3s; border-width: 4px; }
+  #cores .wd.v { border-color: var(--ok); background: #E2F4EA; } #cores .wd.a { border-color: var(--quente); background: #FBEBD6; } #cores .wd.r { border-color: var(--perigo); background: #FBE4E5; animation: pisca .8s infinite; }
+  #cores .code { left: 1120px; top: 470px; width: 384px; font-size: 17px; }
+  #cores .faixa { display: flex; height: 30px; border: 2px solid var(--tinta); } #cores .faixa span { display: grid; place-items: center; color: #fff; font: 700 14px var(--mono); }
+
+  /* cerebro */
+  #cerebro .code { left: 96px; top: 260px; width: 760px; font-size: 21px; }
+  #cerebro .code .ln { display: block; padding: 3px 8px; border-left: 5px solid transparent; transition: .2s; }
+  #cerebro .code .ln.at { background: rgba(255,210,74,.2); border-left-color: #FFD24A; } #cerebro .code .ln.feito { opacity: .55; }
+  #cerebro .prev { left: 900px; top: 260px; width: 604px; height: 300px; display: grid; place-items: center; background: #fff; border: 2px solid var(--tinta); }
+  #cerebro .prev .wd { width: 380px; text-align: center; }
+  #cerebro .exp { left: 900px; top: 580px; width: 604px; min-height: 90px; font: 600 22px/1.4 var(--txt); }
+  #cerebro .ctl { left: 96px; top: 760px; }
+
+  /* widgets */
+  #widgets .pedido { left: 96px; top: 260px; width: 1408px; display: flex; gap: 20px; align-items: center; }
+  #widgets .pedido .cx { flex: 1; padding: 18px 24px; font: 700 28px var(--txt); }
+  #widgets .gal { left: 96px; top: 380px; width: 1408px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  #widgets .gal .wd { cursor: pointer; text-align: center; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: .25s var(--ease); }
+  #widgets .gal .wd:hover { translate: 0 -6px; }
+  #widgets .gal .wd.certo { background: #E2F4EA; border-color: var(--ok); } #widgets .gal .wd.errado { background: #FBE4E5; border-color: var(--perigo); animation: treme .4s; }
+  #widgets .gal .wd b { font: 700 20px var(--txt); }
+  #widgets .res { left: 96px; top: 640px; width: 1100px; font: 600 24px/1.4 var(--txt); min-height: 70px; }
+  #widgets .pt { right: 96px; top: 150px; font: 400 64px var(--tit); }
+
+  /* oficina */
+  #oficina .eds { left: 96px; top: 250px; width: 760px; display: flex; flex-direction: column; gap: 8px; }
+  #oficina .abas { display: flex; gap: 6px; } #oficina .abas .btn { padding: 10px 18px; font-size: 17px; }
+  #oficina textarea { width: 100%; height: 400px; box-sizing: border-box; background: #0E1113; color: #E6E6E6; font: 500 17px/1.5 var(--mono); border: 0; border-left: 6px solid var(--acento); padding: 16px; resize: none; }
+  #oficina iframe { left: 900px; top: 250px; width: 604px; height: 450px; border: 2px solid var(--tinta); background: #fff; }
+  #oficina .ctl { left: 900px; top: 720px; }
+  #oficina .passos3 { left: 96px; top: 740px; width: 760px; font-size: 18px; }
+
+  /* bugs */
+  #bugs .code { left: 96px; top: 270px; width: 900px; font-size: 22px; min-height: 200px; }
+  #bugs .code .ln { display: block; padding: 2px 8px; cursor: pointer; border-left: 5px solid transparent; transition: .2s; }
+  #bugs .code .ln:hover { background: rgba(255,255,255,.08); } #bugs .code .ln.certo { background: rgba(124,240,192,.2); border-left-color: #7CF0C0; } #bugs .code .ln.errado { background: rgba(255,122,144,.2); border-left-color: #FF7A90; animation: treme .4s; }
+  #bugs .lado { left: 1040px; top: 270px; width: 464px; display: flex; flex-direction: column; gap: 14px; }
+  #bugs .lado .sint { padding: 22px; font: 600 23px/1.4 var(--txt); }
+  #bugs .lado .exp { font: 600 21px/1.4 var(--txt); min-height: 90px; }
+  #bugs .pt { right: 96px; top: 150px; font: 400 64px var(--tit); }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 09" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <div class="flu wd flutua" style="left:960px;top:170px;width:260px"><span class="rot">🌡️ temperatura</span><span class="val">24,5°</span></div>
+    <div class="flu wd flutua" style="left:1250px;top:320px;width:240px;animation-delay:-1.2s"><span class="rot">💡 sala</span><span class="tg on"></span></div>
+    <div class="flu wd flutua" style="left:1000px;top:470px;width:360px;animation-delay:-2.4s"><span class="rot">📈 últimas horas</span><svg viewBox="0 0 300 80" width="300" height="80"><polyline points="0,60 40,50 80,55 120,30 160,38 200,20 240,28 300,10" fill="none" stroke="#0A8A94" stroke-width="5"/></svg></div>
+    <div class="flu wd flutua" style="left:1220px;top:660px;width:250px;animation-delay:-3.3s;background:#FBE4E5;border-color:#D7141D"><span class="rot">🚨 alerta</span><b style="font:700 22px var(--txt)">Porta aberta</b></div>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 09</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>TELAS QUE</span><span class="en destaque" style="--d:350">CONTROLAM</span><span class="en" style="--d:450">COISAS</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> painéis com HTML, CSS e JavaScript" data-atraso="900"></div>
+  </section>
+
+  <section class="slide" id="gancho" data-nome="Números ou painel?">
+    <header class="cab"><span class="cod">// desafio · em 5 segundos: está tudo bem na casa?</span><h2 class="tit enx">Números crus ou painel?</h2></header>
+    <div class="log" id="hLog"></div>
+    <div class="pn cru" id="hPn">
+      <div class="wd"><span class="rot">🌡️ temperatura</span><span class="val" id="hT">--</span></div>
+      <div class="wd"><span class="rot">💧 umidade</span><span class="val" id="hU">--</span></div>
+      <div class="wd" id="hPw"><span class="rot">🚪 porta</span><span class="val" id="hP">--</span></div>
+      <div class="wd"><span class="rot">💡 luz da sala</span><span class="tg" id="hL"></span></div>
+    </div>
+    <div class="ctl"><button class="btn pri" id="hBt">✨ Vestir com painel</button><span class="passos3" style="padding:10px 16px">① Leia os números da esquerda. ② Clique no botão. ③ Qual é mais fácil de entender?</span></div>
+  </section>
+
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="pasta"></div><h3>01 Esqueleto</h3><p>HTML: o que existe na tela.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="caneta"></div><h3>02 Roupa</h3><p>CSS: cor, tamanho, jeito.</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="ia"></div><h3>03 Cérebro</h3><p>JS: dados vivos e cliques.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="codigo"></div><h3>04 Mãos à obra</h3><p>Monte e conserte painéis.</p></div>
+    </div>
+  </section>
+
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">Esqueleto,<br><span class="destaque">roupa e cérebro</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><g class="flutua" font-family="JetBrains Mono, monospace" font-weight="700" font-size="54"><rect x="110" y="150" width="400" height="90" rx="16" fill="#C26A00"/><text x="150" y="212" fill="#fff">&lt;HTML&gt;</text><rect x="110" y="265" width="400" height="90" rx="16" fill="#0A8A94"/><text x="150" y="327" fill="#fff">{ CSS }</text><rect x="110" y="380" width="400" height="90" rx="16" fill="#111214"/><text x="150" y="442" fill="#FFD24A">JS( )</text></g></svg>
+  </section>
+
+  <section class="slide" id="trio" data-nome="Liga HTML, CSS e JS">
+    <header class="cab"><span class="cod">// simulação · ligue uma camada por vez</span><h2 class="tit enx">As três camadas</h2></header>
+    <div class="lig">
+      <p class="passos3">① Ligue só o <b>HTML</b>. ② Depois a <b>roupa</b> (CSS). ③ Por fim o <b>cérebro</b> (JS) e clique no botão do cartão.</p>
+      <label class="chk" id="tH"><span class="tg"></span><span>🦴 HTML <small>o esqueleto: o que existe</small></span></label>
+      <label class="chk" id="tC"><span class="tg"></span><span>👕 CSS <small>a roupa: como parece</small></span></label>
+      <label class="chk" id="tJ"><span class="tg"></span><span>🧠 JavaScript <small>o cérebro: o que faz</small></span></label>
+    </div>
+    <div class="palco" id="tPal"><div class="card0" id="tCard" style="display:none"><h3>Temperatura</h3><p id="tVal">24°C</p><button id="tBt">Ligar ventilador</button></div><span id="tVazio" style="font:600 24px var(--txt);color:var(--cinza)">tela vazia…</span></div>
+    <div class="anal cx" id="tAnal">Sem HTML não existe nada na tela.</div>
+  </section>
+
+  <section class="slide" id="tags" data-nome="Montador de HTML">
+    <header class="cab"><span class="cod">// simulação · clique nas peças</span><h2 class="tit enx">Montando o esqueleto</h2></header>
+    <div class="paleta" id="mPal">
+      <p class="passos3" style="font-size:18px">① Clique nas peças na ordem que quiser. ② Veja o <b>código</b> e a <b>tela</b>. ③ Repare: toda tag abre <code>&lt;x&gt;</code> e fecha <code>&lt;/x&gt;</code>.</p>
+      <button class="btn" data-t="h1"><b>&lt;h1&gt;</b> título grande</button>
+      <button class="btn" data-t="p"><b>&lt;p&gt;</b> parágrafo</button>
+      <button class="btn" data-t="span"><b>&lt;span id&gt;</b> valor do sensor</button>
+      <button class="btn" data-t="button"><b>&lt;button&gt;</b> botão</button>
+      <button class="btn" data-t="img"><b>&lt;img&gt;</b> ícone</button>
+      <button class="btn" id="mLimpa" style="background:var(--papel2)">🧹 Limpar</button>
+    </div>
+    <pre class="code" id="mCod"></pre>
+    <span class="rot prevt">o que aparece na tela</span>
+    <div class="prev" id="mPrev"></div>
+  </section>
+
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"No corpo do painel, o HTML é…","o":["O esqueleto: o que existe na tela","A roupa: as cores","O cérebro: o que acontece","A internet"],"c":0,"e":"HTML diz QUAIS peças existem: título, número, botão."},
+      {"p":"Qual camada faz o número mudar sozinho a cada segundo?","o":["JavaScript","CSS","HTML","Nenhuma"],"c":0,"e":"Quem age e muda coisas é o cérebro: JavaScript."},
+      {"p":"Para o JavaScript achar o número na tela, damos a ele um…","o":["id (nome único)","título","CSS","print"],"c":0,"e":"<span id=\"temp\"> funciona como um crachá com nome."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">Vestindo<br><span class="destaque">o painel</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g class="flutua"><path d="M210 150 L150 200 L120 300 L190 310 L190 480 H430 V310 L500 300 L470 200 L410 150 Q310 220 210 150Z" fill="#0A8A94" stroke="#111214" stroke-width="8"/><circle cx="310" cy="300" r="30" fill="#FFD24A"/></g></svg>
+  </section>
+
+  <section class="slide" id="roupa" data-nome="Provador de CSS">
+    <header class="cab"><span class="cod">// simulação · o provador</span><h2 class="tit enx">Provador de CSS</h2></header>
+    <div class="ctrls">
+      <p class="passos3">① Escolha uma <b>cor</b>. ② Mexa nos controles. ③ Veja o código CSS se escrevendo sozinho.</p>
+      <div class="cores" id="rCor"><i class="on" style="background:#0A8A94" data-c="#0A8A94"></i><i style="background:#C26A00" data-c="#C26A00"></i><i style="background:#D7141D" data-c="#D7141D"></i><i style="background:#8E44AD" data-c="#8E44AD"></i><i style="background:#111214" data-c="#111214"></i></div>
+      <label>📏 tamanho do número <input type="range" id="rF" min="24" max="110" value="64"><b id="rFv"></b></label>
+      <label>⬜ cantos arredondados <input type="range" id="rB" min="0" max="40" value="12"><b id="rBv"></b></label>
+      <label>🌫️ sombra <input type="range" id="rS" min="0" max="40" value="10"><b id="rSv"></b></label>
+      <label>🖼️ borda <input type="range" id="rW" min="0" max="12" value="3"><b id="rWv"></b></label>
+    </div>
+    <div class="vitr"><div class="cd" id="rCd"><span class="rot">🌡️ temperatura</span><span class="n" id="rN">24,5°C</span></div></div>
+    <pre class="code" id="rCod"></pre>
+  </section>
+
+  <section class="slide" id="cores" data-nome="Cor com significado">
+    <header class="cab"><span class="cod">// simulação · arraste o sensor</span><h2 class="tit enx">Cor que avisa</h2></header>
+    <div class="lado">
+      <p class="passos3">① Arraste a <b>temperatura</b> da geladeira de vacinas. ② Veja o semáforo e o cartão mudarem de cor. ③ Leia o <code>if</code> que escolhe a cor.</p>
+      <div><span class="rot">🌡️ geladeira de vacinas</span><input type="range" id="sT" min="-2" max="14" step=".5" value="5"></div>
+      <div class="faixa"><span style="flex:4;background:var(--perigo)">&lt;2</span><span style="flex:6;background:var(--ok)">2 a 8 ok</span><span style="flex:2;background:var(--quente)">8–10</span><span style="flex:4;background:var(--perigo)">&gt;10</span></div>
+      <p class="cx" style="padding:16px;font:600 21px/1.4 var(--txt);margin:0">🟢 tudo bem · 🟡 atenção · 🔴 agir agora.<br>Mas não use <b>só</b> cor: escreva também a palavra (tem gente daltônica!).</p>
+    </div>
+    <div class="sem"><i class="r"></i><i class="a"></i><i class="v"></i></div>
+    <div class="wd" id="sW"><span class="rot">💉 vacinas</span><span class="val" id="sV">5,0°C</span><b id="sTx" style="display:block;font:700 24px var(--txt);margin-top:6px"></b></div>
+    <pre class="code" id="sCod"></pre>
+  </section>
+
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"CSS serve para…","o":["Deixar bonito e legível: cor, tamanho, espaço","Criar o botão","Ler o sensor","Ligar o Wi-Fi"],"c":0,"e":"CSS é a roupa: muda a aparência, não o que existe."},
+      {"p":"O cartão da geladeira ficou vermelho. Isso quer dizer…","o":["Agir agora: fora da faixa segura","Tudo ótimo","O painel quebrou","Só enfeite"],"c":0,"e":"Cor tem significado: verde ok, amarelo atenção, vermelho agir."},
+      {"p":"Por que escrever a palavra junto da cor?","o":["Nem todo mundo enxerga cores igual","Para gastar espaço","Porque o CSS obriga","Não precisa"],"c":0,"e":"Pessoas daltônicas podem não ver a diferença entre verde e vermelho."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">O cérebro:<br><span class="destaque">JavaScript</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FFF3C9"/><g class="flutua"><rect x="150" y="170" width="320" height="280" rx="30" fill="#111214"/><text x="310" y="350" text-anchor="middle" font-family="Anton" font-size="150" fill="#FFD24A">JS</text></g><g stroke="#111214" stroke-width="10"><path d="M150 230 h-60 M150 310 h-60 M150 390 h-60 M470 230 h60 M470 310 h60 M470 390 h60"/></g></svg>
+  </section>
+
+  <section class="slide" id="cerebro" data-nome="JS linha por linha">
+    <header class="cab"><span class="cod">// simulação · rode uma linha por vez</span><h2 class="tit enx">O cérebro em câmera lenta</h2></header>
+    <pre class="code" id="jCod"></pre>
+    <div class="prev"><div class="wd" id="jW"><span class="rot">🌡️ sala</span><span class="val" id="jV">--</span><div style="margin-top:12px"><button class="btn" id="jB" style="text-transform:none;letter-spacing:0">🌀 ventilador: desligado</button></div></div></div>
+    <div class="exp cx" id="jExp" style="padding:18px">Clique em <b>▶ Próxima linha</b>.</div>
+    <div class="ctl"><button class="btn pri" id="jNx">▶ Próxima linha</button><button class="btn" id="jRe">↺ Recomeçar</button><span class="passos3" style="padding:10px 16px">① Rode linha por linha. ② Veja o que cada uma faz. ③ No fim, clique no botão do cartão!</span></div>
+  </section>
+
+  <section class="slide" id="widgets" data-nome="Qual widget?">
+    <header class="cab"><span class="cod">// jogo · escolha o widget certo</span><h2 class="tit enx">Qual peça usar?</h2></header>
+    <div class="pt" id="wPt">0/5</div>
+    <div class="pedido"><span class="rot" id="wN">pedido 1/5</span><div class="cx" id="wPed"></div></div>
+    <div class="gal" id="wGal">
+      <div class="wd" data-w="0"><span class="val">23°</span><b>Número grande</b></div>
+      <div class="wd" data-w="1"><svg viewBox="0 0 120 70" width="130"><path d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="#ddd" stroke-width="14"/><path d="M10 64 A50 50 0 0 1 85 20" fill="none" stroke="#0A8A94" stroke-width="14"/></svg><b>Medidor</b></div>
+      <div class="wd" data-w="2"><svg viewBox="0 0 120 60" width="130"><polyline points="0,50 20,40 40,44 60,20 80,30 100,12 120,18" fill="none" stroke="#C26A00" stroke-width="5"/></svg><b>Gráfico de linha</b></div>
+      <div class="wd" data-w="3"><span class="tg on"></span><b>Botão liga/desliga</b></div>
+      <div class="wd" data-w="4"><span style="font-size:52px">🚨</span><b>Alerta</b></div>
+    </div>
+    <div class="res" id="wRes"></div>
+  </section>
+
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"document.getElementById(\"temp\") faz o quê?","o":["Acha na tela a peça com id temp","Mede a temperatura","Cria um botão","Apaga a página"],"c":0,"e":"É como chamar alguém pelo nome do crachá."},
+      {"p":"Para trocar o texto mostrado usamos…","o":["textContent","setInterval","<h1>","color"],"c":0,"e":"el.textContent = \"25°C\" troca o que aparece."},
+      {"p":"Para ver como a temperatura mudou durante o dia, o melhor widget é…","o":["Gráfico de linha","Botão liga/desliga","Alerta","Ícone"],"c":0,"e":"Gráfico de linha mostra a história ao longo do tempo."}]'></div>
+  </section>
+
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Mãos<br><span class="destaque">à obra</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#E2F4EA"/><g class="flutua"><rect x="110" y="170" width="400" height="270" rx="20" fill="#fff" stroke="#111214" stroke-width="8"/><rect x="140" y="210" width="150" height="90" rx="10" fill="#0A8A94"/><rect x="320" y="210" width="160" height="90" rx="10" fill="#C26A00"/><polyline points="140,410 200,370 260,390 320,340 380,360 480,320" fill="none" stroke="#111214" stroke-width="8"/></g></svg>
+  </section>
+
+  <section class="slide" id="oficina" data-nome="Oficina de painel">
+    <header class="cab"><span class="cod">// simulação · mini editor (igual ao DevCode)</span><h2 class="tit enx">Oficina de painel</h2></header>
+    <div class="eds">
+      <div class="abas" id="oAb"><button class="btn on" data-a="html">HTML</button><button class="btn" data-a="css">CSS</button><button class="btn" data-a="js">JS</button></div>
+      <textarea id="oTx" spellcheck="false"></textarea>
+    </div>
+    <iframe id="oFr" title="prévia do painel" sandbox="allow-scripts"></iframe>
+    <div class="ctl"><button class="btn pri" id="oRun">▶ Rodar</button><button class="btn" id="oRst">↺ Código original</button></div>
+    <p class="passos3">① Clique <b>▶ Rodar</b>. ② Na aba CSS troque <code>teal</code> por <code>purple</code> e rode de novo. ③ Na aba JS mude o <code>30</code> do alerta para <code>25</code>. <code>lerSensor()</code> é um sensor de mentirinha.</p>
+  </section>
+
+  <section class="slide" id="bugs" data-nome="Caçador de bugs">
+    <header class="cab"><span class="cod">// jogo · clique na linha com defeito</span><h2 class="tit enx">Caçador de bugs</h2></header>
+    <div class="pt" id="gPt">0/4</div>
+    <pre class="code" id="gCod"></pre>
+    <div class="lado"><div class="sint cx" id="gSint"></div><div class="exp" id="gExp"></div><button class="btn pri" id="gNx" style="visibility:hidden">Próximo →</button></div>
+  </section>
+
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"\"25\" + 1 no JavaScript dá…","o":["\"251\" (juntou texto)","26","Erro","0"],"c":0,"e":"Texto + número vira texto colado. Use Number(\"25\") + 1 = 26."},
+      {"p":"setInterval(atualiza, 2000) faz…","o":["Rodar atualiza a cada 2 segundos","Esperar 2000 dias","Rodar uma vez só","Mudar a cor"],"c":0,"e":"2000 milissegundos = 2 segundos, repetindo sempre."},
+      {"p":"Um bom painel IoT mostra…","o":["Poucos números importantes, com unidade e hora","Todos os dados possíveis","Só cores, sem texto","Números sem unidade"],"c":0,"e":"Menos é mais: o essencial, claro, com °C e \"atualizado às 10:42\"."}]'></div>
+  </section>
+
+  <section class="slide liso" id="desafio" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Desafio:</span><span class="en destaque" style="--d:250;display:block">meu painel</span></h1>
+    <p class="texto en" style="left:96px;top:560px;width:1400px;--d:600">No <b>DevCode</b>: crie um painel com ① um cartão de <b>temperatura</b> que muda a cada 2 s (<code>setInterval</code> + número sorteado), ② um <b>botão liga/desliga</b> que troca o texto e a cor, ③ um <b>alerta</b> vermelho quando passar de 30 °C. Extra: um <b>gráfico</b> com as últimas 10 leituras. ⏱️ 30 min</p>
+  </section>
+
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">HTML esqueleto · CSS roupa · JS cérebro</li>
+      <li class="enr" style="--d:420">id + getElementById + textContent</li>
+      <li class="enr" style="--d:540">Cor com significado, unidade e hora</li>
+      <li class="enr" style="--d:660">Próxima aula: <b>projeto final — minha casa inteligente</b> 🏠</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="comum.js"></script>
+<script>
+const virg = n => n.toFixed(1).replace(".", ",");
+
+/* GANCHO */
+(() => { let tm, t = 24, u = 60, porta = false, luz = false;
+  function tick() { t += (Math.random() - .45) * .6; u += (Math.random() - .5) * 2; if (Math.random() < .2) porta = !porta; if (Math.random() < .15) luz = !luz;
+    addLog($("#hLog"), `{"t":${t.toFixed(2)},"u":${u.toFixed(0)},"p":${porta ? 1 : 0},"l":${luz ? 1 : 0},"ts":${Date.now() % 100000}}`, porta ? "w" : "", 15);
+    $("#hT").textContent = virg(t) + "°C"; $("#hU").textContent = u.toFixed(0) + "%"; $("#hP").textContent = porta ? "ABERTA" : "fechada"; $("#hPw").classList.toggle("al", porta); $("#hL").classList.toggle("on", luz); }
+  clique($("#hBt"), () => { const c = $("#hPn").classList.toggle("cru"); $("#hBt").textContent = c ? "✨ Vestir com painel" : "🙈 Voltar aos números crus"; bip(c ? 500 : 1200, .08); });
+  on("gancho", { entra() { $("#hLog").innerHTML = ""; $("#hPn").classList.add("cru"); $("#hBt").textContent = "✨ Vestir com painel"; clearInterval(tm); tm = setInterval(tick, 700); tick(); }, sai() { clearInterval(tm); } }); })();
+
+/* TRIO */
+(() => { const L = { h: false, c: false, j: false }; let tm, on2 = false;
+  function upd() { $("#tCard").style.display = L.h ? "" : "none"; $("#tVazio").style.display = L.h ? "none" : ""; $("#tPal").classList.toggle("css", L.c);
+    ["H", "C", "J"].forEach(k => $(`#t${k} .tg`).classList.toggle("on", L[k.toLowerCase()]));
+    clearInterval(tm); if (L.j) tm = setInterval(() => { $("#tVal").textContent = (22 + Math.random() * 6).toFixed(0) + "°C"; }, 900);
+    $("#tAnal").innerHTML = !L.h ? "Sem HTML não existe nada na tela. 🫥" : !L.c && !L.j ? "Só HTML: as peças existem, mas parecem um documento de 1995. 🦴" : L.c && !L.j ? "HTML + CSS: bonito, mas <b>parado</b>. O número não muda e o botão não faz nada. 👕" : !L.c ? "HTML + JS: funciona, mas é feio. 🧠" : "As três juntas: existe, é bonito <b>e</b> funciona! 🎉"; }
+  [["#tH", "h"], ["#tC", "c"], ["#tJ", "j"]].forEach(([s, k]) => clique($(s), e => { e.preventDefault(); L[k] = !L[k]; bip(L[k] ? 1100 : 500, .05); upd(); }));
+  clique($("#tBt"), () => { if (!L.j) { bip(200, .15, "square", .1); return; } on2 = !on2; $("#tCard").classList.toggle("on", on2); $("#tBt").textContent = on2 ? "Desligar ventilador 🌀" : "Ligar ventilador"; bip(1200, .06); });
+  on("trio", { entra() { L.h = L.c = L.j = false; on2 = false; $("#tCard").classList.remove("on"); $("#tBt").textContent = "Ligar ventilador"; upd(); }, sai() { clearInterval(tm); } }); })();
+
+/* TAGS */
+(() => { const P = { h1: ["<span class='k'>&lt;h1&gt;</span>Minha Casa<span class='k'>&lt;/h1&gt;</span>", "<h1 style='margin:0 0 10px'>Minha Casa</h1>"],
+    p: ["<span class='k'>&lt;p&gt;</span>Painel da sala<span class='k'>&lt;/p&gt;</span>", "<p style='margin:0 0 10px;font-size:20px'>Painel da sala</p>"],
+    span: ["<span class='k'>&lt;span</span> <span class='f'>id</span>=<span class='s'>\"temp\"</span><span class='k'>&gt;</span>24°C<span class='k'>&lt;/span&gt;</span>", "<span style='font-size:22px;outline:2px dashed #0A8A94;padding:2px 6px'>24°C</span><br>"],
+    button: ["<span class='k'>&lt;button&gt;</span>Ligar luz<span class='k'>&lt;/button&gt;</span>", "<button style='font-size:18px;margin:10px 0'>Ligar luz</button><br>"],
+    img: ["<span class='k'>&lt;img</span> <span class='f'>src</span>=<span class='s'>\"casa.png\"</span><span class='k'>&gt;</span> <span class='c'>// sem fechar!</span>", "<div style='font-size:60px'>🏠</div>"] }; let lst = [];
+  function draw() { $("#mCod").innerHTML = `<span class="k">&lt;body&gt;</span>\n` + lst.map(t => "  " + P[t][0]).join("\n") + `\n<span class="k">&lt;/body&gt;</span>`; $("#mPrev").innerHTML = lst.map(t => P[t][1]).join("") || "<span style='color:#999;font-family:var(--txt)'>(vazio)</span>"; }
+  $$("#mPal [data-t]").forEach(b => clique(b, () => { if (lst.length >= 10) lst.shift(); lst.push(b.dataset.t); bip(900 + lst.length * 60, .05); draw(); }));
+  clique($("#mLimpa"), () => { lst = []; draw(); }); on("tags", { entra() { lst = []; draw(); } }); draw(); })();
+
+/* ROUPA */
+(() => { let cor = "#0A8A94";
+  function upd() { const f = +$("#rF").value, b = +$("#rB").value, s = +$("#rS").value, w = +$("#rW").value; $("#rFv").textContent = f + "px"; $("#rBv").textContent = b + "px"; $("#rSv").textContent = s + "px"; $("#rWv").textContent = w + "px";
+    const cd = $("#rCd"); cd.style.borderRadius = b + "px"; cd.style.boxShadow = `0 ${s / 2}px ${s}px rgba(0,0,0,.25)`; cd.style.border = `${w}px solid ${cor}`; $("#rN").style.fontSize = f + "px"; $("#rN").style.color = cor;
+    $("#rCod").innerHTML = `<span class="f">.cartao</span> {\n  <span class="k">border</span>: <span class="n">${w}px</span> solid <span class="s">${cor}</span>;\n  <span class="k">border-radius</span>: <span class="n">${b}px</span>;\n  <span class="k">box-shadow</span>: 0 <span class="n">${s / 2}px ${s}px</span> rgba(0,0,0,.25);\n}\n<span class="f">.numero</span> { <span class="k">font-size</span>: <span class="n">${f}px</span>; <span class="k">color</span>: <span class="s">${cor}</span>; }`; }
+  $$("#rCor i").forEach(i => clique(i, () => { $$("#rCor i").forEach(x => x.classList.remove("on")); i.classList.add("on"); cor = i.dataset.c; bip(1000, .04); upd(); }));
+  ["#rF", "#rB", "#rS", "#rW"].forEach(s => $(s).addEventListener("input", upd)); upd(); })();
+
+/* CORES */
+(() => { let ult = "";
+  function upd() { const t = +$("#sT").value; const c = t < 2 || t > 10 ? "r" : t > 8 ? "a" : "v"; $("#sV").textContent = virg(t) + "°C";
+    $("#sTx").textContent = { v: "✅ Tudo bem", a: "⚠️ Atenção", r: "🚨 Agir agora!" }[c]; $("#sW").className = "wd " + c; $$("#cores .sem i").forEach(i => i.classList.toggle("on", i.classList.contains(c)));
+    const m = (x, s) => x === c ? `<b style="background:rgba(255,210,74,.25)">${s}</b>` : s;
+    $("#sCod").innerHTML = `<span class="k">let</span> t = <span class="n">${virg(t).replace(",", ".")}</span>;\n` + m("r", `<span class="k">if</span> (t &lt; <span class="n">2</span> || t &gt; <span class="n">10</span>)\n  cartao.className = <span class="s">"vermelho"</span>;`) + "\n" + m("a", `<span class="k">else if</span> (t &gt; <span class="n">8</span>)\n  cartao.className = <span class="s">"amarelo"</span>;`) + "\n" + m("v", `<span class="k">else</span>\n  cartao.className = <span class="s">"verde"</span>;`);
+    if (c !== ult) { bip({ v: 900, a: 600, r: 300 }[c], .1, c === "r" ? "square" : "sine", .12); ult = c; } }
+  $("#sT").addEventListener("input", upd); upd(); })();
+
+/* CEREBRO */
+(() => { const L = [
+    ["<span class='k'>const</span> el = document.<span class='f'>getElementById</span>(<span class='s'>\"temp\"</span>);", "🔎 O JS procura na tela a peça com o crachá <b>id=\"temp\"</b> e guarda em <code>el</code>.", () => { $("#jV").classList.remove("pisca"); void $("#jV").offsetWidth; $("#jV").classList.add("pisca"); $("#jV").style.outline = "3px dashed #0A8A94"; }],
+    ["el.<span class='f'>textContent</span> = <span class='s'>\"24°C\"</span>;", "✏️ Troca o texto da peça. Agora a tela mostra <b>24°C</b>.", () => { $("#jV").style.outline = ""; $("#jV").textContent = "24°C"; }],
+    ["<span class='f'>setInterval</span>(() =&gt; {", "⏰ Cria um <b>despertador</b> que toca a cada 2 segundos…", () => {}],
+    ["  el.<span class='f'>textContent</span> = <span class='f'>lerSensor</span>() + <span class='s'>\"°C\"</span>;", "🔄 …e a cada toque lê o sensor e atualiza o número. Olhe ele mudando!", () => { clearInterval(tm); tm = setInterval(() => { $("#jV").textContent = (20 + Math.random() * 9).toFixed(0) + "°C"; }, 2000); $("#jV").textContent = "26°C"; }],
+    ["}, <span class='n'>2000</span>);", "2000 milissegundos = <b>2 segundos</b>.", () => {}],
+    ["<span class='k'>const</span> bt = document.<span class='f'>getElementById</span>(<span class='s'>\"vent\"</span>);", "🔎 Agora acha o <b>botão</b> pelo id.", () => { $("#jB").style.outline = "3px dashed #0A8A94"; }],
+    ["bt.<span class='f'>addEventListener</span>(<span class='s'>\"click\"</span>, () =&gt; {", "👂 Fica <b>escutando</b>: quando alguém clicar…", () => { $("#jB").style.outline = ""; }],
+    ["  ligado = !ligado; bt.<span class='f'>textContent</span> = ligado ? <span class='s'>\"ligado\"</span> : <span class='s'>\"desligado\"</span>;", "…inverte o estado e troca o texto. <b>Clique no botão do cartão agora!</b> 👆", () => { ouve = true; }],
+    ["});", "✅ Pronto: o painel mostra dados vivos e controla o ventilador.", () => {}]]; let i = 0, tm, ouve = false, lig = false;
+  function draw() { $("#jCod").innerHTML = L.map((l, k) => `<span class="ln${k === i - 1 ? " at" : k < i - 1 ? " feito" : ""}">${l[0]}</span>`).join(""); $("#jNx").disabled = i >= L.length; }
+  function reset() { i = 0; clearInterval(tm); ouve = lig = false; $("#jV").textContent = "--"; $("#jV").style.outline = $("#jB").style.outline = ""; $("#jB").textContent = "🌀 ventilador: desligado"; $("#jB").classList.remove("pri"); $("#jExp").innerHTML = "Clique em <b>▶ Próxima linha</b>."; draw(); }
+  clique($("#jNx"), () => { if (i >= L.length) return; L[i][2](); $("#jExp").innerHTML = L[i][1]; i++; bip(800 + i * 50, .04); draw(); });
+  clique($("#jB"), () => { if (!ouve) { $("#jExp").innerHTML = "🙉 O botão ainda não faz nada: o JS não está <b>escutando</b> o clique."; bip(200, .15, "square", .1); return; } lig = !lig; $("#jB").textContent = "🌀 ventilador: " + (lig ? "ligado" : "desligado"); $("#jB").classList.toggle("pri", lig); bip(lig ? 1200 : 600, .06); });
+  clique($("#jRe"), reset); on("cerebro", { entra: reset, sai() { clearInterval(tm); } }); reset(); })();
+
+/* WIDGETS */
+(() => { const nomes = ["Número grande", "Medidor", "Gráfico de linha", "Botão liga/desliga", "Alerta"];
+  const P = [["🌡️ Mostrar a temperatura <b>agora</b>, bem grande.", 0, "Um valor só, agora → <b>número grande</b> (com unidade!)."],
+    ["📈 Ver como a temperatura <b>mudou durante o dia</b>.", 2, "História no tempo → <b>gráfico de linha</b>."],
+    ["💡 <b>Acender e apagar</b> a luz da garagem pelo celular.", 3, "Controlar algo → <b>botão liga/desliga</b>."],
+    ["🔥 Avisar quando <b>detectar fumaça</b> na cozinha.", 4, "Perigo que pede ação → <b>alerta</b> vermelho."],
+    ["⛽ Mostrar <b>quanto falta</b> para a caixa-d'água encher (0 a 100%).", 1, "Valor dentro de um limite → <b>medidor</b>."]]; let i = 0, pts = 0, trav = false;
+  function mostra() { trav = false; $$("#wGal .wd").forEach(w => w.classList.remove("certo", "errado")); if (i >= P.length) { $("#wN").textContent = "fim!"; $("#wPed").innerHTML = `${pts}/5 ${pts === 5 ? "🏆 Designer de painel!" : "— clique numa peça para jogar de novo"}`; $("#wRes").innerHTML = ""; if (pts === 5) confete($("#widgets")); return; }
+    $("#wN").textContent = `pedido ${i + 1}/5`; $("#wPed").innerHTML = P[i][0]; $("#wRes").innerHTML = "① Leia o pedido. ② Clique na peça certa. ③ Leia o porquê."; }
+  $$("#wGal .wd").forEach(w => clique(w, () => { if (i >= P.length) { i = 0; pts = 0; $("#wPt").textContent = "0/5"; mostra(); return; } if (trav) return; trav = true; const ok = +w.dataset.w === P[i][1]; w.classList.add(ok ? "certo" : "errado"); $(`#wGal [data-w="${P[i][1]}"]`).classList.add("certo"); if (ok) { pts++; bip(1300, .1); } else bip(200, .2, "square", .12); $("#wPt").textContent = `${pts}/5`;
+    $("#wRes").innerHTML = (ok ? "✅ " : `❌ Não é ${nomes[w.dataset.w]}. `) + P[i][2]; setTimeout(() => { i++; mostra(); }, 2400); }));
+  on("widgets", { entra() { i = 0; pts = 0; $("#wPt").textContent = "0/5"; mostra(); } }); mostra(); })();
+
+/* OFICINA */
+(() => { const O = {
+    html: `<h1>🏠 Minha Casa</h1>\n<div class="cartao">\n  <small>🌡️ temperatura</small>\n  <b id="temp">--</b>\n  <p id="alerta"></p>\n</div>\n<button id="luz">💡 Ligar luz</button>`,
+    css: `body { font-family: sans-serif; background: #f0f0ec; }\n.cartao {\n  background: white;\n  border-top: 8px solid teal;\n  border-radius: 12px;\n  padding: 16px;\n}\n#temp { font-size: 64px; color: teal; }\n#alerta { color: red; font-weight: bold; }\nbutton { font-size: 20px; padding: 10px; margin-top: 12px; }`,
+    js: `const temp = document.getElementById("temp");\nconst alerta = document.getElementById("alerta");\n\nsetInterval(() => {\n  const t = lerSensor();\n  temp.textContent = t + "°C";\n  if (t > 30) {\n    alerta.textContent = "🔥 Muito quente!";\n  } else {\n    alerta.textContent = "";\n  }\n}, 1000);\n\nlet ligada = false;\nconst luz = document.getElementById("luz");\nluz.addEventListener("click", () => {\n  ligada = !ligada;\n  luz.textContent = ligada ? "💡 Desligar luz" : "💡 Ligar luz";\n});` }; let C = { ...O }, aba = "html";
+  function salva() { C[aba] = $("#oTx").value; }
+  function run() { salva(); const sens = "function lerSensor(){return Math.round(24+Math.random()*10)}"; $("#oFr").srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>${C.css}</style></head><body>${C.html}<script>${sens}<\/script><script>try{${C.js}}catch(e){document.body.insertAdjacentHTML("beforeend","<pre style='color:#fff;background:#D7141D;padding:8px;white-space:pre-wrap'>Erro: "+e.message+"</pre>")}<\/script></body></html>`; bip(1100, .06); }
+  $$("#oAb .btn").forEach(b => clique(b, () => { salva(); aba = b.dataset.a; $$("#oAb .btn").forEach(x => x.classList.toggle("on", x === b)); $("#oTx").value = C[aba]; }));
+  ["keydown", "keyup", "keypress"].forEach(t => $("#oTx").addEventListener(t, e => e.stopPropagation()));
+  clique($("#oRun"), run); clique($("#oRst"), () => { C = { ...O }; $("#oTx").value = C[aba]; run(); });
+  on("oficina", { entra() { if (!$("#oFr").srcdoc) run(); } }); $("#oTx").value = C.html; })();
+
+/* BUGS */
+(() => { const casos = [
+    ["O número nunca aparece. O console diz: <i>Cannot set properties of null</i>. 😵", ["<span class='k'>&lt;b</span> <span class='f'>id</span>=<span class='s'>\"temp\"</span><span class='k'>&gt;</span>--<span class='k'>&lt;/b&gt;</span>", "<span class='c'>// no JavaScript:</span>", "<span class='k'>const</span> el = document.<span class='f'>getElementById</span>(<span class='s'>\"temperatura\"</span>);", "el.textContent = <span class='s'>\"24°C\"</span>;"], 2, "O id no HTML é <b>temp</b>, mas o JS procura <b>temperatura</b>. O nome tem que ser <b>idêntico</b>."],
+    ["Somando +1 grau, o painel mostra <b>251</b> em vez de 26. 🤯", ["<span class='k'>const</span> lido = campo.value; <span class='c'>// \"25\"</span>", "<span class='k'>const</span> novo = lido + <span class='n'>1</span>;", "el.textContent = novo + <span class='s'>\"°C\"</span>;", ""], 1, "<code>value</code> é <b>texto</b>. \"25\" + 1 cola: \"251\". Use <code>Number(lido) + 1</code>."],
+    ["Erro: o JS não acha o botão, mas ele está na página! 🤔", ["<span class='k'>&lt;script&gt;</span>", "  document.<span class='f'>getElementById</span>(<span class='s'>\"luz\"</span>).<span class='f'>addEventListener</span>(…);", "<span class='k'>&lt;/script&gt;</span>", "<span class='k'>&lt;button</span> <span class='f'>id</span>=<span class='s'>\"luz\"</span><span class='k'>&gt;</span>Luz<span class='k'>&lt;/button&gt;</span>"], 0, "O <b>script veio antes</b> do botão: quando ele rodou, o botão ainda não existia. Coloque o script no <b>final</b>."],
+    ["O usuário vê \"<b>24</b>\" e não sabe se é grau, %, ou litros. 🤷", ["<span class='k'>setInterval</span>(() =&gt; {", "  el.textContent = <span class='f'>lerSensor</span>();", "  hora.textContent = <span class='f'>agora</span>();", "}, <span class='n'>2000</span>);"], 1, "Faltou a <b>unidade</b>: <code>lerSensor() + \"°C\"</code>. Número sem unidade não diz nada."]]; let i = 0, pts = 0, trav = false;
+  function mostra() { trav = false; $("#gNx").style.visibility = "hidden"; $("#gExp").innerHTML = "";
+    if (i >= casos.length) { $("#gCod").innerHTML = `<span class="ln">// fim da caçada: ${pts}/4 bugs ${pts === 4 ? "🏆" : "🐞"}</span>`; $("#gSint").innerHTML = "Clique em Próximo para caçar de novo."; $("#gNx").style.visibility = "visible"; if (pts === 4) confete($("#bugs")); return; }
+    const c = casos[i]; $("#gSint").innerHTML = `<span class="rot">bug ${i + 1}/4 · o que acontece</span><br>${c[0]}`; $("#gCod").innerHTML = c[1].map((l, k) => `<span class="ln" data-k="${k}">${l || " "}</span>`).join("");
+    $$("#gCod .ln").forEach(l => clique(l, () => { if (trav) return; trav = true; const ok = +l.dataset.k === c[2]; l.classList.add(ok ? "certo" : "errado"); $(`#gCod .ln[data-k="${c[2]}"]`).classList.add("certo"); if (ok) { pts++; bip(1300, .1); } else bip(200, .2, "square", .12); $("#gPt").textContent = `${pts}/4`; $("#gExp").innerHTML = (ok ? "✅ " : "❌ ") + c[3]; $("#gNx").style.visibility = "visible"; })); }
+  clique($("#gNx"), () => { if (i >= casos.length) { i = 0; pts = 0; $("#gPt").textContent = "0/4"; } else i++; mostra(); });
+  on("bugs", { entra() { i = 0; pts = 0; $("#gPt").textContent = "0/4"; mostra(); } }); mostra(); })();
+</script>
+</body>
+</html>
