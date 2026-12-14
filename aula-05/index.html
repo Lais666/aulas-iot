@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 05 — Como as coisas conversam (HTTP e MQTT)</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="comum.css">
+<style>
+  .msg { position: absolute; z-index: 15; padding: 8px 14px; font: 700 16px var(--mono); background: var(--acento); color: #fff; border-radius: 20px; white-space: nowrap; pointer-events: none; translate: -50% -50%; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .msg.q { background: var(--quente); } .msg.r { background: var(--perigo); } .msg.k { background: var(--tinta); }
+  .no { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font: 700 20px var(--txt); }
+  .no .ic { width: 120px; height: 120px; border-radius: 24px; background: #fff; border: 3px solid var(--tinta); display: grid; place-items: center; font-size: 62px; transition: .3s var(--ease); }
+  .no .ic.pisca { animation: pisca .5s; } @keyframes pisca { 50% { scale: 1.15; background: var(--acento2); } }
+  .no small { font: 600 14px var(--mono); color: var(--cinza); }
+
+  #capa canvas { left: 0; top: 0; width: 1600px; height: 900px; }
+  #capa .olho, #capa h1, #capa .term { z-index: 2; }
+
+  /* gancho */
+  #gancho .no.a { left: 160px; top: 330px; } #gancho .no.b { left: 1260px; top: 330px; }
+  #gancho .bal { position: absolute; top: 300px; width: 330px; padding: 18px 22px; background: #fff; border: 2px solid var(--tinta); font: 600 22px/1.35 var(--txt); opacity: 0; translate: 0 10px; transition: .4s var(--ease); }
+  #gancho .bal.on { opacity: 1; translate: 0 0; } #gancho .bal.a { left: 330px; } #gancho .bal.b { left: 920px; text-align: right; }
+  #gancho .fio { left: 300px; top: 560px; width: 1000px; height: 6px; background: var(--linha); }
+  #gancho .fio span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 1s var(--ease); }
+  #gancho .ctl { left: 96px; top: 640px; display: flex; gap: 20px; align-items: center; }
+  #gancho .ctl p { margin: 0; font: 600 26px var(--txt); }
+
+  /* restaurante */
+  #garcom .cena { left: 96px; top: 280px; width: 1000px; height: 500px; background: #fff; border: 2px solid var(--tinta); }
+  #garcom .no.cli { left: 60px; top: 170px; } #garcom .no.srv { left: 790px; top: 170px; }
+  #garcom .rotulo { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font: 700 16px var(--mono); letter-spacing: .14em; color: var(--cinza); }
+  #garcom .lado { left: 1140px; top: 280px; width: 364px; display: flex; flex-direction: column; gap: 14px; }
+  #garcom .lado .btn { text-transform: none; letter-spacing: 0; font: 700 21px var(--txt); text-align: left; }
+  #garcom .lado .texto { font-size: 21px; }
+  #garcom .linha { position: absolute; left: 240px; right: 240px; top: 240px; border-top: 3px dashed var(--linha); }
+
+  /* http builder */
+  #http .barra2 { left: 96px; top: 270px; width: 1408px; display: flex; gap: 0; border: 3px solid var(--tinta); background: #fff; }
+  #http .barra2 select, #http .barra2 .url { font: 700 26px var(--mono); border: 0; padding: 18px 20px; }
+  #http .barra2 select { background: var(--tinta); color: #fff; } #http .barra2 select.met { width: 170px; }
+  #http .barra2 .url { flex: 1; display: flex; align-items: center; gap: 4px; color: var(--cinza); }
+  #http .barra2 .url select { background: var(--acento2); color: var(--acento); padding: 6px 10px; font-size: 24px; }
+  #http .barra2 .btn { border: 0; font-size: 22px; }
+  #http .req, #http .res { top: 380px; width: 680px; height: 420px; font-size: 19px; }
+  #http .req { left: 96px; border-left-color: var(--quente); } #http .res { left: 824px; }
+  #http .res .st { font: 700 30px var(--mono); margin-bottom: 10px; animation: pop .5s var(--mola) both; }
+  #http .rotx { position: absolute; top: 350px; font: 700 14px var(--mono); letter-spacing: .2em; color: var(--cinza); }
+
+  /* codigos */
+  #codigos .cards { left: 96px; top: 280px; width: 1408px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  #codigos .cd { padding: 26px; background: #fff; border: 2px solid var(--linha); text-align: center; cursor: pointer; transition: .3s var(--ease); }
+  #codigos .cd b { display: block; font: 400 100px/1 var(--tit); } #codigos .cd span { font: 600 20px var(--txt); }
+  #codigos .cd.ok b { color: var(--ok); } #codigos .cd.au b { color: var(--quente); } #codigos .cd.er b { color: var(--perigo); }
+  #codigos .cd.sel { border-color: var(--tinta); translate: 0 -8px; box-shadow: var(--sombra); }
+  #codigos .cd.certo { background: #E2F4EA; border-color: var(--ok); } #codigos .cd.errado { animation: treme .4s; background: #FBE4E5; }
+  #codigos .sit { left: 96px; top: 560px; width: 1408px; padding: 30px 36px; font: 600 32px/1.35 var(--txt); }
+  #codigos .sit small { display: block; font: 700 15px var(--mono); letter-spacing: .2em; color: var(--cinza); margin-bottom: 8px; }
+  #codigos .pt { right: 96px; top: 150px; font: 400 64px var(--tit); }
+  #codigos .res2 { left: 96px; top: 740px; font: 600 24px var(--txt); }
+
+  /* broker */
+  #grupo .no.pub { left: 96px; top: 300px; } #grupo .no.brk { left: 620px; top: 420px; }
+  #grupo .no.brk .ic { width: 170px; height: 170px; font-size: 80px; background: var(--tinta); color: #fff; border-radius: 50%; }
+  #grupo .assin { left: 1080px; top: 260px; width: 424px; display: flex; flex-direction: column; gap: 14px; }
+  #grupo .sub { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: #fff; border: 2px solid var(--linha); transition: .3s; }
+  #grupo .sub .e { font-size: 44px; } #grupo .sub div { flex: 1; } #grupo .sub b { display: block; font: 700 20px var(--txt); }
+  #grupo .sub select { font: 600 15px var(--mono); padding: 4px; border: 1px solid var(--linha); background: var(--papel); }
+  #grupo .sub .rx { font: 700 15px var(--mono); color: var(--acento); min-width: 70px; text-align: right; }
+  #grupo .sub.chegou { border-color: var(--acento); background: var(--acento2); }
+  #grupo .painel { left: 96px; top: 560px; width: 460px; display: flex; flex-direction: column; gap: 12px; }
+  #grupo .painel select, #grupo .painel input { font: 600 20px var(--mono); padding: 10px 12px; border: 2px solid var(--tinta); background: #fff; }
+  #grupo .painel .lin { display: flex; gap: 10px; } #grupo .painel input { flex: 1; min-width: 0; }
+
+  /* topicos curingas */
+  #topicos .arv { left: 96px; top: 270px; width: 760px; height: 560px; }
+  #topicos .arv text { font: 700 22px var(--mono); }
+  #topicos .arv .nd rect { fill: #fff; stroke: var(--tinta); stroke-width: 2.5; transition: .3s; }
+  #topicos .arv .nd.on rect { fill: var(--acento); stroke: var(--acento); } #topicos .arv .nd.on text { fill: #fff; }
+  #topicos .arv path { stroke: var(--linha); stroke-width: 3; fill: none; }
+  #topicos .lado { left: 900px; top: 270px; width: 604px; display: flex; flex-direction: column; gap: 16px; }
+  #topicos .filtros { display: flex; flex-wrap: wrap; gap: 10px; }
+  #topicos .filtros .btn { text-transform: none; letter-spacing: 0; font-size: 19px; padding: 12px 14px; }
+  #topicos .exp4 { font: 500 23px/1.45 var(--txt); padding: 22px 26px; min-height: 170px; }
+  #topicos .exp4 code { font: 700 22px var(--mono); color: var(--acento); }
+  #topicos .cur { display: flex; gap: 14px; } #topicos .cur .card { padding: 18px; flex: 1; } #topicos .cur .card > b { font: 400 50px var(--tit); color: var(--quente); }
+
+  /* qos */
+  #qos .pista { left: 96px; top: 300px; width: 1408px; height: 300px; background: #fff; border: 2px solid var(--tinta); }
+  #qos .no.a { left: 40px; top: 70px; } #qos .no.b { left: 1220px; top: 70px; }
+  #qos .no .ic { width: 110px; height: 110px; font-size: 56px; }
+  #qos .poca { position: absolute; left: 640px; top: 120px; width: 130px; height: 70px; border-radius: 50%; background: #9CC9F0; opacity: .6; }
+  #qos .poca::after { content: "💧 buraco"; position: absolute; left: 0; right: 0; top: 76px; text-align: center; font: 600 14px var(--mono); color: var(--cinza); }
+  #qos .ctl { left: 96px; top: 630px; display: flex; gap: 14px; align-items: center; }
+  #qos .ctl .btn { text-transform: none; letter-spacing: 0; font-size: 20px; }
+  #qos .exp5 { left: 96px; top: 720px; width: 1100px; font: 600 25px/1.4 var(--txt); }
+  #qos .cont { right: 96px; top: 640px; font: 700 20px/1.6 var(--mono); text-align: right; }
+
+  /* polling */
+  #polling .col { top: 260px; width: 680px; height: 470px; background: #fff; border: 2px solid var(--tinta); }
+  #polling .col.a { left: 96px; } #polling .col.b { left: 824px; }
+  #polling .col h3 { margin: 0; padding: 18px 24px; font: 400 40px var(--tit); text-transform: uppercase; border-bottom: 2px solid var(--tinta); }
+  #polling .col .no.x { left: 50px; top: 100px; } #polling .col .no.y { left: 490px; top: 100px; }
+  #polling .col .no .ic { width: 100px; height: 100px; font-size: 50px; }
+  #polling .col .met { position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; justify-content: space-between; font: 700 20px var(--mono); }
+  #polling .col .met b { font: 400 54px var(--tit); display: block; }
+  #polling .bat { width: 120px; height: 48px; border: 4px solid var(--tinta); position: relative; padding: 4px; }
+  #polling .bat::after { content: ""; position: absolute; right: -12px; top: 12px; width: 8px; height: 16px; background: var(--tinta); }
+  #polling .bat span { display: block; height: 100%; background: var(--ok); transition: width .3s, background .3s; }
+  #polling .ctl { left: 96px; top: 750px; width: 1408px; align-items: center; } #polling .ctl .btn { white-space: nowrap; flex: none; } #polling .ctl { display: flex; gap: 14px; }
+  #polling .evento { position: absolute; left: 0; right: 0; top: 280px; text-align: center; font: 600 20px var(--txt); color: var(--cinza); }
+
+  /* duelo */
+  #duelo table { left: 96px; top: 270px; width: 1408px; border-collapse: collapse; background: #fff; box-shadow: var(--sombra); font: 600 25px var(--txt); }
+  #duelo th, #duelo td { padding: 20px 24px; border-bottom: 1px solid var(--linha); }
+  #duelo th { font: 400 44px var(--tit); text-transform: uppercase; background: var(--papel2); } #duelo th:nth-child(2) { color: var(--quente); } #duelo th:nth-child(3) { color: var(--acento); }
+  #duelo td:first-child { font: 700 16px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cinza); width: 260px; }
+  #duelo tr { transition: background .3s; } #duelo tr.on { background: var(--acento2); }
+
+  /* json */
+  #json .camp { left: 96px; top: 270px; width: 600px; display: flex; flex-direction: column; gap: 14px; }
+  #json .camp label { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: #fff; border: 2px solid var(--linha); font: 600 22px var(--txt); cursor: pointer; }
+  #json .camp label input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--acento); }
+  #json .camp label span { flex: 1; } #json .camp label code { font: 600 18px var(--mono); color: var(--cinza); }
+  #json .code { left: 760px; top: 270px; width: 744px; height: 400px; font-size: 26px; }
+  #json .code .nv { background: rgba(124,240,192,.2); animation: en .4s var(--ease) both; display: inline-block; }
+  #json .tam { left: 760px; top: 700px; font: 600 24px var(--txt); }
+
+  /* esp32 codigo */
+  #esp32 .code { left: 96px; top: 260px; width: 1000px; font-size: 18.5px; line-height: 1.55; }
+  #esp32 .code .ln { display: block; padding: 0 8px; transition: background .3s; border-left: 4px solid transparent; }
+  #esp32 .code .ln.on { background: rgba(255,210,74,.18); border-left-color: #FFD24A; }
+  #esp32 .notas { left: 1120px; top: 250px; width: 400px; display: flex; flex-direction: column; gap: 8px; }
+  #esp32 .nota { padding: 10px 14px; background: #fff; border: 2px solid var(--linha); cursor: pointer; font: 600 17px/1.3 var(--txt); transition: .25s; }
+  #esp32 .nota b { color: var(--acento); } #esp32 .nota.on { border-color: var(--tinta); translate: -8px 0; box-shadow: var(--sombra); }
+
+  /* casa mqtt */
+  #painel .app { left: 96px; top: 260px; width: 470px; height: 570px; padding: 26px; background: #fff; border: 3px solid var(--tinta); border-radius: 30px; display: flex; flex-direction: column; gap: 16px; }
+  #painel .app h3 { margin: 0; font: 400 36px var(--tit); text-transform: uppercase; }
+  #painel .tg { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--papel); font: 600 22px var(--txt); }
+  #painel .sw { width: 80px; height: 42px; border-radius: 21px; background: #ccc; position: relative; cursor: pointer; transition: .3s; border: 0; }
+  #painel .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 34px; height: 34px; border-radius: 50%; background: #fff; transition: .3s var(--mola); }
+  #painel .sw.on { background: var(--ok); } #painel .sw.on::after { left: 42px; }
+  #painel .temp { font: 400 80px var(--tit); color: var(--quente); }
+  #painel .no.brk { left: 680px; top: 380px; } #painel .no.brk .ic { border-radius: 50%; background: var(--tinta); color: #fff; }
+  #painel .casa { left: 960px; top: 260px; width: 544px; height: 330px; }
+  #painel .casa .lamp { transition: fill .3s, filter .3s; } #painel .casa .lamp.on { fill: #FFD24A; filter: drop-shadow(0 0 20px #FFD24A); }
+  #painel .casa .vent { transform-origin: 400px 220px; } #painel .casa .vent.on { animation: gira .5s linear infinite; }
+  #painel .log { left: 960px; top: 620px; width: 544px; height: 210px; font-size: 16px; }
+  @keyframes gira { to { rotate: 360deg; } }
+</style>
+</head>
+<body data-titulo="Internet das Coisas · Aula 05" data-tema="papel">
+<div id="stage">
+
+  <!-- CAPA -->
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <canvas id="cvCapa" width="1600" height="900"></canvas>
+    <div class="olho en" style="--d:100">// INTERNET DAS COISAS · AULA 05</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>COMO AS COISAS</span><span class="en destaque" style="--d:350">CONVERSAM</span></h1>
+    <div class="term en term-cursor" style="--d:700" data-digita="> HTTP e MQTT: as línguas da IoT" data-atraso="900"></div>
+  </section>
+
+  <!-- GANCHO -->
+  <section class="slide" id="gancho" data-nome="Precisa falar a mesma língua">
+    <header class="cab"><span class="cod">// pense · por que não funciona?</span><h2 class="tit enx">Cada um na sua língua</h2></header>
+    <div class="no a"><div class="ic" id="gA">🌡️</div>Sensor<small>ESP32</small></div>
+    <div class="no b"><div class="ic" id="gB">📱</div>Celular<small>app</small></div>
+    <div class="bal a" id="gBa"></div><div class="bal b" id="gBb"></div>
+    <div class="fio"><span id="gFio"></span></div>
+    <div class="ctl"><button class="btn" id="gTenta">📨 Enviar temperatura</button><button class="btn pri" id="gComb">🤝 Combinar um protocolo</button><p id="gTxt"></p></div>
+  </section>
+
+  <!-- ROTEIRO -->
+  <section class="slide" id="roteiro" data-nome="A jornada de hoje">
+    <header class="cab"><span class="cod">// roteiro</span><h2 class="tit enx">A jornada de hoje</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="conversa"></div><h3>01 HTTP</h3><p>Pede e recebe, como num restaurante.</p></div>
+      <div class="card canto pop" style="--d:220"><div class="icw" data-ic="pessoas"></div><h3>02 MQTT</h3><p>Grupo onde todos recebem as novidades.</p></div>
+      <div class="card canto pop" style="--d:340"><div class="icw" data-ic="alvo"></div><h3>03 Duelo</h3><p>Qual usar em cada caso.</p></div>
+      <div class="card canto pop" style="--d:460"><div class="icw" data-ic="codigo"></div><h3>04 Prática</h3><p>JSON, ESP32 e painel.</p></div>
+    </div>
+  </section>
+
+  <!-- BLOCO 01 -->
+  <section class="slide bloco liso" id="b1" data-nome="Bloco 01" data-sem-hud>
+    <div class="num2 zoom">01</div><h2 class="enx" style="--d:200">O garçom<br><span class="destaque">HTTP</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g class="flutua"><ellipse cx="310" cy="380" rx="200" ry="30" fill="#111214"/><path d="M130 370a180 180 0 0 1 360 0z" fill="#fff" stroke="#111214" stroke-width="8"/><circle cx="310" cy="185" r="18" fill="#111214"/></g><path class="desenha" d="M150 120 q40-40 80 0 M390 120 q40-40 80 0" fill="none" stroke="#C26A00" stroke-width="8"/></svg>
+  </section>
+
+  <!-- RESTAURANTE -->
+  <section class="slide" id="garcom" data-nome="HTTP = restaurante">
+    <header class="cab"><span class="cod">// 01 · analogia · faça um pedido</span><h2 class="tit enx">Você pede, o garçom traz</h2></header>
+    <div class="cena">
+      <div class="rotulo">CLIENTE ⟶ PEDIDO (REQUISIÇÃO) ⟶ SERVIDOR ⟶ RESPOSTA ⟶ CLIENTE</div>
+      <div class="linha"></div>
+      <div class="no cli"><div class="ic" id="rCli">🧑</div>Cliente<small>celular / ESP32</small></div>
+      <div class="no srv"><div class="ic" id="rSrv">👨‍🍳</div>Servidor<small>a "cozinha"</small></div>
+    </div>
+    <div class="lado">
+      <span class="rot">peça algo</span>
+      <button class="btn" data-p="GET /cardapio|200 OK 📋|ok">📋 Ver o cardápio (GET)</button>
+      <button class="btn" data-p="POST /pedido|201 Criado 🍕|ok">🍕 Fazer um pedido (POST)</button>
+      <button class="btn" data-p="GET /sushi|404 Não existe 🤷|er">🍣 Pedir sushi (não tem!)</button>
+      <p class="texto">Regra do HTTP: <b>sempre o cliente pergunta primeiro</b>. A cozinha nunca liga para você.</p>
+    </div>
+  </section>
+
+  <!-- HTTP BUILDER -->
+  <section class="slide" id="http" data-nome="Simulação: monte uma requisição">
+    <header class="cab"><span class="cod">// simulação · monte e envie</span><h2 class="tit enx">Monte uma requisição</h2></header>
+    <div class="barra2">
+      <select class="met" id="hM"><option>GET</option><option>POST</option><option>DELETE</option></select>
+      <div class="url">https://minhacasa.io/api/<select id="hU"><option value="temperatura">temperatura</option><option value="lampada">lampada</option><option value="geladeira">geladeira</option></select></div>
+      <button class="btn pri" id="hEnv">Enviar ➤</button>
+    </div>
+    <span class="rotx" style="left:96px">o que vai ⟶ (requisição)</span><span class="rotx" style="left:824px">⟵ o que volta (resposta)</span>
+    <div class="log req" id="hReq"></div>
+    <div class="log res" id="hRes"><div class="i">Escolha o método, o endereço e clique em Enviar.</div></div>
+  </section>
+
+  <!-- CODIGOS -->
+  <section class="slide" id="codigos" data-nome="Jogo: códigos de resposta">
+    <header class="cab"><span class="cod">// jogo · qual código o servidor responde?</span><h2 class="tit enx">O número da resposta</h2></header>
+    <div class="pt" id="cPt">0/5</div>
+    <div class="cards">
+      <div class="cd ok" data-c="200"><b>200</b><span>OK, deu certo ✅</span></div>
+      <div class="cd au" data-c="401"><b>401</b><span>Quem é você? 🔒</span></div>
+      <div class="cd er" data-c="404"><b>404</b><span>Não encontrado 🤷</span></div>
+      <div class="cd er" data-c="500"><b>500</b><span>O servidor quebrou 💥</span></div>
+    </div>
+    <div class="sit cx" id="cSit"></div>
+    <div class="res2" id="cRes"></div>
+  </section>
+
+  <!-- QUIZ 1 -->
+  <section class="slide" id="quiz1" data-nome="Quiz 01">
+    <header class="cab"><span class="cod">// quiz 01 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"No HTTP, quem começa a conversa?","o":["Sempre o cliente","Sempre o servidor","Quem chegar primeiro","Ninguém"],"c":0,"e":"O cliente faz a requisição; o servidor só responde."},
+      {"p":"Para ENVIAR uma temperatura nova ao servidor, o método mais comum é…","o":["GET","POST","DELETE","STOP"],"c":1,"e":"POST envia dados. GET busca dados."},
+      {"p":"O servidor respondeu 404. Isso quer dizer…","o":["Deu certo","Endereço não encontrado","Falta energia","Senha certa"],"c":1,"e":"404 = não achei o que você pediu."}]'></div>
+  </section>
+
+  <!-- BLOCO 02 -->
+  <section class="slide bloco liso" id="b2" data-nome="Bloco 02" data-sem-hud>
+    <div class="num2 zoom">02</div><h2 class="enx" style="--d:200">O grupo<br><span class="destaque">MQTT</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><circle cx="310" cy="310" r="70" fill="#111214"/><g stroke="#111214" stroke-width="6"><path d="M310 240V130M310 380v110M240 310H130M380 310h110"/></g><g fill="#0A8A94"><circle cx="310" cy="110" r="40"/><circle cx="310" cy="510" r="40"/><circle cx="110" cy="310" r="40"/><circle cx="510" cy="310" r="40"/></g><circle class="flutua" cx="310" cy="310" r="120" fill="none" stroke="#0A8A94" stroke-width="4" stroke-dasharray="10 12"/></svg>
+  </section>
+
+  <!-- GRUPO / BROKER -->
+  <section class="slide" id="grupo" data-nome="Simulação: o broker MQTT">
+    <header class="cab"><span class="cod">// simulação · assine e publique</span><h2 class="tit enx">O carteiro do MQTT: o broker</h2></header>
+    <div class="no pub"><div class="ic" id="mPub">🌡️</div>Quem publica<small>sensor / app</small></div>
+    <div class="no brk"><div class="ic" id="mBrk">📮</div>Broker<small>o "carteiro"</small></div>
+    <div class="assin" id="mSubs">
+      <span class="rot">assinantes · cada um escuta um tópico</span>
+      <div class="sub" data-i="0"><span class="e">📱</span><div><b>Celular</b><select><option>casa/sala/temperatura</option><option>casa/cozinha/temperatura</option><option>casa/sala/luz</option><option>nenhum</option></select></div><span class="rx">0 msg</span></div>
+      <div class="sub" data-i="1"><span class="e">❄️</span><div><b>Ar‑condicionado</b><select><option>casa/sala/temperatura</option><option>casa/cozinha/temperatura</option><option>casa/sala/luz</option><option>nenhum</option></select></div><span class="rx">0 msg</span></div>
+      <div class="sub" data-i="2"><span class="e">💡</span><div><b>Lâmpada</b><select><option>casa/sala/luz</option><option>casa/sala/temperatura</option><option>casa/cozinha/temperatura</option><option>nenhum</option></select></div><span class="rx">0 msg</span></div>
+      <div class="sub" data-i="3"><span class="e">📊</span><div><b>Painel</b><select><option>casa/cozinha/temperatura</option><option>casa/sala/temperatura</option><option>casa/sala/luz</option><option>nenhum</option></select></div><span class="rx">0 msg</span></div>
+    </div>
+    <div class="painel">
+      <p class="texto" style="font-size:19px;margin:0">① Escolha o tópico. ② Digite um valor. ③ Clique em <b>Publicar</b>. Só quem assina <b>aquele</b> tópico recebe!</p><span class="rot">publicar em</span>
+      <select id="mTop"><option>casa/sala/temperatura</option><option>casa/cozinha/temperatura</option><option>casa/sala/luz</option></select>
+      <div class="lin"><input id="mVal" value="27"><button class="btn pri" id="mEnv">Publicar 📤</button></div>
+    </div>
+  </section>
+
+  <!-- TOPICOS -->
+  <section class="slide" id="topicos" data-nome="Tópicos e curingas">
+    <header class="cab"><span class="cod">// 02 · tópicos são endereços · teste os curingas</span><h2 class="tit enx">Tópicos e curingas</h2></header>
+    <svg class="arv" viewBox="0 0 760 560" id="tArv"></svg>
+    <div class="lado">
+      <span class="rot">assinar o filtro…</span>
+      <div class="filtros" id="tF">
+        <button class="btn" data-f="casa/sala/temperatura">casa/sala/temperatura</button>
+        <button class="btn" data-f="casa/+/temperatura">casa/+/temperatura</button>
+        <button class="btn" data-f="casa/sala/#">casa/sala/#</button>
+        <button class="btn" data-f="casa/#">casa/#</button>
+      </div>
+      <div class="exp4 cx" id="tExp">Clique num filtro para ver quais tópicos ele recebe.</div>
+      <div class="cur"><div class="card"><b>+</b><p>troca <b>um</b> nível (um andar)</p></div><div class="card"><b>#</b><p>pega <b>tudo daqui para baixo</b></p></div></div>
+    </div>
+  </section>
+
+  <!-- QOS -->
+  <section class="slide" id="qos" data-nome="QoS: garantia de entrega">
+    <header class="cab"><span class="cod">// simulação · a estrada tem buracos</span><h2 class="tit enx">QoS: quanta garantia você quer?</h2></header>
+    <div class="pista"><div class="no a"><div class="ic">🌡️</div>Sensor</div><div class="poca"></div><div class="no b"><div class="ic" id="qDst">📮</div>Broker</div></div>
+    <div class="ctl"><span class="rot">enviar com</span><button class="btn on" data-q="0">QoS 0 · cartão‑postal</button><button class="btn" data-q="1">QoS 1 · carta registrada</button><button class="btn" data-q="2">QoS 2 · com assinatura</button><button class="btn pri" id="qEnv">📨 Enviar 5</button></div>
+    <div class="exp5" id="qExp"></div>
+    <div class="cont" id="qCont"></div>
+  </section>
+
+  <!-- QUIZ 2 -->
+  <section class="slide" id="quiz2" data-nome="Quiz 02">
+    <header class="cab"><span class="cod">// quiz 02 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"No MQTT, quem entrega as mensagens para os assinantes?","o":["O broker","O roteador Wi‑Fi","O cliente","O cabo USB"],"c":0,"e":"O broker é o carteiro: recebe e repassa para quem assinou."},
+      {"p":"O filtro casa/+/temperatura recebe…","o":["Só casa/sala/luz","A temperatura de todos os cômodos","Tudo da casa","Nada"],"c":1,"e":"O + troca exatamente um nível: sala, cozinha, quarto…"},
+      {"p":"QoS 0 é como…","o":["Carta registrada","Cartão‑postal: manda e não confere","Entrega com assinatura","Telefone"],"c":1,"e":"Rápido e leve, mas pode se perder no caminho."}]'></div>
+  </section>
+
+  <!-- BLOCO 03 -->
+  <section class="slide bloco liso" id="b3" data-nome="Bloco 03" data-sem-hud>
+    <div class="num2 zoom">03</div><h2 class="enx" style="--d:200">HTTP<br><span class="destaque">x MQTT</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#FBEBD6"/><g class="flutua"><rect x="110" y="250" width="160" height="120" rx="14" fill="#C26A00"/><rect x="350" y="250" width="160" height="120" rx="14" fill="#0A8A94"/><text x="310" y="330" text-anchor="middle" font-family="Anton" font-size="70" fill="#111214">VS</text></g></svg>
+  </section>
+
+  <!-- POLLING -->
+  <section class="slide" id="polling" data-nome="Simulação: perguntar sem parar x ser avisado">
+    <header class="cab"><span class="cod">// simulação · a porta abriu?</span><h2 class="tit enx">"Já chegou?" x "Te aviso!"</h2></header>
+    <div class="col a"><h3 style="color:var(--quente)">HTTP · perguntar sempre</h3><div class="no x"><div class="ic" id="pA1">📱</div>App</div><div class="no y"><div class="ic" id="pA2">🚪</div>Porta</div><div class="evento" id="pEvA"></div>
+      <div class="met"><div>pedidos<b id="pNA">0</b></div><div>bateria<div class="bat"><span id="pBA" style="width:100%"></span></div></div><div>atraso<b id="pLA">–</b></div></div></div>
+    <div class="col b"><h3 style="color:var(--acento)">MQTT · ser avisado</h3><div class="no x"><div class="ic" id="pB1">📱</div>App</div><div class="no y"><div class="ic" id="pB2">🚪</div>Porta</div><div class="evento" id="pEvB"></div>
+      <div class="met"><div>mensagens<b id="pNB">0</b></div><div>bateria<div class="bat"><span id="pBB" style="width:100%"></span></div></div><div>atraso<b id="pLB">–</b></div></div></div>
+    <div class="ctl"><button class="btn pri" id="pPorta">🚪 Abrir a porta!</button><button class="btn" id="pReset">↺ Recomeçar</button><p class="texto" style="margin:0;font-size:21px">① Veja o app da esquerda perguntando sem parar. ② Clique em <b>Abrir a porta</b>. ③ Compare quem soube primeiro.</p></div>
+  </section>
+
+  <!-- DUELO -->
+  <section class="slide" id="duelo" data-nome="HTTP x MQTT">
+    <header class="cab"><span class="cod">// 03 · lado a lado</span><h2 class="tit enx">Quando usar cada um</h2></header>
+    <table>
+      <tr><th></th><th>HTTP</th><th>MQTT</th></tr>
+      <tr data-s="1"><td>Quem começa</td><td>O cliente pergunta</td><td>O broker avisa quem assinou</td></tr>
+      <tr data-s="2"><td>Tamanho</td><td>Mensagem "pesada" (muitos cabeçalhos)</td><td>Mensagem leve (cabeçalho de 2 bytes)</td></tr>
+      <tr data-s="3"><td>Tempo real</td><td>Só quando pergunta</td><td>Chega na hora</td></tr>
+      <tr data-s="4"><td>Bateria</td><td>Gasta mais se perguntar toda hora</td><td>Economiza</td></tr>
+      <tr data-s="5"><td>Ideal para</td><td>Sites, APIs, enviar de vez em quando</td><td>Muitos sensores, alertas, comandos</td></tr>
+    </table>
+  </section>
+
+  <!-- QUIZ 3 -->
+  <section class="slide" id="quiz3" data-nome="Quiz 03">
+    <header class="cab"><span class="cod">// quiz 03 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Um alarme de incêndio precisa avisar o celular NA HORA. Qual combina mais?","o":["HTTP perguntando a cada hora","MQTT","Carta","E‑mail semanal"],"c":1,"e":"No MQTT a mensagem é empurrada assim que acontece."},
+      {"p":"Por que perguntar toda hora (polling) é ruim?","o":["Gasta bateria e internet à toa","Deixa o código bonito","É mais seguro","Não tem problema"],"c":0,"e":"A maioria das perguntas volta \"nada de novo\"."},
+      {"p":"Para abrir uma página da web, usamos…","o":["MQTT","HTTP","Bluetooth","Morse"],"c":1,"e":"Todo navegador fala HTTP (ou HTTPS)."}]'></div>
+  </section>
+
+  <!-- BLOCO 04 -->
+  <section class="slide bloco liso" id="b4" data-nome="Bloco 04" data-sem-hud>
+    <div class="num2 zoom">04</div><h2 class="enx" style="--d:200">Mão na<br><span class="destaque">massa</span></h2>
+    <svg class="arte zoom" style="--d:300" viewBox="0 0 620 620"><circle cx="310" cy="310" r="290" fill="#DDF2F3"/><text x="310" y="370" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="170" fill="#111214">{ }</text><circle class="flutua" cx="460" cy="180" r="30" fill="#C26A00"/></svg>
+  </section>
+
+  <!-- JSON -->
+  <section class="slide" id="json" data-nome="JSON: o formato da mensagem">
+    <header class="cab"><span class="cod">// 04 · monte a mensagem</span><h2 class="tit enx">JSON: a etiqueta organizada</h2></header>
+    <div class="camp" id="jC">
+      <label><input type="checkbox" data-k="dispositivo" data-v='"sala-01"' checked><span>🏷️ Nome do aparelho</span><code>texto</code></label>
+      <label><input type="checkbox" data-k="temperatura" data-v="27.5" checked><span>🌡️ Temperatura</span><code>número</code></label>
+      <label><input type="checkbox" data-k="umidade" data-v="61"><span>💧 Umidade</span><code>número</code></label>
+      <label><input type="checkbox" data-k="luz_acesa" data-v="true"><span>💡 Luz acesa?</span><code>verdadeiro/falso</code></label>
+      <label><input type="checkbox" data-k="hora" data-v='"14:32"'><span>🕑 Hora</span><code>texto</code></label>
+      <p class="texto" style="font-size:20px">Cada informação vira <b>"nome": valor</b>. Texto vai entre aspas; número não.</p>
+    </div>
+    <pre class="code" id="jOut"></pre>
+    <div class="tam" id="jTam"></div>
+  </section>
+
+  <!-- ESP32 -->
+  <section class="slide" id="esp32" data-nome="ESP32 publicando no MQTT">
+    <header class="cab"><span class="cod">// código · clique nas notas</span><h2 class="tit enx">ESP32 publicando</h2></header>
+<pre class="code en" style="--d:150"><span class="ln" data-n="0"><span class="k">#include</span> &lt;WiFi.h&gt;</span><span class="ln" data-n="0"><span class="k">#include</span> &lt;PubSubClient.h&gt;        <span class="c">// biblioteca MQTT</span></span><span class="ln" data-n="1">WiFiClient wifi;  PubSubClient mqtt(wifi);</span><span class="ln"></span><span class="ln"><span class="k">void</span> <span class="f">setup</span>() {</span><span class="ln" data-n="1">  WiFi.<span class="f">begin</span>(<span class="s">"MinhaRede"</span>, <span class="s">"senha"</span>);</span><span class="ln" data-n="2">  mqtt.<span class="f">setServer</span>(<span class="s">"test.mosquitto.org"</span>, <span class="n">1883</span>);</span><span class="ln" data-n="2">  mqtt.<span class="f">connect</span>(<span class="s">"esp32-sala"</span>);</span><span class="ln">}</span><span class="ln"></span><span class="ln"><span class="k">void</span> <span class="f">loop</span>() {</span><span class="ln" data-n="3">  <span class="k">float</span> t = <span class="f">lerTemperatura</span>();</span><span class="ln" data-n="3">  String msg = <span class="s">"{\"temperatura\":"</span> + String(t) + <span class="s">"}"</span>;</span><span class="ln" data-n="4">  mqtt.<span class="f">publish</span>(<span class="s">"casa/sala/temperatura"</span>, msg.<span class="f">c_str</span>());</span><span class="ln" data-n="5">  mqtt.<span class="f">loop</span>();</span><span class="ln" data-n="5">  <span class="f">delay</span>(<span class="n">5000</span>);                <span class="c">// a cada 5 s</span></span><span class="ln">}</span></pre>
+    <div class="notas">
+      <div class="nota" style="background:var(--acento2);cursor:default">🏫 Na escola o MQTT da internet é bloqueado: por isso treinamos nos <b>simuladores destes slides</b>. O código fica para conhecer.</div>
+      <div class="nota" data-n="0"><b>1.</b> Traz as "ferramentas" de Wi‑Fi e MQTT.</div>
+      <div class="nota" data-n="1"><b>2.</b> Conecta no Wi‑Fi da casa.</div>
+      <div class="nota" data-n="2"><b>3.</b> Diz qual é o broker (porta 1883) e se apresenta com um nome.</div>
+      <div class="nota" data-n="3"><b>4.</b> Lê o sensor e monta a mensagem em JSON.</div>
+      <div class="nota" data-n="4"><b>5.</b> Publica no tópico. Quem assinou, recebe!</div>
+      <div class="nota" data-n="5"><b>6.</b> Mantém a conexão viva e espera 5 s.</div>
+    </div>
+  </section>
+
+  <!-- PAINEL CASA -->
+  <section class="slide" id="painel" data-nome="Simulação: casa conectada por MQTT">
+    <header class="cab"><span class="cod">// simulação · use o app</span><h2 class="tit enx">A casa inteira no MQTT</h2></header>
+    <div class="app">
+      <h3>📱 Minha casa</h3>
+      <div class="tg">💡 Luz da sala <button class="sw" id="cLuz"></button></div>
+      <div class="tg">🌀 Ventilador <button class="sw" id="cVen"></button></div>
+      <span class="rot">temperatura da sala</span>
+      <div class="temp" id="cTemp">24,0 °C</div>
+      <button class="btn" id="cSol">☀️ Bater sol na sala</button><p class="texto" style="font-size:17px;margin:0">Ligue a luz e o ventilador e veja as mensagens passando pelo broker. 👀</p>
+    </div>
+    <div class="no brk"><div class="ic" id="cBrk">📮</div>Broker</div>
+    <svg class="casa" viewBox="0 0 544 330"><path d="M30 130 L272 20 L514 130 V310 H30Z" fill="#fff" stroke="#111214" stroke-width="5"/><circle class="lamp" id="cLamp" cx="170" cy="170" r="36" fill="#ddd" stroke="#111214" stroke-width="4"/><path d="M170 134 V100" stroke="#111214" stroke-width="4"/><g class="vent" id="cVent"><path d="M400 220 l-10 -60 q10 -14 20 0z M400 220 l60 -10 q14 10 0 20z M400 220 l10 60 q-10 14 -20 0z M400 220 l-60 10 q-14 -10 0 -20z" fill="#0A8A94"/></g><circle cx="400" cy="220" r="10" fill="#111214"/><text x="300" y="285" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#C26A00" id="cTer">🌡️ 24,0</text></svg>
+    <div class="log" id="cLog"><div class="i">broker · aguardando mensagens…</div></div>
+  </section>
+
+  <!-- QUIZ 4 -->
+  <section class="slide" id="quiz4" data-nome="Quiz 04">
+    <header class="cab"><span class="cod">// quiz 04 · valendo!</span><h2 class="tit enx">Valendo!</h2></header>
+    <div class="quiz" data-quiz='[
+      {"p":"Em JSON, como fica a temperatura 27,5?","o":["\"temperatura\": 27.5","temperatura = vinte e sete","<temperatura>","27,5 graus"],"c":0,"e":"\"nome\": valor, e número usa ponto decimal."},
+      {"p":"Na biblioteca PubSubClient, qual função envia a mensagem?","o":["mqtt.publish()","mqtt.delete()","Serial.print()","delay()"],"c":0,"e":"publish(tópico, mensagem)."},
+      {"p":"Posso usar um broker público de teste para dados reais da minha casa?","o":["Sim, sem problema","Não: qualquer um pode ler. Só para testes","Só à noite","Só com Wi‑Fi"],"c":1,"e":"Broker público é aberto. Para valer: broker próprio com senha e TLS."}]'></div>
+  </section>
+
+  <!-- DESAFIO -->
+  <section class="slide liso" id="desafio" data-nome="Desafio" data-sem-hud>
+    <h1 class="mega"><span class="en">Desafio:</span><span class="en destaque" style="--d:250;display:block">fale MQTT!</span></h1>
+    <p class="texto en" style="left:96px;top:560px;width:1400px;--d:600">Tudo aqui nos slides, sem internet: ① no <b>simulador do broker</b>, faça o Celular e o Painel receberem a temperatura da cozinha. ② Na <b>casa MQTT</b>, ligue a luz e o ventilador e conte quantas mensagens passaram pelo broker. ③ No <b>DevCode</b>, crie um botão que mostra na tela o JSON <b>{"luz": true}</b>. ⏱️ 20 min</p>
+  </section>
+
+  <!-- FIM -->
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Valeu!</span><br><span class="en destaque" style="--d:200" data-digita="dúvidas?" data-atraso="600"></span></h1>
+    <ul class="lista">
+      <li class="enr" style="--d:300">HTTP: pede e recebe (garçom)</li>
+      <li class="enr" style="--d:420">MQTT: publica e assina (grupo + broker)</li>
+      <li class="enr" style="--d:540">Tópicos, curingas + e #, QoS 0/1/2</li>
+      <li class="enr" style="--d:660">Próxima aula: <b>Bluetooth, Zigbee, LoRa</b> 📡</li>
+    </ul>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="comum.js"></script>
+<script>
+/* voar: bolinha de mensagem entre dois elementos do mesmo slide */
+function centro(el, slide) { const a = el.getBoundingClientRect(), b = slide.getBoundingClientRect(), k = b.width / 1600; return [(a.left - b.left + a.width / 2) / k, (a.top - b.top + a.height / 2) / k]; }
+function voa(de, para, txt, cls = "", ms = 900, falha = false) { return new Promise(res => { const s = de.closest(".slide"), m = document.createElement("div"); m.className = "msg " + cls; m.textContent = txt; s.appendChild(m); const [x1, y1] = centro(de, s), [x2, y2] = centro(para, s);
+  const meio = falha ? .5 : 1; const an = m.animate([{ left: x1 + "px", top: y1 + "px", opacity: 0 }, { opacity: 1, offset: .1 }, { left: x1 + (x2 - x1) * meio + "px", top: y1 + (y2 - y1) * meio + "px", opacity: 1 }], { duration: ms * meio, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" });
+  an.onfinish = () => { if (falha) { m.animate([{ opacity: 1, translate: "-50% -50%" }, { opacity: 0, translate: "-50% 60px", rotate: "40deg" }], { duration: 500, fill: "forwards" }).onfinish = () => { m.remove(); res(false); }; } else { m.remove(); para.classList.remove("pisca"); void para.offsetWidth; para.classList.add("pisca"); res(true); } }; }); }
+
+/* CAPA: rede de mensagens */
+(() => { const c = $("#cvCapa"), g = c.getContext("2d"); const nos = [[1000, 180], [1400, 260], [1200, 480], [1460, 640], [980, 700], [1250, 800], [820, 420]], ic = ["🌡️", "💡", "📮", "📱", "🚪", "❄️", "🔔"]; let ps = [];
+  loop("capa", () => { g.clearRect(0, 0, 1600, 900); g.strokeStyle = "#D8D8D2"; g.lineWidth = 2; nos.forEach((a, i) => { if (i !== 2) { g.beginPath(); g.moveTo(...a); g.lineTo(...nos[2]); g.stroke(); } });
+    if (Math.random() < .05) { const i = [0, 1, 3, 4, 5, 6][Math.floor(Math.random() * 6)]; const ida = Math.random() < .5; ps.push({ a: ida ? nos[i] : nos[2], b: ida ? nos[2] : nos[i], t: 0, c: ida ? "#C26A00" : "#0A8A94" }); }
+    ps = ps.filter(p => (p.t += .015) < 1); ps.forEach(p => { g.fillStyle = p.c; g.beginPath(); g.arc(p.a[0] + (p.b[0] - p.a[0]) * p.t, p.a[1] + (p.b[1] - p.a[1]) * p.t, 9, 0, 7); g.fill(); });
+    g.font = "54px serif"; g.textAlign = "center"; g.textBaseline = "middle"; nos.forEach((n, i) => { g.fillStyle = i === 2 ? "#111214" : "#fff"; g.beginPath(); g.arc(n[0], n[1], i === 2 ? 56 : 46, 0, 7); g.fill(); g.strokeStyle = "#111214"; g.lineWidth = 3; g.stroke(); g.fillText(ic[i], n[0], n[1] + 3); }); }); })();
+
+/* GANCHO */
+(() => { let comb = false, ocupado = false; const ba = $("#gBa"), bb = $("#gBb");
+  async function tenta() { if (ocupado) return; ocupado = true; ba.classList.remove("on"); bb.classList.remove("on"); $("#gFio").style.width = "0";
+    ba.textContent = comb ? '📨 {"temperatura": 27}' : "📨 01001011 temp=27 °C ~~ ok?"; ba.classList.add("on"); await espera(500);
+    const ok = await voa($("#gA"), $("#gB"), comb ? "MQTT ✓" : "????", comb ? "" : "r", 1300, !comb);
+    if (ok) { $("#gFio").style.width = "100%"; bb.textContent = "✅ Entendi! Sala a 27 °C 👍"; $("#gTxt").textContent = "Mesma língua = conversa funciona!"; confete($("#gancho")); } else { bb.textContent = "😵 ¿Qué? Was ist das?"; $("#gTxt").textContent = "Sem regras combinadas, ninguém se entende."; bip(180, .25, "square", .12); }
+    bb.classList.add("on"); ocupado = false; }
+  clique($("#gTenta"), tenta); clique($("#gComb"), () => { comb = true; $("#gComb").classList.add("on"); $("#gComb").textContent = "✔ Protocolo combinado"; $("#gTxt").innerHTML = "<b>Protocolo</b> = regras combinadas de conversa. Tente de novo!"; });
+  on("gancho", { entra() { comb = false; $("#gComb").classList.remove("on"); $("#gComb").textContent = "🤝 Combinar um protocolo"; ba.classList.remove("on"); bb.classList.remove("on"); $("#gFio").style.width = "0"; $("#gTxt").textContent = ""; } }); })();
+
+/* RESTAURANTE */
+(() => { let oc = false; $$("#garcom .lado .btn").forEach(b => clique(b, async () => { if (oc) return; oc = true; const [req, res, t] = b.dataset.p.split("|"); await voa($("#rCli"), $("#rSrv"), req, "q", 1100); await espera(450); await voa($("#rSrv"), $("#rCli"), res, t === "er" ? "r" : "", 1100); oc = false; })); })();
+
+/* HTTP BUILDER */
+(() => { const db = { temperatura: '{ "valor": 26.4, "unidade": "C" }', lampada: '{ "estado": "desligada" }' };
+  clique($("#hEnv"), async () => { const m = $("#hM").value, u = $("#hU").value, req = $("#hReq"), res = $("#hRes"); req.innerHTML = ""; res.innerHTML = "";
+    addLog(req, `${m} /api/${u} HTTP/1.1`, "w", 20); addLog(req, "Host: minhacasa.io", "", 20); addLog(req, "Accept: application/json", "", 20);
+    let corpo = ""; if (m === "POST") { corpo = u === "lampada" ? '{ "estado": "ligada" }' : u === "temperatura" ? '{ "valor": 27.1 }' : '{ "porta": "aberta" }'; addLog(req, "", "", 20); addLog(req, corpo, "i", 20); }
+    await espera(700); let st, cls, body;
+    if (u === "geladeira") { st = "404 Not Found"; cls = "e"; body = '{ "erro": "não existe" }'; }
+    else if (m === "GET") { st = "200 OK"; cls = ""; body = db[u]; }
+    else if (m === "POST") { st = "201 Created"; cls = ""; db[u] = u === "lampada" ? '{ "estado": "ligada" }' : '{ "valor": 27.1, "unidade": "C" }'; body = '{ "salvo": true }'; }
+    else { st = "401 Unauthorized"; cls = "w"; body = '{ "erro": "precisa de senha para apagar" }'; }
+    res.innerHTML = `<div class="st ${cls}">${st}</div>`; addLog(res, "Content-Type: application/json", "", 20); addLog(res, "", "", 20); addLog(res, body, "i", 20); bip(cls === "e" ? 220 : 1000, .1); }); })();
+
+/* CODIGOS */
+(() => { const sits = [["O ESP32 enviou a temperatura certinho.", 200], ["O app pediu /api/garagem, mas essa página não existe.", 404], ["Alguém tentou desligar o alarme sem fazer login.", 401], ["O servidor travou com falta de memória.", 500], ["O celular pediu a temperatura e recebeu 26 °C.", 200]]; let i = 0, pts = 0, trav = false;
+  function mostra() { trav = false; $$("#codigos .cd").forEach(c => c.classList.remove("certo", "errado", "sel")); if (i >= sits.length) { $("#cSit").innerHTML = `<small>fim</small>Você acertou ${pts} de 5 ${pts === 5 ? "🏆" : "👏"} <button class="btn" id="cDe" style="margin-left:20px">↺</button>`; clique($("#cDe"), () => { i = 0; pts = 0; $("#cPt").textContent = "0/5"; mostra(); }); if (pts === 5) confete($("#codigos")); $("#cRes").textContent = ""; return; } $("#cSit").innerHTML = `<small>situação ${i + 1}/5</small>${sits[i][0]}`; $("#cSit").classList.remove("pop"); void $("#cSit").offsetWidth; $("#cSit").classList.add("pop"); $("#cRes").textContent = "Clique no código certo ↑"; }
+  $$("#codigos .cd").forEach(c => clique(c, async () => { if (trav || i >= sits.length) return; trav = true; const ok = +c.dataset.c === sits[i][1]; c.classList.add(ok ? "certo" : "errado"); if (!ok) $(`#codigos .cd[data-c="${sits[i][1]}"]`).classList.add("certo"); if (ok) { pts++; bip(1300, .1); } else bip(200, .2, "square", .12); $("#cPt").textContent = `${pts}/5`; $("#cRes").textContent = ok ? "✅ Isso!" : `❌ Era ${sits[i][1]}.`; await espera(1300); i++; mostra(); }));
+  on("codigos", { entra() { i = 0; pts = 0; $("#cPt").textContent = "0/5"; mostra(); } }); mostra(); })();
+
+/* BROKER */
+(() => { const cont = [0, 0, 0, 0]; let oc = false;
+  clique($("#mEnv"), async () => { if (oc) return; oc = true; const t = $("#mTop").value, v = $("#mVal").value || "?"; const ico = { "casa/sala/temperatura": "🌡️", "casa/cozinha/temperatura": "🍳", "casa/sala/luz": "💡" }; $("#mPub").textContent = ico[t];
+    await voa($("#mPub"), $("#mBrk"), `${t.split("/").slice(1).join("/")}: ${v}`, "q", 900);
+    const subs = $$("#grupo .sub").filter(s => $("select", s).value === t); if (!subs.length) { $("#mBrk").animate([{ rotate: "-8deg" }, { rotate: "8deg" }, { rotate: "0deg" }], { duration: 400 }); }
+    await Promise.all(subs.map(s => voa($("#mBrk"), $(".e", s), v, "", 800).then(() => { const i = +s.dataset.i; cont[i]++; $(".rx", s).textContent = cont[i] + " msg"; s.classList.add("chegou"); setTimeout(() => s.classList.remove("chegou"), 800); bip(1500, .06); })));
+    oc = false; }); })();
+
+/* TOPICOS */
+(() => { const nos = [["casa", 380, 40, null], ["sala", 190, 200, 0], ["cozinha", 570, 200, 0], ["temperatura", 90, 400, 1], ["luz", 290, 400, 1], ["temperatura", 480, 400, 2], ["geladeira", 670, 400, 2]]; const svg = $("#tArv");
+  const caminho = i => nos[i][3] === null ? nos[i][0] : caminho(nos[i][3]) + "/" + nos[i][0];
+  svg.innerHTML = nos.map((n, i) => n[3] === null ? "" : `<path d="M${nos[n[3]][1]} ${nos[n[3]][2] + 30} C${nos[n[3]][1]} ${n[2] - 60} ${n[1]} ${nos[n[3]][2] + 90} ${n[1]} ${n[2] - 30}"/>`).join("") + nos.map((n, i) => `<g class="nd" data-i="${i}"><rect x="${n[1] - 85}" y="${n[2] - 30}" width="170" height="60" rx="30"/><text x="${n[1]}" y="${n[2] + 8}" text-anchor="middle">${n[0]}</text></g>`).join("");
+  const folhas = [3, 4, 5, 6];
+  function casa(f, t) { const a = f.split("/"), b = t.split("/"); for (let i = 0; i < a.length; i++) { if (a[i] === "#") return true; if (i >= b.length) return false; if (a[i] !== "+" && a[i] !== b[i]) return false; } return a.length === b.length; }
+  const txt = { "casa/sala/temperatura": "Sem curinga: recebe <b>só</b> esse tópico exato.", "casa/+/temperatura": "<code>+</code> no lugar do cômodo: a temperatura de <b>todos os cômodos</b>.", "casa/sala/#": "<code>#</code> depois de sala: <b>tudo da sala</b> (temperatura e luz).", "casa/#": "<code>#</code> depois de casa: <b>absolutamente tudo</b> da casa." };
+  $$("#tF .btn").forEach(b => clique(b, () => { $$("#tF .btn").forEach(x => x.classList.toggle("on", x === b)); const f = b.dataset.f; const rec = folhas.filter(i => casa(f, caminho(i)));
+    $$("#tArv .nd").forEach(n => n.classList.remove("on")); rec.forEach((i, k) => setTimeout(() => { $(`#tArv .nd[data-i="${i}"]`).classList.add("on"); bip(900 + k * 200, .06); }, k * 220));
+    $("#tExp").innerHTML = `<code>${f}</code><br>${txt[f]}<br><b style="color:var(--acento)">${rec.length} tópico(s) recebido(s)</b>`; })); })();
+
+/* QOS */
+(() => { let q = 0, oc = false; const ex = ["<b>QoS 0 · cartão‑postal:</b> manda uma vez e pronto. Rápido, mas pode se perder no buraco.", "<b>QoS 1 · carta registrada:</b> se não vier o recibo, manda de novo. Chega pelo menos uma vez (às vezes repetida).", "<b>QoS 2 · com assinatura:</b> confere em 4 etapas. Chega exatamente uma vez, mas é o mais lento."];
+  const btQ = $$("#qos .ctl [data-q]"); btQ.forEach(b => clique(b, () => { if (oc) return; q = +b.dataset.q; btQ.forEach(x => x.classList.toggle("on", x === b)); $("#qExp").innerHTML = ex[q]; $("#qCont").innerHTML = ""; }));
+  clique($("#qEnv"), async () => { if (oc) return; oc = true; $("#qEnv").textContent = "⏳ Enviando…"; $("#qCont").innerHTML = ""; const src = $("#qos .no.a .ic"), dst = $("#qDst"); let ent = 0, perd = 0, env = 0, rep = 0;
+    for (let n = 1; n <= 5; n++) {
+      if (q === 0) { env++; if (await voa(src, dst, "msg " + n, "q", 700, Math.random() < .4)) ent++; else perd++; }
+      else if (q === 1) { let rec = false; while (!rec) { env++; if (!(await voa(src, dst, "msg " + n, "q", 700, Math.random() < .4))) { await espera(250); continue; } ent++; rec = await voa(dst, src, "recibo", "", 600, Math.random() < .3); } }
+      else { while (true) { env++; if (await voa(src, dst, "msg " + n, "q", 900, Math.random() < .4)) break; await espera(250); } ent++; await voa(dst, src, "recebi ✍️", "", 500); await voa(src, dst, "confirma", "k", 500); await voa(dst, src, "ok ✔", "", 500); }
+      rep = Math.max(0, ent - n);
+      $("#qCont").innerHTML = `enviadas: ${env}<br>chegaram: <b style="color:var(--ok)">${ent}</b><br>perdidas: <b style="color:var(--perigo)">${perd}</b>${q === 1 ? `<br>repetidas: ${rep}` : ""}`; }
+    oc = false; $("#qEnv").textContent = "📨 Enviar 5"; });
+  on("qos", { entra() { $("#qExp").innerHTML = ex[q]; $("#qCont").innerHTML = ""; } }); })();
+
+/* POLLING */
+(() => { let tm = [], nA = 0, nB = 0, bA = 100, bB = 100, aberta = 0, ativo = false, vistoA = false;
+  function bat(id, v) { const s = $(id); s.style.width = v + "%"; s.style.background = v < 30 ? "var(--perigo)" : v < 60 ? "var(--quente)" : "var(--ok)"; }
+  function reset() { tm.forEach(clearInterval); tm = []; nA = nB = 0; bA = bB = 100; aberta = 0; vistoA = false; ["#pNA", "#pNB"].forEach(i => $(i).textContent = 0); ["#pLA", "#pLB"].forEach(i => $(i).textContent = "–"); bat("#pBA", 100); bat("#pBB", 100); $("#pEvA").textContent = ""; $("#pEvB").textContent = ""; $("#pA2").textContent = "🚪"; $("#pB2").textContent = "🚪"; }
+  function inicia() { reset(); ativo = true;
+    tm.push(setInterval(async () => { if (!ativo) return; nA++; $("#pNA").textContent = nA; bA = Math.max(0, bA - 2); bat("#pBA", bA); voa($("#pA1"), $("#pA2"), "abriu?", "q", 500).then(() => voa($("#pA2"), $("#pA1"), aberta ? "SIM!" : "não", aberta ? "r" : "k", 500)).then(() => { if (aberta && !vistoA) { vistoA = true; $("#pLA").textContent = ((performance.now() - aberta) / 1000).toFixed(1).replace(".", ",") + " s"; $("#pEvA").textContent = "🔔 só soube quando perguntou"; } }); }, 2000));
+    tm.push(setInterval(() => { bB = Math.max(0, bB - .3); bat("#pBB", bB); }, 2000)); }
+  clique($("#pPorta"), async () => { if (aberta) return; aberta = performance.now(); $("#pA2").textContent = "🔓"; $("#pB2").textContent = "🔓"; nB++; $("#pNB").textContent = nB; await voa($("#pB2"), $("#pB1"), "ABRIU!", "r", 600); $("#pLB").textContent = ((performance.now() - aberta) / 1000).toFixed(1).replace(".", ",") + " s"; $("#pEvB").textContent = "🔔 avisado na hora!"; bip(1400, .1); });
+  clique($("#pReset"), inicia); on("polling", { entra: inicia, sai() { ativo = false; tm.forEach(clearInterval); } }); })();
+
+/* DUELO: destaca linha */
+document.addEventListener("deck:passo", () => { const v = $$("#duelo tr[data-s].on"); $$("#duelo tr").forEach(t => t.style.background = ""); if (v.length) v[v.length - 1].style.background = "var(--acento2)"; });
+
+/* JSON */
+(() => { let ant = new Set(); function render() { const it = $$("#jC input:checked"); const novo = it.map(x => x.dataset.k).find(k => !ant.has(k)); ant = new Set(it.map(x => x.dataset.k));
+    const linhas = it.map((x, i) => `  <span class="${x.dataset.k === novo ? "nv" : ""}"><span class="s">"${x.dataset.k}"</span>: <span class="${x.dataset.v.startsWith('"') ? "s" : "n"}">${x.dataset.v}</span>${i < it.length - 1 ? "," : ""}</span>`);
+    $("#jOut").innerHTML = "{\n" + linhas.join("\n") + "\n}"; const txt = "{" + it.map(x => `"${x.dataset.k}":${x.dataset.v}`).join(",") + "}"; $("#jTam").innerHTML = `📦 Mensagem compacta: <b>${txt.length} caracteres</b> — leve para viajar pela rede.`; }
+  $$("#jC input").forEach(i => i.addEventListener("change", render)); $$("#jC label").forEach(l => l.addEventListener("click", e => e.stopPropagation())); render(); })();
+
+/* ESP32 notas */
+$$("#esp32 .nota").forEach(n => clique(n, () => { const k = n.dataset.n; $$("#esp32 .nota").forEach(x => x.classList.toggle("on", x === n)); $$("#esp32 .ln").forEach(l => l.classList.toggle("on", l.dataset.n === k)); }));
+
+/* CASA MQTT */
+(() => { let temp = 24, luz = false, ven = false, tm, sol = false; const L = (t, c) => addLog($("#cLog"), t, c, 8);
+  const app = $("#painel .app"), casa = $("#painel .casa");
+  async function cmd(topico, val, el) { L(`📥 app → ${topico}: ${val}`, "w"); await voa(app, $("#cBrk"), topico.split("/").pop() + ": " + val, "q", 700); L(`📤 broker → casa (assinante)`, ""); await voa($("#cBrk"), el, val, "", 700); }
+  clique($("#cLuz"), async () => { luz = !luz; $("#cLuz").classList.toggle("on", luz); await cmd("casa/sala/luz", luz ? "ON" : "OFF", casa); $("#cLamp").classList.toggle("on", luz); });
+  clique($("#cVen"), async () => { ven = !ven; $("#cVen").classList.toggle("on", ven); await cmd("casa/sala/ventilador", ven ? "ON" : "OFF", casa); $("#cVent").classList.toggle("on", ven); });
+  clique($("#cSol"), () => { sol = !sol; $("#cSol").classList.toggle("on", sol); $("#cSol").textContent = sol ? "🌥️ Tirar o sol" : "☀️ Bater sol na sala"; });
+  function ciclo() { temp += sol ? .6 : -.2; if (ven) temp -= .5; temp = Math.max(20, Math.min(36, temp)); const v = fmt(temp).replace(/0$/, "").replace(/,$/, ""); $("#cTer").textContent = "🌡️ " + fmt(temp).slice(0, -1);
+    L(`📥 sensor → casa/sala/temperatura: ${temp.toFixed(1)}`, "i"); voa(casa, $("#cBrk"), temp.toFixed(1) + "°", "k", 600).then(() => voa($("#cBrk"), app, temp.toFixed(1) + "°", "", 600)).then(() => { $("#cTemp").textContent = fmt(temp).slice(0, -1) + " °C"; }); }
+  on("painel", { entra() { clearInterval(tm); tm = setInterval(ciclo, 3000); }, sai() { clearInterval(tm); } }); })();
+</script>
+</body>
+</html>

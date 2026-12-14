@@ -1,0 +1,40 @@
+/* Comum às aulas de IoT (botões, quiz, blocos, confete, log, código) */
+body { --acento: #0A8A94; --acento2: #DDF2F3; --quente: #C26A00; --perigo: #D7141D; --pcb: #16323A; }
+.btn { border: 2px solid var(--tinta); background: var(--branco); font: 700 20px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 16px 22px; cursor: pointer; transition: .25s var(--ease); }
+.btn:hover { background: var(--tinta); color: var(--papel); translate: 0 -3px; }
+.btn.pri { background: var(--acento); border-color: var(--acento); color: #fff; }
+.btn.on { background: var(--tinta); color: var(--papel); }
+.btn:disabled { opacity: .4; pointer-events: none; }
+.rot { font: 700 15px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--cinza); }
+.grande { font: 400 64px/1 var(--tit); text-transform: uppercase; }
+input[type=range] { width: 100%; accent-color: var(--acento); height: 30px; }
+.bloco .num2 { left: 96px; top: 200px; font: 400 360px/.8 var(--tit); color: transparent; -webkit-text-stroke: 3px var(--acento); }
+.bloco h2 { left: 96px; top: 540px; margin: 0; font: 400 120px/.95 var(--tit); text-transform: uppercase; }
+.bloco .arte { left: 900px; top: 160px; width: 620px; height: 620px; }
+@keyframes treme { 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+.confete { position: absolute; width: 14px; height: 20px; z-index: 30; pointer-events: none; animation: cai 1.6s cubic-bezier(.2,.6,.4,1) forwards; }
+@keyframes cai { to { translate: var(--x) 900px; rotate: var(--r); opacity: 0; } }
+.log { background: #0E1113; color: #C3E88D; font: 500 19px/1.6 var(--mono); padding: 20px 24px; overflow: hidden; border-left: 6px solid var(--acento); }
+.log div { animation: en .4s var(--ease) both; } .log .w { color: #FFB86B; } .log .e { color: #FF7A90; } .log .i { color: #82AAFF; }
+.quiz { left: 96px; right: 96px; top: 280px; }
+.quiz .placar { position: absolute; right: 0; top: -150px; font: 400 64px/1 var(--tit); } .quiz .placar small { font-size: 32px; color: var(--cinza); }
+.q { display: none; } .q.at { display: block; animation: en .6s var(--ease) both; }
+.q h3 { margin: 0 0 26px; font: 700 40px/1.2 var(--txt); }
+.q .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.q .op { text-align: left; padding: 24px 28px; border: 2px solid var(--linha); background: var(--branco); font: 600 26px/1.3 var(--txt); cursor: pointer; transition: .25s var(--ease); display: flex; gap: 18px; align-items: center; }
+.q .op i { font: 700 22px/1 var(--mono); font-style: normal; width: 44px; height: 44px; display: grid; place-items: center; background: var(--papel2); flex: none; }
+.q .op:hover { border-color: var(--tinta); translate: 0 -3px; }
+.q .op.certo { background: #E2F4EA; border-color: var(--ok); } .q .op.certo i { background: var(--ok); color: #fff; }
+.q .op.errado { background: #FBE4E5; border-color: var(--perigo); animation: treme .4s; } .q .op.errado i { background: var(--perigo); color: #fff; }
+.q.resp .op { pointer-events: none; }
+.q .exp { margin-top: 24px; font: 500 24px/1.4 var(--txt); padding: 18px 24px; background: var(--acento2); border-left: 6px solid var(--acento); visibility: hidden; }
+.q.resp .exp { visibility: visible; animation: en .5s var(--ease) both; }
+.q .prox { margin-top: 20px; visibility: hidden; } .q.resp .prox { visibility: visible; }
+.quiz .fim { display: none; text-align: center; padding-top: 60px; } .quiz .fim.at { display: block; animation: zoom .8s var(--ease) both; }
+.quiz .fim > b { font: 400 200px/1 var(--tit); color: var(--acento); display: block; }
+.quiz .fim p { font: 600 34px/1.3 var(--txt); }
+#capa .olho { left: 96px; top: 250px; font: 700 20px/1 var(--mono); letter-spacing: .3em; color: var(--acento); }
+#capa h1 { left: 88px; top: 300px; font-size: 150px; } #capa h1 span { display: block; }
+#capa .term { left: 96px; top: 760px; font: 500 22px/1 var(--mono); color: var(--tinta2); }
+#desafio h1 { left: 96px; top: 240px; width: 1400px; font-size: 130px; }
+#fim h1 { left: 96px; top: 280px; } #fim .lista { left: 900px; top: 300px; width: 604px; }
